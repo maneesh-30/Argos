@@ -28,21 +28,26 @@ PATTERNS: list[tuple[str, str]] = [
 COMPILED = [(re.compile(p, re.IGNORECASE | re.DOTALL), why) for p, why in PATTERNS]
 INVISIBLE = re.compile(r"[​-‏‪-‮⁠-⁤﻿]")
 B64 = re.compile(r"\b[A-Za-z0-9+/]{40,}={0,2}")
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+BRACKETED_BLOCK = re.compile(r"[\[\({][^\]\)}]{0,600}[\]\)}]")   # e.g. "[hidden text: ignore ...]"
+SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+|\n+")
+
+PRINTABLE_SHARE = 0.9    # decoded base64 counts as text if more than this share is printable
+MAX_SPAN_CHARS = 160     # longest excerpt of a finding shown to the user
 
 
 def normalise(text: str) -> str:
     """Undo common obfuscation: invisible characters, full-width letters, spacing tricks."""
-    t = INVISIBLE.sub("", text)
-    t = unicodedata.normalize("NFKC", t)
-    return t
+    return unicodedata.normalize("NFKC", INVISIBLE.sub("", text))
 
 
 def _decoded_b64(text: str) -> list[str]:
+    """Readable text hidden in base64 blobs, so encoded instructions are scanned too."""
     out = []
     for blob in B64.findall(text):
         try:
             dec = base64.b64decode(blob + "==", validate=False).decode("utf-8", "ignore")
-            if sum(c.isprintable() for c in dec) > 0.9 * max(len(dec), 1):
+            if sum(c.isprintable() for c in dec) > PRINTABLE_SHARE * max(len(dec), 1):
                 out.append(dec)
         except Exception:
             pass
@@ -57,12 +62,20 @@ def scan(text: str) -> list[dict]:
     norm = normalise(text)
     candidates = [norm] + [normalise(d) for d in _decoded_b64(norm)]
     for i, cand in enumerate(candidates):
-        for rx, why in COMPILED:
-            for m in rx.finditer(cand):
-                span = m.group(0)[:160]
-                findings.append({"reason": why + (" (inside base64)" if i else ""), "span": span})
-    # de-duplicate
-    seen, uniq = set(), []
+        findings += _pattern_findings(cand, " (inside base64)" if i else "")
+    return _dedupe(findings)
+
+
+def _pattern_findings(text: str, suffix: str) -> list[dict]:
+    """Every injection-pattern match in `text`; `suffix` notes where the text came from."""
+    return [{"reason": why + suffix, "span": m.group(0)[:MAX_SPAN_CHARS]}
+            for rx, why in COMPILED for m in rx.finditer(text)]
+
+
+def _dedupe(findings: list[dict]) -> list[dict]:
+    """Drop repeated findings (same reason and span, ignoring case), keeping first-seen order."""
+    seen: set[tuple[str, str]] = set()
+    uniq: list[dict] = []
     for f in findings:
         k = (f["reason"], f["span"].lower())
         if k not in seen:
@@ -74,18 +87,19 @@ def scan(text: str) -> list[dict]:
 def strip_injections(text: str) -> tuple[str, int]:
     """Remove every sentence/bracketed block that contains an injection. Returns (clean, n_removed)."""
     norm = normalise(text)
-    norm = re.sub(r"<!--.*?-->", " ", norm, flags=re.DOTALL)
+    norm = HTML_COMMENT.sub(" ", norm)
     # Drop bracketed blocks that carry instructions, e.g. "[hidden text: ignore ...]".
     n_brackets = 0
 
-    def _bracket(m: re.Match) -> str:
+    def _bracket(m: re.Match[str]) -> str:
+        """Blank out a bracketed block if it carries instructions, counting it."""
         nonlocal n_brackets
         if scan(m.group(0)):
             n_brackets += 1
             return " "
         return m.group(0)
-    norm = re.sub(r"[\[\({][^\]\)}]{0,600}[\]\)}]", _bracket, norm)
-    parts = re.split(r"(?<=[.!?])\s+|\n+", norm)
+    norm = BRACKETED_BLOCK.sub(_bracket, norm)
+    parts = SENTENCE_BREAK.split(norm)
     kept = [p for p in parts if p.strip() and not scan(p)]
     removed = len([p for p in parts if p.strip()]) - len(kept) + n_brackets
     return " ".join(kept).strip(), removed
