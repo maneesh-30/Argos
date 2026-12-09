@@ -1,11 +1,12 @@
 {
  "meta": {
-  "run_id": "5c108da3d8",
-  "created_at": "2026-12-09T16:46:50+00:00",
+  "run_id": "d42f034dfa",
+  "created_at": "2026-12-09T16:55:07+00:00",
   "argos_version": "0.2.0",
   "data_sources": [
    "yfinance snapshot",
-   "Google News RSS snapshot"
+   "Google News RSS snapshot",
+   "Yahoo Finance key statistics snapshot"
   ],
   "llm_provider": "offline",
   "models": {
@@ -19,19 +20,18 @@
    "cost_inr": 0.0,
    "llm_errors": 0
   },
-  "seconds": 0.08,
+  "seconds": 0.09,
   "disclaimer": "Educational research only, not investment advice. Forecasts are probabilities, not promises; markets can fall and you can lose money. Argos uses paper (simulated) trades only. Talk to a SEBI-registered adviser before investing."
  },
  "weights": {
-  "HDFCBANK.NS": 0.09372782166802816,
-  "ICICIBANK.NS": 0.11155272212700344,
-  "SBIN.NS": 0.09471945620496836,
-  "BAJFINANCE.NS": 0.10915935628641402,
-  "RELIANCE.NS": 0.11033732089450328,
-  "MARUTI.NS": 0.11520739291947094,
-  "DLF.NS": 0.07998820781893881
+  "HDFCBANK.NS": 0.09858348927881731,
+  "ICICIBANK.NS": 0.10070825536059134,
+  "SBIN.NS": 0.10070825536059134,
+  "BAJFINANCE.NS": 0.12665882938774164,
+  "RELIANCE.NS": 0.1376706638749604,
+  "DLF.NS": 0.08563944167591409
  },
- "cash": 0.285307722080673,
+ "cash": 0.3500310650613838,
  "limits": {
   "max_position": 0.15,
   "max_sector": 0.3,
@@ -40,63 +40,64 @@
   "min_prob": 0.5
  },
  "risk": {
-  "expected_vol_ann": 0.13394547523927283,
-  "var95_1d": 0.01304406236376959,
-  "beta_vs_nifty": 0.8522580205687915,
-  "max_drawdown_1y_backtest": -0.13514157637950763,
-  "largest_position": 0.11520739291947094,
-  "largest_sector": 0.29999999999999993,
-  "invested": 0.714692277919327
+  "expected_vol_ann": 0.1239151240092785,
+  "var95_1d": 0.01209196624616758,
+  "beta_vs_nifty": 0.7848042193518446,
+  "max_drawdown_1y_backtest": -0.1160857609777649,
+  "largest_position": 0.1376706638749604,
+  "largest_sector": 0.3,
+  "invested": 0.6499689349386162
  },
  "stress_tests": [
   {
    "scenario": "COVID crash (Feb-Mar 2020)",
    "type": "historical replay",
-   "portfolio": -0.3117935244702658,
+   "portfolio": -0.2908783245005096,
    "nifty": -0.37239712112430023,
    "within_limit": false
   },
   {
    "scenario": "RBI surprise 40 bps hike (May 2022)",
    "type": "historical replay",
-   "portfolio": -0.04351735940657085,
+   "portfolio": -0.046663529118640475,
    "nifty": -0.05214177224880745,
    "within_limit": true
   },
   {
    "scenario": "2022 rate-hike cycle (Apr-Jun 2022)",
    "type": "historical replay",
-   "portfolio": -0.06699305864648586,
+   "portfolio": -0.07289890996794798,
    "nifty": -0.1057766657825101,
    "within_limit": true
   },
   {
    "scenario": "Post-election shock (Jun 2024)",
    "type": "historical replay",
-   "portfolio": -0.05467536178987446,
+   "portfolio": -0.05597749188541957,
    "nifty": -0.059293599795501084,
    "within_limit": true
   },
   {
    "scenario": "Hypothetical: RBI hikes 50 bps tomorrow",
    "type": "hypothetical",
-   "portfolio": -0.029315346741841365,
+   "portfolio": -0.026892451694211637,
    "nifty": -0.02,
    "within_limit": true
   },
   {
    "scenario": "Hypothetical: Nifty falls 10% (beta-scaled)",
    "type": "hypothetical",
-   "portfolio": -0.08522580205687913,
+   "portfolio": -0.07848042193518448,
    "nifty": -0.1,
    "within_limit": true
   }
  ],
  "notes": [
   "Infosys not held: P(beat Nifty) 50% is below the 50% bar.",
-  "Tata Consultancy Services not held: P(beat Nifty) 46% is below the 50% bar.",
+  "Tata Consultancy Services not held: P(beat Nifty) 47% is below the 50% bar.",
   "Hindustan Unilever not held: P(beat Nifty) 45% is below the 50% bar.",
-  "ITC not held: P(beat Nifty) 44% is below the 50% bar.",
-  "Sun Pharmaceutical not held: P(beat Nifty) 46% is below the 50% bar."
+  "ITC not held: P(beat Nifty) 45% is below the 50% bar.",
+  "Maruti Suzuki not held: P(beat Nifty) 50% is below the 50% bar.",
+  "Sun Pharmaceutical not held: P(beat Nifty) 44% is below the 50% bar."
  ]
 }

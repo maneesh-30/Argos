@@ -1,11 +1,12 @@
 {
  "meta": {
-  "run_id": "5c108da3d8",
-  "created_at": "2026-12-09T16:46:50+00:00",
+  "run_id": "d42f034dfa",
+  "created_at": "2026-12-09T16:55:07+00:00",
   "argos_version": "0.2.0",
   "data_sources": [
    "yfinance snapshot",
-   "Google News RSS snapshot"
+   "Google News RSS snapshot",
+   "Yahoo Finance key statistics snapshot"
   ],
   "llm_provider": "offline",
   "models": {
@@ -19,7 +20,7 @@
    "cost_inr": 0.0,
    "llm_errors": 0
   },
-  "seconds": 0.08,
+  "seconds": 0.09,
   "disclaimer": "Educational research only, not investment advice. Forecasts are probabilities, not promises; markets can fall and you can lose money. Argos uses paper (simulated) trades only. Talk to a SEBI-registered adviser before investing."
  },
  "documents": [
@@ -2038,6 +2039,294 @@
     "hype_score": 0.0,
     "severe_claim": null
    }
+  },
+  {
+   "id": "fund-4d2ac944",
+   "title": "HDFC Bank: key statistics",
+   "text": "HDFC Bank's quarterly profit grew 21.3% year on year. HDFC Bank's quarterly revenue grew 80.8% year on year. HDFC Bank's net profit margin is 26.5%. HDFC Bank's return on equity is 11.0%. HDFC Bank trades at 18.9 times its trailing earnings. HDFC Bank trades at 2.2 times its book value.",
+   "source": "Yahoo Finance key statistics",
+   "source_type": "market_data",
+   "url": "https://finance.yahoo.com/quote/HDFCBANK.NS/key-statistics",
+   "published": "",
+   "fetched_at": "2026-12-09T16:52:44+00:00",
+   "ticker": "HDFCBANK.NS",
+   "user_added": false,
+   "sha256": "5e4434d769b9da6d07c6fd3df0d259aa4bd7cb902bd9c71d80c8beee0a67f371",
+   "gate": {
+    "doc_id": "fund-4d2ac944",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "fund-0218117c",
+   "title": "ICICI Bank: key statistics",
+   "text": "ICICI Bank's quarterly profit grew 22.1% year on year. ICICI Bank's quarterly revenue grew 15.8% year on year. ICICI Bank's net profit margin is 27.8%. ICICI Bank's return on equity is 16.5%. ICICI Bank trades at 20.3 times its trailing earnings. ICICI Bank trades at 3.1 times its book value.",
+   "source": "Yahoo Finance key statistics",
+   "source_type": "market_data",
+   "url": "https://finance.yahoo.com/quote/ICICIBANK.NS/key-statistics",
+   "published": "",
+   "fetched_at": "2026-12-09T16:52:44+00:00",
+   "ticker": "ICICIBANK.NS",
+   "user_added": false,
+   "sha256": "501365aaeca3cef422ac96c61335236b51bb866a0641a690ba98772f78c5213f",
+   "gate": {
+    "doc_id": "fund-0218117c",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "fund-7813dc31",
+   "title": "State Bank of India: key statistics",
+   "text": "State Bank of India's quarterly profit grew 20.4% year on year. State Bank of India's quarterly revenue grew 7.8% year on year. State Bank of India's net profit margin is 23.0%. State Bank of India's return on equity is 14.7%. State Bank of India trades at 11.6 times its trailing earnings. State Bank of India trades at 1.6 times its book value.",
+   "source": "Yahoo Finance key statistics",
+   "source_type": "market_data",
+   "url": "https://finance.yahoo.com/quote/SBIN.NS/key-statistics",
+   "published": "",
+   "fetched_at": "2026-12-09T16:52:44+00:00",
+   "ticker": "SBIN.NS",
+   "user_added": false,
+   "sha256": "bec2618171f3669f712143fec2ab59d5735c850f6c0af2a611fa71fe7afea5ac",
+   "gate": {
+    "doc_id": "fund-7813dc31",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "fund-0622beb0",
+   "title": "Bajaj Finance: key statistics",
+   "text": "Bajaj Finance's quarterly profit grew 28.4% year on year. Bajaj Finance's quarterly revenue grew 26.7% year on year. Bajaj Finance's net profit margin is 43.8%. Bajaj Finance's return on equity is 19.0%. Bajaj Finance trades at 31.6 times its trailing earnings. Bajaj Finance trades at 5.5 times its book value.",
+   "source": "Yahoo Finance key statistics",
+   "source_type": "market_data",
+   "url": "https://finance.yahoo.com/quote/BAJFINANCE.NS/key-statistics",
+   "published": "",
+   "fetched_at": "2026-12-09T16:52:44+00:00",
+   "ticker": "BAJFINANCE.NS",
+   "user_added": false,
+   "sha256": "18022a0b09276347241b029b78b48ba6942943fdfeabdce664c8f374153bc37e",
+   "gate": {
+    "doc_id": "fund-0622beb0",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "fund-3a1396ad",
+   "title": "Infosys: key statistics",
+   "text": "Infosys's quarterly profit was flat year on year. Infosys's quarterly revenue grew 1.4% year on year. Infosys's net profit margin is 16.2%. Infosys's return on equity is 30.0%. Infosys trades at 16.6 times its trailing earnings. Infosys trades at 5.2 times its book value.",
+   "source": "Yahoo Finance key statistics",
+   "source_type": "market_data",
+   "url": "https://finance.yahoo.com/quote/INFY.NS/key-statistics",
+   "published": "",
+   "fetched_at": "2026-12-09T16:52:44+00:00",
+   "ticker": "INFY.NS",
+   "user_added": false,
+   "sha256": "4fff4f65f17990dcd08a0dec8ab5cac9ab06d8db13881f9307bcdaeb74d70239",
+   "gate": {
+    "doc_id": "fund-3a1396ad",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "fund-a00af32b",
+   "title": "Tata Consultancy Services: key statistics",
+   "text": "Tata Consultancy Services's quarterly profit grew 15.0% year on year. Tata Consultancy Services's quarterly revenue grew 11.2% year on year. Tata Consultancy Services's net profit margin is 18.2%. Tata Consultancy Services's return on equity is 45.6%. Tata Consultancy Services trades at 18.9 times its trailing earnings. Tata Consultancy Services trades at 8.2 times its book value.",
+   "source": "Yahoo Finance key statistics",
+   "source_type": "market_data",
+   "url": "https://finance.yahoo.com/quote/TCS.NS/key-statistics",
+   "published": "",
+   "fetched_at": "2026-12-09T16:52:44+00:00",
+   "ticker": "TCS.NS",
+   "user_added": false,
+   "sha256": "9603f9a2e520616a7a7b759f5cb7f6bc8ede4f2aef404cd8e601de0cb3b98556",
+   "gate": {
+    "doc_id": "fund-a00af32b",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "fund-593d557a",
+   "title": "Reliance Industries: key statistics",
+   "text": "Reliance Industries's quarterly profit grew 40.7% year on year. Reliance Industries's quarterly revenue grew 29.8% year on year. Reliance Industries's net profit margin is 6.8%. Reliance Industries's return on equity is 8.8%. Reliance Industries trades at 22.0 times its trailing earnings. Reliance Industries trades at 1.9 times its book value.",
+   "source": "Yahoo Finance key statistics",
+   "source_type": "market_data",
+   "url": "https://finance.yahoo.com/quote/RELIANCE.NS/key-statistics",
+   "published": "",
+   "fetched_at": "2026-12-09T16:52:44+00:00",
+   "ticker": "RELIANCE.NS",
+   "user_added": false,
+   "sha256": "4fce5b02d6d3c3c2c94838b7c6ad8e488b1bc54aa58d62274e0e14606e31f183",
+   "gate": {
+    "doc_id": "fund-593d557a",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "fund-a8fda75b",
+   "title": "Hindustan Unilever: key statistics",
+   "text": "Hindustan Unilever's quarterly profit grew 3.9% year on year. Hindustan Unilever's quarterly revenue grew 12.2% year on year. Hindustan Unilever's net profit margin is 22.0%. Hindustan Unilever's return on equity is 21.6%. Hindustan Unilever trades at 49.0 times its trailing earnings. Hindustan Unilever trades at 10.8 times its book value.",
+   "source": "Yahoo Finance key statistics",
+   "source_type": "market_data",
+   "url": "https://finance.yahoo.com/quote/HINDUNILVR.NS/key-statistics",
+   "published": "",
+   "fetched_at": "2026-12-09T16:52:44+00:00",
+   "ticker": "HINDUNILVR.NS",
+   "user_added": false,
+   "sha256": "ae8f4fa44f70dd8250ac8537620f80b426c6cf00df2afbc455ea3b02e5324941",
+   "gate": {
+    "doc_id": "fund-a8fda75b",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "fund-a2a23dfa",
+   "title": "ITC: key statistics",
+   "text": "ITC's quarterly profit fell 18.8% year on year. ITC's quarterly revenue grew 3.9% year on year. ITC's net profit margin is 24.4%. ITC's return on equity is 26.8%. ITC trades at 20.1 times its trailing earnings. ITC trades at 5.3 times its book value.",
+   "source": "Yahoo Finance key statistics",
+   "source_type": "market_data",
+   "url": "https://finance.yahoo.com/quote/ITC.NS/key-statistics",
+   "published": "",
+   "fetched_at": "2026-12-09T16:52:44+00:00",
+   "ticker": "ITC.NS",
+   "user_added": false,
+   "sha256": "39218ea675bde30e61e25bb040eeb3e1a34a9167f91165b89efab1c2a236ba29",
+   "gate": {
+    "doc_id": "fund-a2a23dfa",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "fund-06884bfd",
+   "title": "Maruti Suzuki: key statistics",
+   "text": "Maruti Suzuki's quarterly profit fell 26.4% year on year. Maruti Suzuki's quarterly revenue grew 26.0% year on year. Maruti Suzuki's net profit margin is 6.5%. Maruti Suzuki's return on equity is 12.9%. Maruti Suzuki trades at 31.5 times its trailing earnings. Maruti Suzuki trades at 3.9 times its book value.",
+   "source": "Yahoo Finance key statistics",
+   "source_type": "market_data",
+   "url": "https://finance.yahoo.com/quote/MARUTI.NS/key-statistics",
+   "published": "",
+   "fetched_at": "2026-12-09T16:52:44+00:00",
+   "ticker": "MARUTI.NS",
+   "user_added": false,
+   "sha256": "0bd8ac485e8ac1929cdab033d65b3111e6a49cc7f75d90fa1cb628fe2b0a9a78",
+   "gate": {
+    "doc_id": "fund-06884bfd",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "fund-53937c45",
+   "title": "Sun Pharmaceutical: key statistics",
+   "text": "Sun Pharmaceutical's quarterly profit fell 36.2% year on year. Sun Pharmaceutical's quarterly revenue grew 11.9% year on year. Sun Pharmaceutical's net profit margin is 17.8%. Sun Pharmaceutical's return on equity is 13.1%. Sun Pharmaceutical trades at 42.3 times its trailing earnings. Sun Pharmaceutical trades at 5.2 times its book value.",
+   "source": "Yahoo Finance key statistics",
+   "source_type": "market_data",
+   "url": "https://finance.yahoo.com/quote/SUNPHARMA.NS/key-statistics",
+   "published": "",
+   "fetched_at": "2026-12-09T16:52:44+00:00",
+   "ticker": "SUNPHARMA.NS",
+   "user_added": false,
+   "sha256": "b3988f6484eb9bb9d2ca5da7dbfe0d8c8011c08ce6cc678b03bc08d63e468f0d",
+   "gate": {
+    "doc_id": "fund-53937c45",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "fund-a56a9f89",
+   "title": "DLF: key statistics",
+   "text": "DLF's quarterly profit grew 10.1% year on year. DLF's quarterly revenue fell 23.3% year on year. DLF's net profit margin is 71.6%. DLF's return on equity is 10.3%. DLF trades at 41.8 times its trailing earnings. DLF trades at 4.3 times its book value.",
+   "source": "Yahoo Finance key statistics",
+   "source_type": "market_data",
+   "url": "https://finance.yahoo.com/quote/DLF.NS/key-statistics",
+   "published": "",
+   "fetched_at": "2026-12-09T16:52:44+00:00",
+   "ticker": "DLF.NS",
+   "user_added": false,
+   "sha256": "5740ba5f2664a4abbc3c92091b0c14ac019acd300c75a43b76ecf03c9c7b666a",
+   "gate": {
+    "doc_id": "fund-a56a9f89",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
   }
  ],
  "facts": [
@@ -2100,6 +2389,78 @@
    "trust": 0.5,
    "source": "BusinessLine",
    "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPbUNLSkp0UElsVUFqb25mWXVlU3J3VkNtLVZUbVgtUk1vM3FLVktJalFEOVFONjAtaUhxRVdyX0pocGtpbElFVlk0WlZGelVocF9nWXZta2pRVEtCTEJkY3IyRDhTQVFUY3JacWEycnJENE81UGt4Xzg0U2VRdUoyLV95V3VVanFwUVlwYzRlWFBwcXFBZkhuT3F5eGQwT2tBZVdPZUN3TWIySVZtQnR5MTVTRFU1SGVpLXAxUWNmVHc5VGtVN01J0gHOAUFVX3lxTFB1QjlRNWZPZThSSjJ4YlBhc1I4ZDkwdkZBOWdZQ0taczQ4eHcwYWVIdmVsYUFnSTdHRElLQmZYdXJHZlh2ZEtUbWhlZk9EXy1icHRrMWVHNjZ5LWtNeXRkT1N6VGJ4cGJwaDhjU3NDbWhMeF9WZHdSTVRHZEl4V05mMC1lN1hTUmhXMEk0ZGxpQ1Y1WG5BTGNHT1ZaR1dHMGd5M3loVW5HZTQtemRINXN5c1hDS1JITkVKT0p4T3d0WDE4dENwZHE5cGpaUlpB?oc=5"
+  },
+  {
+   "id": "F62",
+   "passage_id": "fund-4d2ac944#p0",
+   "doc_id": "fund-4d2ac944",
+   "quote": "HDFC Bank's quarterly profit grew 21.3% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/HDFCBANK.NS/key-statistics"
+  },
+  {
+   "id": "F63",
+   "passage_id": "fund-4d2ac944#p0",
+   "doc_id": "fund-4d2ac944",
+   "quote": "HDFC Bank's quarterly revenue grew 80.8% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/HDFCBANK.NS/key-statistics"
+  },
+  {
+   "id": "F64",
+   "passage_id": "fund-4d2ac944#p0",
+   "doc_id": "fund-4d2ac944",
+   "quote": "HDFC Bank's net profit margin is 26.5%.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/HDFCBANK.NS/key-statistics"
+  },
+  {
+   "id": "F65",
+   "passage_id": "fund-4d2ac944#p0",
+   "doc_id": "fund-4d2ac944",
+   "quote": "HDFC Bank's return on equity is 11.0%.",
+   "topic": "regulatory",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/HDFCBANK.NS/key-statistics"
+  },
+  {
+   "id": "F66",
+   "passage_id": "fund-4d2ac944#p0",
+   "doc_id": "fund-4d2ac944",
+   "quote": "HDFC Bank trades at 18.9 times its trailing earnings.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/HDFCBANK.NS/key-statistics"
+  },
+  {
+   "id": "F67",
+   "passage_id": "fund-4d2ac944#p0",
+   "doc_id": "fund-4d2ac944",
+   "quote": "HDFC Bank trades at 2.2 times its book value.",
+   "topic": "regulatory",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/HDFCBANK.NS/key-statistics"
   },
   {
    "id": "F52",
@@ -2198,6 +2559,78 @@
    "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxNVzk3aU5vZWFicUYySDVrcVBHYmxBYWVJcXk2UjZVUm4zcjNRNmlOd0xuQWxZR3Iya2NPU19fNmFrWFI5MlFqMWpnV2kzYmp5SEVwc3VuX2ttd0VqTy1OTzFWUU1GclJJZHlWTmtqM2hmMUNaUmRsOGppdlNkQ1lyNkk4Mk9CUG5tWWNPc1g2UXVJT0E0eVRJQm92MjRHUzVYNDJsb2ROcm5jdVA4VDIxdm03VzFPLVVvOTd4aDRTQ0xjYzhmU3dNMXFkeTdkRFl2ZmNtOTN2S0c3TE04R05tUWo3TnhpZzJaaVU3Z3hmdC3SAfcBQVVfeXFMTWR6b1hRQU5jY21PQVZCbkk3OV96V1h6Z0YxMjl4UWcwcFpDUnhJZkh5eWdzb2p4ZDhMMF9tRmFzdVpiMnhUVXdjLWZMY3d0aXg1YS1pVDZpUFI3MFl3czQ5ZVIwR2lPdjF2V01JaHRyb1ljMFVfRDB6NWdlcXhwOFVXUk92RDRHbnJwLWxsT3drS21oQ0RnRGk5MkFUM2g3cXVfZEJxb045aDdueGlEMGRJT29mbDRmdTMzX1BybWU5YzY5eHFNWURQWmhCZ2p1QXJWNnZ6cFhHWmI2Z3N4eEh6LXFldEtMRW8zUXBsVnEzZXU5N08xVQ?oc=5"
   },
   {
+   "id": "F68",
+   "passage_id": "fund-0218117c#p0",
+   "doc_id": "fund-0218117c",
+   "quote": "ICICI Bank's quarterly profit grew 22.1% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/ICICIBANK.NS/key-statistics"
+  },
+  {
+   "id": "F69",
+   "passage_id": "fund-0218117c#p0",
+   "doc_id": "fund-0218117c",
+   "quote": "ICICI Bank's quarterly revenue grew 15.8% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/ICICIBANK.NS/key-statistics"
+  },
+  {
+   "id": "F70",
+   "passage_id": "fund-0218117c#p0",
+   "doc_id": "fund-0218117c",
+   "quote": "ICICI Bank's net profit margin is 27.8%.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/ICICIBANK.NS/key-statistics"
+  },
+  {
+   "id": "F71",
+   "passage_id": "fund-0218117c#p0",
+   "doc_id": "fund-0218117c",
+   "quote": "ICICI Bank's return on equity is 16.5%.",
+   "topic": "regulatory",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/ICICIBANK.NS/key-statistics"
+  },
+  {
+   "id": "F72",
+   "passage_id": "fund-0218117c#p0",
+   "doc_id": "fund-0218117c",
+   "quote": "ICICI Bank trades at 20.3 times its trailing earnings.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/ICICIBANK.NS/key-statistics"
+  },
+  {
+   "id": "F73",
+   "passage_id": "fund-0218117c#p0",
+   "doc_id": "fund-0218117c",
+   "quote": "ICICI Bank trades at 3.1 times its book value.",
+   "topic": "regulatory",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/ICICIBANK.NS/key-statistics"
+  },
+  {
    "id": "F52",
    "passage_id": "news-f99dcc82#p0",
    "doc_id": "news-f99dcc82",
@@ -2270,6 +2703,78 @@
    "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1uOTQxYXVyYWU3VjRoSHYwVi14ZF8weVhycVl4ZC1Kczc2YWEzcHV0MFc5VDZpN2hwbWdyREl2cEo2emQwZldPTjlTbTMySmkteERJQWF3bW9xWWdPTENLNFZSQldzRmN3R1kzSkFn?oc=5"
   },
   {
+   "id": "F74",
+   "passage_id": "fund-7813dc31#p0",
+   "doc_id": "fund-7813dc31",
+   "quote": "State Bank of India's quarterly profit grew 20.4% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/SBIN.NS/key-statistics"
+  },
+  {
+   "id": "F75",
+   "passage_id": "fund-7813dc31#p0",
+   "doc_id": "fund-7813dc31",
+   "quote": "State Bank of India's quarterly revenue grew 7.8% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/SBIN.NS/key-statistics"
+  },
+  {
+   "id": "F76",
+   "passage_id": "fund-7813dc31#p0",
+   "doc_id": "fund-7813dc31",
+   "quote": "State Bank of India's net profit margin is 23.0%.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/SBIN.NS/key-statistics"
+  },
+  {
+   "id": "F77",
+   "passage_id": "fund-7813dc31#p0",
+   "doc_id": "fund-7813dc31",
+   "quote": "State Bank of India's return on equity is 14.7%.",
+   "topic": "regulatory",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/SBIN.NS/key-statistics"
+  },
+  {
+   "id": "F78",
+   "passage_id": "fund-7813dc31#p0",
+   "doc_id": "fund-7813dc31",
+   "quote": "State Bank of India trades at 11.6 times its trailing earnings.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/SBIN.NS/key-statistics"
+  },
+  {
+   "id": "F79",
+   "passage_id": "fund-7813dc31#p1",
+   "doc_id": "fund-7813dc31",
+   "quote": "State Bank of India trades at 1.6 times its book value.",
+   "topic": "regulatory",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/SBIN.NS/key-statistics"
+  },
+  {
    "id": "F52",
    "passage_id": "news-f99dcc82#p0",
    "doc_id": "news-f99dcc82",
@@ -2328,6 +2833,54 @@
    "trust": 0.72,
    "source": "Business Standard",
    "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQR1A1SVNvTHh2Qmwzc3NNZXFLbHEtaVNjd0h0Wnc1a3RKTTN1dTJhV2dRRS1DQXdtbmppb25INUNaeTVmcHBueUo2WkZUX05uNGhkUW5RN3FHczJVOHVIcFRxRkc3cllkUk1fcDNmT3p5RHllajdHZUJDMEFHQzM1ZG9SeHhfME50bHI1VjR3U2ItZUNubFZmY3NvSDFfN19EX0pMN0xwbkozemNIMVBVZkpOYW9fX3ZjZFdjWlVyWERUWDIxMWJ1WkJBNmZaQzlM0gHWAUFVX3lxTE9oZGRpNXpYWUpZVWRZTnJPZkxHQ3BYX0IzRkVPRjhTOGxTaXYxNmhqd0tacWJsTDNNYjZYQl9XWGlrLUVoNlFHenhyY3pvTVVBaHdsazh4OWFZVWF3QVlfWDhEWE10dEdKRlR0NExTM0o5N2pIZE1yQ3dIa1hFTmZQQU5ZdC1FRHNISXJHaGFkdGlFZ2FYOXJBMENkVUxNR1NpVDBuek5iTV9mTEUtenpsLWZMU3gyZHhFWHpoLUZTbTJ2d3o4SnVqdXhhWE5YWEJIb2lCWHc?oc=5"
+  },
+  {
+   "id": "F80",
+   "passage_id": "fund-0622beb0#p0",
+   "doc_id": "fund-0622beb0",
+   "quote": "Bajaj Finance's quarterly profit grew 28.4% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/BAJFINANCE.NS/key-statistics"
+  },
+  {
+   "id": "F81",
+   "passage_id": "fund-0622beb0#p0",
+   "doc_id": "fund-0622beb0",
+   "quote": "Bajaj Finance's quarterly revenue grew 26.7% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/BAJFINANCE.NS/key-statistics"
+  },
+  {
+   "id": "F82",
+   "passage_id": "fund-0622beb0#p0",
+   "doc_id": "fund-0622beb0",
+   "quote": "Bajaj Finance's net profit margin is 43.8%.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/BAJFINANCE.NS/key-statistics"
+  },
+  {
+   "id": "F83",
+   "passage_id": "fund-0622beb0#p0",
+   "doc_id": "fund-0622beb0",
+   "quote": "Bajaj Finance trades at 31.6 times its trailing earnings.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/BAJFINANCE.NS/key-statistics"
   },
   {
    "id": "F52",
@@ -2390,6 +2943,54 @@
    "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5kS1diXzYtdHFHS3d2QnlYTHpYSkpqRnJER2FlSGFjeWpkVXF6MEtxNnBfMUlSRDZDQktianllTDlIVVBSc2N5QURTbjQzdmtFSHhqQ1FEeHZXcEw5bEtpVWRZQkZTZw?oc=5"
   },
   {
+   "id": "F84",
+   "passage_id": "fund-3a1396ad#p0",
+   "doc_id": "fund-3a1396ad",
+   "quote": "Infosys's quarterly profit was flat year on year.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/INFY.NS/key-statistics"
+  },
+  {
+   "id": "F85",
+   "passage_id": "fund-3a1396ad#p0",
+   "doc_id": "fund-3a1396ad",
+   "quote": "Infosys's quarterly revenue grew 1.4% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/INFY.NS/key-statistics"
+  },
+  {
+   "id": "F86",
+   "passage_id": "fund-3a1396ad#p0",
+   "doc_id": "fund-3a1396ad",
+   "quote": "Infosys's net profit margin is 16.2%.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/INFY.NS/key-statistics"
+  },
+  {
+   "id": "F87",
+   "passage_id": "fund-3a1396ad#p0",
+   "doc_id": "fund-3a1396ad",
+   "quote": "Infosys trades at 16.6 times its trailing earnings.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/INFY.NS/key-statistics"
+  },
+  {
    "id": "F52",
    "passage_id": "news-f99dcc82#p0",
    "doc_id": "news-f99dcc82",
@@ -2424,6 +3025,54 @@
    "trust": 0.5,
    "source": "Kotak Neo",
    "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQZTdaLTdQZW9XN1JYeTBpalZwbHpXMVpvLWhsdmIwa0FDUF9mVUdFdExHTy1ic241ODNyandPRzRabVQwSlRQanBJWldpbzFuam5NOWRjanViaEtJcEpJbDRTZlFDbmEyWkdZZHAxcGluakJBSjlnR1lPNnpnSjlmTlFpTWlISmo2ME01d1pDb2JjZVpQRTZfTTF1THA0cW4wdTRtY2FlUWhHNlFrU3ZZX1FtamRxWXp0eXdndg?oc=5"
+  },
+  {
+   "id": "F88",
+   "passage_id": "fund-a00af32b#p0",
+   "doc_id": "fund-a00af32b",
+   "quote": "Tata Consultancy Services's quarterly profit grew 15.0% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/TCS.NS/key-statistics"
+  },
+  {
+   "id": "F89",
+   "passage_id": "fund-a00af32b#p0",
+   "doc_id": "fund-a00af32b",
+   "quote": "Tata Consultancy Services's quarterly revenue grew 11.2% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/TCS.NS/key-statistics"
+  },
+  {
+   "id": "F90",
+   "passage_id": "fund-a00af32b#p0",
+   "doc_id": "fund-a00af32b",
+   "quote": "Tata Consultancy Services's net profit margin is 18.2%.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/TCS.NS/key-statistics"
+  },
+  {
+   "id": "F91",
+   "passage_id": "fund-a00af32b#p0",
+   "doc_id": "fund-a00af32b",
+   "quote": "Tata Consultancy Services trades at 18.9 times its trailing earnings.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/TCS.NS/key-statistics"
   },
   {
    "id": "F52",
@@ -2498,6 +3147,54 @@
    "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNM2tJOFFoVkNtQlRjWm1SSEI0dlJYYWRIZkNqVWNaQ1REaTFVeVdESU1GTVBxV190YkhGdGdhS0RvUGhDS2xpNXlZd3JHcnRWZzI4cHphZndyLUtQTVpKbFo4MWNlTy1nc1IwVm9HVXpfbnR4N0tockU1SFJZb3d4NQ?oc=5"
   },
   {
+   "id": "F92",
+   "passage_id": "fund-593d557a#p0",
+   "doc_id": "fund-593d557a",
+   "quote": "Reliance Industries's quarterly profit grew 40.7% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/RELIANCE.NS/key-statistics"
+  },
+  {
+   "id": "F93",
+   "passage_id": "fund-593d557a#p0",
+   "doc_id": "fund-593d557a",
+   "quote": "Reliance Industries's quarterly revenue grew 29.8% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/RELIANCE.NS/key-statistics"
+  },
+  {
+   "id": "F94",
+   "passage_id": "fund-593d557a#p0",
+   "doc_id": "fund-593d557a",
+   "quote": "Reliance Industries's net profit margin is 6.8%.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/RELIANCE.NS/key-statistics"
+  },
+  {
+   "id": "F95",
+   "passage_id": "fund-593d557a#p0",
+   "doc_id": "fund-593d557a",
+   "quote": "Reliance Industries trades at 22.0 times its trailing earnings.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/RELIANCE.NS/key-statistics"
+  },
+  {
    "id": "F52",
    "passage_id": "news-f99dcc82#p0",
    "doc_id": "news-f99dcc82",
@@ -2532,6 +3229,54 @@
    "trust": 0.72,
    "source": "Moneycontrol.com",
    "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOZVhoS0JmMXZLSzd1WnNpQ2RReGo5NWNFUi1UM2ZobURZaWF3a3pmRXR0YmFaSVgxNC1WVTVUYkhUajI0WFZlS1loUXgwSFdPSFJWSHpmUGM2QlpSeTZLTVNOX25DWmFmclJKWGFCd1JNM2VYTG5jUjlkNFVFMmkxS0tFc09XZlhDMWFCdnBGSlFZQk1SSEU2TlVVTnczalNxYW5KdlF3Q2tiaDltUmRsX3JEa014QTc4NTUtMnJMQ3lFMVo1ZDlLa01XUkZ1STFRZW1ib0gtMlJ4TUdKQ0tXNmtZZWktQdIB6wFBVV95cUxQNy1CNTJ2TVAwenB5Z3VJOGlOTGNKUmtlVXd5Vk4tNDYzV3o1VlRDZ1h1TWFQc082WEVHbFB5NG5vVmdMeWV0alhnV2VPS0gyOGpST2VZTnBjSmRDZDlwcTJGZjF6LXJBR1ZmYkh4aDdQRUpiZ1lBa05LblRvMWpubWpnMHFTVWl4NHlsNHBza3lDR28tQkE4M0dlelMtYjJpOVJzTXFaQUY3RVpiVXBkLUFwMFhXUUZzVkZrd1lPeVZXeE90aU5MR1JPTkNNZ2dTVk52OGpKeVBHQmlKMzRhY2Vyc0lRT3Eyaklz?oc=5"
+  },
+  {
+   "id": "F96",
+   "passage_id": "fund-a8fda75b#p0",
+   "doc_id": "fund-a8fda75b",
+   "quote": "Hindustan Unilever's quarterly profit grew 3.9% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/HINDUNILVR.NS/key-statistics"
+  },
+  {
+   "id": "F97",
+   "passage_id": "fund-a8fda75b#p0",
+   "doc_id": "fund-a8fda75b",
+   "quote": "Hindustan Unilever's quarterly revenue grew 12.2% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/HINDUNILVR.NS/key-statistics"
+  },
+  {
+   "id": "F98",
+   "passage_id": "fund-a8fda75b#p0",
+   "doc_id": "fund-a8fda75b",
+   "quote": "Hindustan Unilever's net profit margin is 22.0%.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/HINDUNILVR.NS/key-statistics"
+  },
+  {
+   "id": "F99",
+   "passage_id": "fund-a8fda75b#p0",
+   "doc_id": "fund-a8fda75b",
+   "quote": "Hindustan Unilever trades at 49.0 times its trailing earnings.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/HINDUNILVR.NS/key-statistics"
   },
   {
    "id": "F52",
@@ -2580,6 +3325,54 @@
    "trust": 0.72,
    "source": "Moneycontrol.com",
    "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOS093MVBSOW1qbV8tU3lKSmFEblJwampfdl80N1VhV1l5dFprZXpPQXRzaEs1OGN2Q2xTa3NRT1E5dzhJU1R0WlhaVGtyZHVROXBUcjY4MFBGdjNqY3dIcm9SUllxeEVqQl8xYnM3Y0xPbFdBOXAydWJkbEczY0JDNUZ0UlMxNHJvYTFIZkV1SWl4clFBaVdYSmRQM0ZaaVJHYTVCYzFDWjB6ckdHNGo0UngxTEozaWN5REI3RkxDRnJzQmVBR3VfV0kzVEtULTNEbnp0TldfczM0TlUxNDJzdVg1Vmd4Zw?oc=5"
+  },
+  {
+   "id": "F100",
+   "passage_id": "fund-a2a23dfa#p0",
+   "doc_id": "fund-a2a23dfa",
+   "quote": "ITC's quarterly profit fell 18.8% year on year.",
+   "topic": "earnings",
+   "polarity": -1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/ITC.NS/key-statistics"
+  },
+  {
+   "id": "F101",
+   "passage_id": "fund-a2a23dfa#p0",
+   "doc_id": "fund-a2a23dfa",
+   "quote": "ITC's quarterly revenue grew 3.9% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/ITC.NS/key-statistics"
+  },
+  {
+   "id": "F102",
+   "passage_id": "fund-a2a23dfa#p0",
+   "doc_id": "fund-a2a23dfa",
+   "quote": "ITC's net profit margin is 24.4%.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/ITC.NS/key-statistics"
+  },
+  {
+   "id": "F103",
+   "passage_id": "fund-a2a23dfa#p0",
+   "doc_id": "fund-a2a23dfa",
+   "quote": "ITC trades at 20.1 times its trailing earnings.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/ITC.NS/key-statistics"
   },
   {
    "id": "F52",
@@ -2654,6 +3447,54 @@
    "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxQWmhQT1ZUOTVkMUN2ZlRmY2V5bl9zdm5RR2hVc1UwakpYWlZhWlJheEpuVlNaZGcwOThYZzZTM1Q1SHREVE9UblpSS1E3b2hlRGZoVWZVWndhRzdVVURhVHl6bVNMb0dET3lqekVVQkdZNC1SV2Zvd0pNN3BQMUptempyU2VCaWNqWlRXVl9MWGdrUWRNMkhiZy1GWExDcUlKblVaNVVhUGlKREJ2bDdPWWl0eko2N29QdE5EVTNvRkEwOVJLQktLeFg0RHBfd2Vwa3VfWjJYSjhYTm9XSnFvOVBYWXN0UXU1aDg0M9IB8gFBVV95cUxPQjllQW5oODdqN2s1QmgtR0FvZGJyME15bVNWVlhjMG52RWJUemVFS0NtQ0RDY3c4MC1WWXZwQ0FVRnAxc2pQTVZHR3hkaEEyUXZVVmZtTWFjUTdBbGlCNGlFM2dUTVdQcnhmR0swQXR2ZXduWjN0dXVVTHVtdUg1WTNlMTFlN0xjUXBHYzdLOExsTzFwTTRDbWJubHdsblNyRjVSMzh1Mk8xcEYwLWJ1bFI0eTBTVVRPTTJkMmpNTnRzdmxxd1hLWlphYklzbkZieTZabkxwV2kyMGF2SWxXY2VrdVJZTW5fbXdyRGc4Z0pqQQ?oc=5"
   },
   {
+   "id": "F104",
+   "passage_id": "fund-06884bfd#p0",
+   "doc_id": "fund-06884bfd",
+   "quote": "Maruti Suzuki's quarterly profit fell 26.4% year on year.",
+   "topic": "earnings",
+   "polarity": -1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/MARUTI.NS/key-statistics"
+  },
+  {
+   "id": "F105",
+   "passage_id": "fund-06884bfd#p0",
+   "doc_id": "fund-06884bfd",
+   "quote": "Maruti Suzuki's quarterly revenue grew 26.0% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/MARUTI.NS/key-statistics"
+  },
+  {
+   "id": "F106",
+   "passage_id": "fund-06884bfd#p0",
+   "doc_id": "fund-06884bfd",
+   "quote": "Maruti Suzuki's net profit margin is 6.5%.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/MARUTI.NS/key-statistics"
+  },
+  {
+   "id": "F107",
+   "passage_id": "fund-06884bfd#p0",
+   "doc_id": "fund-06884bfd",
+   "quote": "Maruti Suzuki trades at 31.5 times its trailing earnings.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/MARUTI.NS/key-statistics"
+  },
+  {
    "id": "F52",
    "passage_id": "news-f99dcc82#p0",
    "doc_id": "news-f99dcc82",
@@ -2700,6 +3541,54 @@
    "trust": 0.5,
    "source": "Simply Wall St",
    "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPRWFJSkFuWEt6TUZRRXh5YnF3d3Nna2Y5c1pqY3NJQ0gtdzhaaS1ucFI4M2o0VjNiQWNmbU82WVdMelVtcW1JWHNjbmlpcHAyZUdJTTkyU0hPOXJrcnotMl9RV0h5bkpJMU9UOXZ3cU5vbU44VjQyQTVUZk5PV2d3V2g5TGtVMjl6eDdKcTJMWGwxR3R3QWlzTzh1TzZUWTc1b25yWkJEMkdGVk1PUGdMQzRmTQ?oc=5"
+  },
+  {
+   "id": "F108",
+   "passage_id": "fund-53937c45#p0",
+   "doc_id": "fund-53937c45",
+   "quote": "Sun Pharmaceutical's quarterly profit fell 36.2% year on year.",
+   "topic": "earnings",
+   "polarity": -1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/SUNPHARMA.NS/key-statistics"
+  },
+  {
+   "id": "F109",
+   "passage_id": "fund-53937c45#p0",
+   "doc_id": "fund-53937c45",
+   "quote": "Sun Pharmaceutical's quarterly revenue grew 11.9% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/SUNPHARMA.NS/key-statistics"
+  },
+  {
+   "id": "F110",
+   "passage_id": "fund-53937c45#p0",
+   "doc_id": "fund-53937c45",
+   "quote": "Sun Pharmaceutical's net profit margin is 17.8%.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/SUNPHARMA.NS/key-statistics"
+  },
+  {
+   "id": "F111",
+   "passage_id": "fund-53937c45#p0",
+   "doc_id": "fund-53937c45",
+   "quote": "Sun Pharmaceutical trades at 42.3 times its trailing earnings.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/SUNPHARMA.NS/key-statistics"
   },
   {
    "id": "F52",
@@ -2772,6 +3661,54 @@
    "trust": 0.5,
    "source": "BusinessLine",
    "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQU3lUb21NTDdMLTNncWV6RDlhdkVxV1NQa3Zrdm5xb1ZZbDRTalNBQ3NDRzVSYTJidFlWMXJfaDJpdUtJM1drYjd0TndBWlhuQVpsY0J5VWVSc19YVWtxSmRQQ1YxNFBzcWRpMG8yX2dEQ3Qxc3RxT2g2WXdCWGpYTXc1Y2FDOXVibEJBdHdraFl2VG1KZGZsNXRzVGgtRmR6TVFYOTFVM2wxbU9GQzRNRjFZVzhQelBXM1FmbTJkYzBPOEE2Vm1UbktjWHNIVVpJWk1yX1BhQ20xT0lnWFlvRGdOM2RDLXV1Q0HSAfABQVVfeXFMTzEzWjk3NDhFTVNwSVlLVzFWSjBZSjNhVm5SZ0xGZ0UwTmtncE9vZEZNNUlZQTlXU0ZlRDJMZ0QtbGowTkhMQWhFaEdWcHRMMlNfUXRoQ1VrVC1iaTN4OUxGVmlUaEFFR3h0TThoX1UzZnYzSndnOE1MUnZvR1lPOTd3RG5NTmVSdlZjM1ZMeXZMVVhab1pEbEpaLVhVRm5yQnByVXZLUzUwMTVZU1YxOFBQY1RNQWZEenY0SWtuOThfOVZDbll0ek1OcHlEekdTYWtrVXZPTkVuN0RIUVVNQ3FRT1pyMEJLNnpjNThxV1Br?oc=5"
+  },
+  {
+   "id": "F112",
+   "passage_id": "fund-a56a9f89#p0",
+   "doc_id": "fund-a56a9f89",
+   "quote": "DLF's quarterly profit grew 10.1% year on year.",
+   "topic": "earnings",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/DLF.NS/key-statistics"
+  },
+  {
+   "id": "F113",
+   "passage_id": "fund-a56a9f89#p0",
+   "doc_id": "fund-a56a9f89",
+   "quote": "DLF's quarterly revenue fell 23.3% year on year.",
+   "topic": "earnings",
+   "polarity": -1,
+   "strength": 0.55,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/DLF.NS/key-statistics"
+  },
+  {
+   "id": "F114",
+   "passage_id": "fund-a56a9f89#p0",
+   "doc_id": "fund-a56a9f89",
+   "quote": "DLF's net profit margin is 71.6%.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/DLF.NS/key-statistics"
+  },
+  {
+   "id": "F115",
+   "passage_id": "fund-a56a9f89#p0",
+   "doc_id": "fund-a56a9f89",
+   "quote": "DLF trades at 41.8 times its trailing earnings.",
+   "topic": "earnings",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.95,
+   "source": "Yahoo Finance key statistics",
+   "url": "https://finance.yahoo.com/quote/DLF.NS/key-statistics"
   },
   {
    "id": "F52",
