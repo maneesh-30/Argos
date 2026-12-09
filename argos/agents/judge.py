@@ -72,7 +72,7 @@ def judge(ticker: str, p: float, direction: str, conf: str, contribs: list[Contr
                 "Contributions (pp): " + "; ".join(f"{c.label}: {c.delta:+.1f} {c.cites}" for c in contribs) +
                 "\nDebate:\n" + "\n".join(f"{a.agent}: " + " | ".join(f"{pt['text']} {pt.get('cites')}" for pt in a.points)
                                           for a in args))
-        data = llm.complete_json(system, user, role="judge", max_tokens=600)
+        data = llm.complete_json(system, user, role="judge", max_tokens=700, agent="Judge")
         if isinstance(data, dict) and data.get("thesis"):
             t = str(data["thesis"])[:900]
             allowed = {f"{p:.0%}", f"{1 - p:.0%}"}

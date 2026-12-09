@@ -28,8 +28,16 @@ def _fact_line(f: Fact) -> str:
     return f'{f.id} [{f.topic}, {sign}, trust {f.trust:.2f}, {f.source}]: "{f.quote}"'
 
 
+KEY_METRICS = ("ret_20d", "rel_20d", "rel_60d", "vol_ann", "drawdown", "max_dd_1y", "base_rate")
+
+
 def _metric_lines(m: Metrics) -> list[str]:
-    return [f"M:{k} = {fmt_metric(k, v)} ({m.labels[k]})" for k, v in m.values.items()]
+    # Only the metrics debaters actually use: keeps each prompt small enough for free-tier token limits.
+    return [f"M:{k} = {fmt_metric(k, m.values[k])} ({m.labels[k]})" for k in KEY_METRICS if k in m.values]
+
+
+def _top_facts(facts: list[Fact], n: int = 8) -> list[Fact]:
+    return sorted(facts, key=lambda f: f.strength * f.trust, reverse=True)[:n]
 
 
 def _llm_points(llm: LLM, role: str, ticker: str, facts: list[Fact], m: Metrics) -> list[dict] | None:
@@ -38,9 +46,9 @@ def _llm_points(llm: LLM, role: str, ticker: str, facts: list[Fact], m: Metrics)
               "Copy any number exactly as written in the cited item. Never invent numbers or events. "
               'Return {"points": [{"text": "...", "cites": ["F1"]}]} with 2-4 short points.')
     user = (f"Stock: {name_of(ticker)} ({ticker}), sector {sector_of(ticker)}.\nFACTS:\n"
-            + ("\n".join(_fact_line(f) for f in facts) or "(none)")
+            + ("\n".join(_fact_line(f) for f in _top_facts(facts)) or "(none)")
             + "\nMETRICS:\n" + "\n".join(_metric_lines(m)))
-    data = llm.complete_json(system, user, role="reader", max_tokens=700)
+    data = llm.complete_json(system, user, role="reader", max_tokens=700, agent=role)
     if isinstance(data, dict) and isinstance(data.get("points"), list):
         pts = [{"text": str(p.get("text", ""))[:400], "cites": [str(c) for c in p.get("cites", [])][:6]}
                for p in data["points"] if isinstance(p, dict)]
@@ -169,9 +177,9 @@ def rebuttals(ticker: str, args: list[Argument], facts: list[Fact], m: Metrics, 
                       "Use ONLY the facts and metrics given and cite ids in 'cites'. Copy numbers exactly. "
                       'Return {"points": [{"text": "...", "cites": ["F1"]}]}.')
             user = ("OPPONENT POINTS:\n" + "\n".join(f"- {p['text']} {p['cites']}" for p in by[them].points)
-                    + "\nFACTS:\n" + ("\n".join(_fact_line(f) for f in facts) or "(none)")
+                    + "\nFACTS:\n" + ("\n".join(_fact_line(f) for f in _top_facts(facts, 6)) or "(none)")
                     + "\nMETRICS:\n" + "\n".join(_metric_lines(m)))
-            data = llm.complete_json(system, user, role="reader", max_tokens=400)
+            data = llm.complete_json(system, user, role="reader", max_tokens=500, agent=f"{me} rebuttal")
             if isinstance(data, dict) and isinstance(data.get("points"), list):
                 pts = [{"text": str(p.get("text", ""))[:400], "cites": [str(c) for c in p.get("cites", [])][:6]}
                        for p in data["points"] if isinstance(p, dict)] or None
