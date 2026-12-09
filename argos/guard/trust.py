@@ -50,6 +50,7 @@ OFFICIAL_DOMAINS = {
     "rbi.org.in": "regulator", "sebi.gov.in": "regulator", "pib.gov.in": "regulator",
     "finmin.nic.in": "regulator", "mospi.gov.in": "regulator",
     "nseindia.com": "exchange_filing", "bseindia.com": "exchange_filing",
+    "finance.yahoo.com": "market_data",
 }
 MAJOR_DOMAINS = {
     "economictimes.indiatimes.com", "livemint.com", "business-standard.com", "moneycontrol.com",
