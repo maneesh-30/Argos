@@ -114,3 +114,54 @@ def red_team(store: EvidenceStore, verdicts: dict[str, GateVerdict], ticker: str
 
 def to_json(args: list[Argument]) -> str:
     return json.dumps([a.__dict__ for a in args], ensure_ascii=False)
+
+
+# --- Round 2: rebuttals. Each side answers the other's strongest VERIFIED point. ----------
+def _rule_rebuttal(role: str, opponent: Argument, own: Argument, facts: dict[str, Fact], m: Metrics) -> list[dict]:
+    if not opponent.points:
+        return []
+    target = opponent.points[0]
+    head = f"{opponent.agent}'s lead argument"   # no quoted numbers: they would need their own citation
+    news_cites = [facts[c] for c in target["cites"] if c in facts and facts[c].trust < 0.9]
+    if news_cites:
+        f = news_cites[0]
+        if f.trust < 0.6:
+            text = (f"{head} rests on {f.source}, which is not a regulator, exchange or major outlet; "
+                    f"that is not strong enough on its own.")
+        else:
+            text = (f"{head} rests on a single news report ({f.source}); no exchange filing or "
+                    f"regulator confirms it yet, so it should carry limited weight.")
+        return [{"text": text, "cites": [f.id]}]
+    if any(c.startswith("M:rel_") for c in target["cites"]):
+        k = "rel_20d"
+        return [{"text": f"{head} looks back 3 months; over the last month the gap vs the Nifty is "
+                         f"{fmt_metric(k, m.values[k])}, so the trend may already be turning.", "cites": [f"M:{k}"]}]
+    if own.points:
+        p = own.points[0]
+        return [{"text": f"{head} does not cancel this: {p['text']}", "cites": list(p["cites"])}]
+    return []
+
+
+def rebuttals(ticker: str, args: list[Argument], facts: list[Fact], m: Metrics, llm: LLM) -> list[Argument]:
+    """Bull and Bear each rebut the other's verified case (round 2 of the debate)."""
+    by = {a.agent: a for a in args}
+    fmap = {f.id: f for f in facts}
+    out = []
+    for me, them in (("Bull", "Bear"), ("Bear", "Bull")):
+        if me not in by or them not in by:
+            continue
+        pts = None
+        if llm.online and by[them].points:
+            system = (f"You are the {me} analyst. {ROLES[me]} Rebut the opponent's points below in 1-2 short points. "
+                      "Use ONLY the facts and metrics given and cite ids in 'cites'. Copy numbers exactly. "
+                      'Return {"points": [{"text": "...", "cites": ["F1"]}]}.')
+            user = ("OPPONENT POINTS:\n" + "\n".join(f"- {p['text']} {p['cites']}" for p in by[them].points)
+                    + "\nFACTS:\n" + ("\n".join(_fact_line(f) for f in facts) or "(none)")
+                    + "\nMETRICS:\n" + "\n".join(_metric_lines(m)))
+            data = llm.complete_json(system, user, role="reader", max_tokens=400)
+            if isinstance(data, dict) and isinstance(data.get("points"), list):
+                pts = [{"text": str(p.get("text", ""))[:400], "cites": [str(c) for c in p.get("cites", [])][:6]}
+                       for p in data["points"] if isinstance(p, dict)] or None
+        out.append(Argument(f"{me} (rebuttal)", "rebuttal",
+                            pts or _rule_rebuttal(me, by[them], by[me], fmap, m)))
+    return out
