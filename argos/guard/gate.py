@@ -10,11 +10,12 @@ Statuses
 from __future__ import annotations
 
 import re
+from typing import Callable
 
 from ..data.market import Metrics, market_reaction
 from ..models import Document, GateVerdict
 from . import hype, injection
-from .trust import MIN_TRUST_TO_USE, TIERS, trust_of
+from .trust import MIN_TRUST_TO_USE, TIERS, effective_tier, trust_of
 
 SEVERE = re.compile(
     r"\b(fraud|scam|arrest(ed)?|raid(ed)?|money[- ]laundering|embezzl\w*|insolven\w*|bankrupt\w*|"
@@ -26,12 +27,22 @@ SEVERE = re.compile(
 STRONG_SOURCES = {"regulator", "exchange_filing"}
 
 
-def judge(docs: list[Document], metrics: dict[str, Metrics]) -> dict[str, GateVerdict]:
+Corroborator = Callable[[str | None, str, set[str]], set[str]]
+
+
+def judge(docs: list[Document], metrics: dict[str, Metrics],
+          corroborate: Corroborator | None = None) -> dict[str, GateVerdict]:
+    """Judge every document. `corroborate(ticker, keyword, exclude)` may search live news for
+    independent reports of a severe claim; it is optional so tests and offline runs stay deterministic."""
     verdicts: dict[str, GateVerdict] = {}
 
-    # 1. Injection, trust, hype, severity per document.
+    # 1. Domain/name check, injection, trust, hype, severity per document.
     for d in docs:
-        v = GateVerdict(doc_id=d.id, status="accepted", trust=trust_of(d.source_type))
+        tier, why = effective_tier(d.source, d.source_type, d.url)
+        v = GateVerdict(doc_id=d.id, status="accepted", trust=trust_of(tier))
+        if why:
+            v.reasons.append(why)
+            d.source_type = tier
         full = f"{d.title}. {d.text}"
         findings = injection.scan(full)
         if findings:
@@ -68,6 +79,14 @@ def judge(docs: list[Document], metrics: dict[str, Metrics]) -> dict[str, GateVe
                     if d.source_type in {"major_media", "company_official"} and verdicts[d.id].status in {"accepted", "sanitized"}}
         strong = any(d.source_type in STRONG_SOURCES and verdicts[d.id].status in {"accepted", "sanitized"} for d in group)
         reaction = market_reaction(metrics[ticker]) if ticker in metrics else None
+        if not strong and len(credible) < 2 and corroborate is not None:
+            keyword = verdicts[group[0].id].severe_claim or ""
+            found = corroborate(ticker, keyword, {d.source for d in group})
+            if found:
+                for d in group:
+                    verdicts[d.id].reasons.append("live news search found independent reports from: "
+                                                  + ", ".join(sorted(found)[:4]))
+            credible |= {f.lower() for f in found}
         for d in group:
             v = verdicts[d.id]
             if v.status == "blocked":
