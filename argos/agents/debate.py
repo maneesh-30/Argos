@@ -179,7 +179,7 @@ def rebuttals(ticker: str, args: list[Argument], facts: list[Fact], m: Metrics, 
             user = ("OPPONENT POINTS:\n" + "\n".join(f"- {p['text']} {p['cites']}" for p in by[them].points)
                     + "\nFACTS:\n" + ("\n".join(_fact_line(f) for f in _top_facts(facts, 6)) or "(none)")
                     + "\nMETRICS:\n" + "\n".join(_metric_lines(m)))
-            data = llm.complete_json(system, user, role="reader", max_tokens=500, agent=f"{me} rebuttal")
+            data = llm.complete_json(system, user, role="reader", max_tokens=400, agent=f"{me} rebuttal")
             if isinstance(data, dict) and isinstance(data.get("points"), list):
                 pts = [{"text": str(p.get("text", ""))[:400], "cites": [str(c) for c in p.get("cites", [])][:6]}
                        for p in data["points"] if isinstance(p, dict)] or None

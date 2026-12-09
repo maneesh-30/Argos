@@ -39,7 +39,7 @@ USD_INR = 85.0
 # Groq's free tier allows about 8,000 tokens per minute per organisation. We keep a shared sliding
 # window of tokens used in the last 60 s and refuse a call that would cross the budget, so the desk
 # switches that agent to rules *before* the provider returns 429. Configurable for paid tiers.
-TPM_BUDGET = int(os.getenv("ARGOS_LLM_TPM_BUDGET", "7000"))
+TPM_BUDGET = int(os.getenv("ARGOS_LLM_TPM_BUDGET", "7600"))
 MAX_WAIT_S = float(os.getenv("ARGOS_LLM_MAX_WAIT", "6"))
 _WINDOW: deque[tuple[float, int]] = deque()
 _LOCK = threading.Lock()

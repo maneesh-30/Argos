@@ -81,7 +81,7 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip().lower()
 
 
-MAX_LLM_PASSAGES = 18   # keeps one reader call around 2-3K tokens (Groq free tier: ~8K tokens/min)
+MAX_LLM_PASSAGES = 12   # keeps one reader call around 2-3K tokens (Groq free tier: ~8K tokens/min)
 
 
 def read(store: EvidenceStore, verdicts: dict[str, GateVerdict], llm: LLM, focus: str | None = None) -> list[Fact]:
@@ -101,7 +101,7 @@ def read(store: EvidenceStore, verdicts: dict[str, GateVerdict], llm: LLM, focus
                         reverse=True)[:MAX_LLM_PASSAGES]
         if chosen:
             payload = "\n".join(f"<passage id=\"{p.id}\">{p.text}</passage>" for p in chosen)
-            llm_rows = llm.complete_json(SYSTEM, payload, role="reader", max_tokens=1800, agent="Reader")
+            llm_rows = llm.complete_json(SYSTEM, payload, role="reader", max_tokens=1400, agent="Reader")
             if isinstance(llm_rows, list):
                 llm_ids = {p.id for p in chosen}
                 rows += [(r["passage_id"], r) for r in llm_rows
