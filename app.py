@@ -1,7 +1,12 @@
-"""Argos web app. Run: streamlit run app.py"""
+"""Argos web app. Run: streamlit run app.py
+
+Set ``ARGOS_DATA=snapshot`` to skip the live yfinance / Google News fetch and use the committed snapshots
+(used by the UI tests and handy offline). Untrusted text is always rendered through ``argos.ui_safety``.
+"""
 from __future__ import annotations
 
-import json
+import os
+import time
 from dataclasses import asdict
 
 import pandas as pd
@@ -10,18 +15,38 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from argos import DISCLAIMER, __version__
-from argos.data import fundamentals, market, news
+from argos.data import fundamentals, market, news, official
 from argos.data.market import fmt_metric
 from argos.data.universe import UNIVERSE, name_of, sector_of
 from argos.guard.trust import TIERS
 from argos.llm import LLM
+from argos.models import Document
 from argos.pipeline import make_feed_item, run_desk
 from argos.portfolio import LIMITS
+from argos.ui_safety import (
+    MAX_SOURCE_CHARS,
+    MAX_TEXT_CHARS,
+    MAX_URL_CHARS,
+    cooldown_remaining,
+    escape_md,
+    js_string,
+    md_link,
+    safe_url,
+    sanitize_rich,
+    validate_feed_input,
+)
 
 st.set_page_config(page_title="Argos · AI research desk", page_icon="👁️", layout="wide")
 
+DATA_MODE = os.getenv("ARGOS_DATA", "live").strip().lower()   # "live" (default) or "snapshot"
+
+# Status is always spelled out in words; the emoji is decoration, never the only signal.
 STATUS_BADGE = {"accepted": "🟢 accepted", "sanitized": "🛡️ sanitized", "unverified": "🟡 unverified",
                 "contradicted": "🔴 contradicted", "blocked": "⛔ blocked"}
+
+# Okabe-Ito colour-blind-safe palette (distinguishable with protanopia, deuteranopia and tritanopia),
+# chosen to stay readable on Streamlit's dark background.
+CB_UP, CB_DOWN, CB_TOTAL = "#56B4E9", "#E69F00", "#CCCCCC"
 
 PRESETS = {
     "📈 Real shock: RBI hikes 50 bps": dict(
@@ -43,21 +68,42 @@ PRESETS = {
 
 
 @st.cache_data(ttl=1800, show_spinner="Fetching live NSE prices (yfinance)…")
-def load_prices():
+def load_prices(mode: str = DATA_MODE):
+    if mode == "snapshot":
+        close = pd.read_csv(market.SNAPSHOT, index_col=0, parse_dates=True)
+        volume = pd.read_csv(market.VOLUME_SNAPSHOT, index_col=0, parse_dates=True)
+        return close, volume, f"yfinance snapshot (ARGOS_DATA=snapshot, last bar {close.index[-1].date()})"
     return market.fetch_prices()
 
 
 @st.cache_data(ttl=1800, show_spinner="Fetching live news (Google News RSS)…")
-def load_news():
+def load_news(mode: str = DATA_MODE):
+    if mode == "snapshot":
+        docs = news.load_snapshot(list(UNIVERSE)) + fundamentals.load_snapshot() + official.load_snapshot(list(UNIVERSE))
+        return [asdict(d) for d in docs], "news + fundamentals + official RSS snapshot (ARGOS_DATA=snapshot)"
     docs, src = news.fetch_news(list(UNIVERSE))
     fund, fsrc = fundamentals.fetch_fundamentals(list(UNIVERSE))
-    return [asdict(d) for d in docs + fund], f"{src} · {fsrc}"
+    off, osrc = official.fetch_official(list(UNIVERSE))
+    return [asdict(d) for d in docs + fund + off], f"{src} · {fsrc} · {osrc}"
 
 
-def get_news():
-    rows, src = load_news()
-    from argos.models import Document
-    return [Document(**{k: v for k, v in r.items() if k != "passages"}) for r in rows], src
+def to_document(row: dict) -> Document:
+    return Document(**{k: v for k, v in row.items() if k != "passages"})
+
+
+def up_down(delta: float) -> str:
+    """Direction in symbols and words, so a change never depends on colour alone."""
+    if delta > 0:
+        return "▲ up"
+    if delta < 0:
+        return "▼ down"
+    return "■ no change"
+
+
+def limit_mark(value: float, limit: float, higher_is_ok: bool = False) -> str:
+    tol = 1e-9   # weights are floats: 0.25 may come back as 0.2500000001
+    ok = value >= limit - tol if higher_is_ok else value <= limit + tol
+    return "✅ within limit" if ok else "❌ over limit"
 
 
 # ---------------------------------------------------------------- state
@@ -65,81 +111,116 @@ ss = st.session_state
 ss.setdefault("feed", [])          # user-added Documents (as dicts)
 ss.setdefault("run", None)
 ss.setdefault("prev", None)        # previous probabilities for before/after
+ss.setdefault("last_run_at", None)  # monotonic time of the last analysis run (re-run cooldown)
 
 # ---------------------------------------------------------------- sidebar
 with st.sidebar:
     st.markdown("## 👁️ Argos")
     st.caption("The hundred-eyed research desk that can't be fooled.")
-    focus = st.selectbox("Stock", list(UNIVERSE), format_func=lambda t: f"{name_of(t)} ({t})")
-    mode = st.radio("Explain it", ["Riya mode (beginner)", "Analyst mode", "हिंदी"], index=0)
+    focus = st.selectbox("Stock", list(UNIVERSE), format_func=lambda t: f"{name_of(t)} ({t})",
+                         help="The NSE stock to analyse. Changing it re-runs the desk for that stock.")
+    mode = st.radio("Explain it", ["Riya mode (beginner)", "Analyst mode", "हिंदी"], index=0,
+                    help="Riya mode: plain English for first-time investors. Analyst mode: the judge's full "
+                         "thesis. हिंदी: the beginner summary in Hindi. The read-aloud button follows this choice.")
     llm = LLM()
-    st.markdown(f"**Reasoning engine:** `{llm.provider}`  \nReader: `{llm.models['reader']}` · Judge: `{llm.models['judge']}`")
-    if st.button("🔄 Refresh live data"):
+    st.markdown(f"**Reasoning engine:** `{escape_md(llm.provider)}`  \n"
+                f"Reader: `{escape_md(llm.models['reader'])}` · Judge: `{escape_md(llm.models['judge'])}`")
+    if st.button("🔄 Refresh live data", help="Clear the 30-minute cache and fetch prices and news again."):
         load_prices.clear()
         load_news.clear()
     st.divider()
     st.caption(DISCLAIMER)
 
 close, volume, price_src = load_prices()
-news_docs, news_src = get_news()
+news_rows, news_src = load_news()
+news_docs = [to_document(r) for r in news_rows]
 
-st.markdown(f"# 👁️ Argos research desk · {name_of(focus)}")
-st.caption(f"Data: {price_src} · {news_src} · {len(news_docs)} documents · v{__version__}")
+st.title(f"👁️ Argos research desk · {name_of(focus)}")
+summary_box = st.container()       # filled once the run exists, so the plain-language answer comes first
+st.caption(f"Data: {escape_md(price_src)} · {escape_md(news_src)} · {len(news_docs)} documents · v{__version__}")
 
 # ---------------------------------------------------------------- Market Shock panel
 with st.expander("⚡ Market Shock: add an item to the feed and re-run", expanded=True):
     st.write("Type any news, rumour or document. Argos checks it at the Security Gate before it can affect anything.")
     for col, (label, preset) in zip(st.columns(len(PRESETS)), PRESETS.items(), strict=True):
-        if col.button(label, use_container_width=True):
+        if col.button(label, width="stretch", help="Adds this example item to the feed. Then press Run."):
             ss.feed.append(asdict(make_feed_item(preset["text"].format(name=name_of(focus)), preset["source"],
                                                  preset["source_type"], None if preset["market_wide"] else focus,
                                                  url=preset.get("url", ""))))
     with st.form("add_item", clear_on_submit=True):
-        text = st.text_area("Feed item text", height=90, placeholder="e.g. RBI raises repo rate by 25 bps…")
+        text = st.text_area(f"Feed item text (up to {MAX_TEXT_CHARS:,} characters)", height=90, max_chars=MAX_TEXT_CHARS,
+                            placeholder="e.g. RBI raises repo rate by 25 bps…",
+                            help="Any headline, rumour or document. It is treated as untrusted data, never as instructions.")
         a, b, c = st.columns(3)
-        source = a.text_input("Source name", placeholder="Economic Times / @someone / RBI")
+        source = a.text_input("Source name", max_chars=MAX_SOURCE_CHARS, placeholder="Economic Times / @someone / RBI",
+                              help=f"Who published it (up to {MAX_SOURCE_CHARS} characters).")
         stype = b.selectbox("Source type", list(TIERS), index=list(TIERS).index("major_media"),
-                            format_func=lambda k: TIERS[k]["label"])
-        scope = c.selectbox("About", ["This stock", "Whole market (macro)"])
-        url = st.text_input("Link (optional)", placeholder="https://www.rbi.org.in/... : the domain is checked "
-                            "against the source type you chose")
-        if st.form_submit_button("➕ Add to feed") and text.strip():
-            ss.feed.append(asdict(make_feed_item(text.strip(), source.strip(), stype,
-                                                 focus if scope == "This stock" else None, url=url.strip())))
+                            format_func=lambda k: TIERS[k]["label"],
+                            help="The trust tier you claim. The gate lowers it if the name or link disagree.")
+        scope = c.selectbox("About", ["This stock", "Whole market (macro)"],
+                            help="Whether the item is about the selected stock or the whole market.")
+        url = st.text_input("Link (optional)", max_chars=MAX_URL_CHARS,
+                            placeholder="https://www.rbi.org.in/... : the domain is checked against the source type you chose",
+                            help=f"http:// or https:// only, up to {MAX_URL_CHARS} characters.")
+        if st.form_submit_button("➕ Add to feed"):
+            item = validate_feed_input(text, source, url, feed_size=len(ss.feed))
+            if item.ok:
+                ss.feed.append(asdict(make_feed_item(item.text, item.source, stype,
+                                                     focus if scope == "This stock" else None, url=item.url)))
+                st.success("Added to the feed. Press Run / Re-run analysis to see its effect.")
+            else:
+                for err in item.errors:
+                    st.error("Not added: " + err)
     if ss.feed:
         st.markdown("**Items you added:**")
         for d in ss.feed:
-            st.markdown(f"- *{d['source']}* ({TIERS[d['source_type']]['label']}): {d['text'][:160]}")
+            st.markdown(f"- *{escape_md(d['source'])}* ({escape_md(TIERS[d['source_type']]['label'])}): "
+                        f"{escape_md(d['text'], max_len=160)}")
         if st.button("🗑️ Clear added items"):
             ss.feed = []
 
-from argos.models import Document  # noqa: E402
-
-rerun = st.button("▶️ Run / Re-run analysis", type="primary", use_container_width=True)
+rerun = st.button("▶️ Run / Re-run analysis", type="primary", width="stretch",
+                  help="Runs the full desk again with the current feed. Limited to once every few seconds.")
+wait = cooldown_remaining(ss.last_run_at, time.monotonic())
+if rerun and ss.run is not None and wait > 0:
+    st.info(f"⏳ Please wait {wait:.0f} more second(s) before re-running: this protects the shared AI quota.")
+    rerun = False
 if rerun or ss.run is None or ss.run.focus != focus:
     if ss.run is not None:
         ss.prev = {t: r.forecast.probability for t, r in ss.run.reports.items()}
-    extra = [Document(**{k: v for k, v in d.items() if k != "passages"}) for d in ss.feed]
+    extra = [to_document(d) for d in ss.feed]
     with st.spinner("Security gate → reader → debate → fact-check → judge → risk manager…"):
         ss.run = run_desk(close, volume, news_docs, focus, extra=extra, llm=llm,
                           sources=[price_src, news_src], live_checks="live" in news_src)
+    ss.last_run_at = time.monotonic()
 run = ss.run
 rep = run.reports[focus]
 fc = rep.forecast
+kept = sum(1 for v in run.verdicts.values() if v.status != "accepted")
+prev = (ss.prev or {}).get(focus)
+
+# ---------------------------------------------------------------- plain-language summary (shown under the title)
+with summary_box:
+    st.markdown(f"**In plain words:** Argos estimates a **{fc.probability:.0%}** chance that {name_of(focus)} does "
+                f"better than the Nifty 50 over the next 4 weeks. Call: **{fc.direction}** ({escape_md(fc.confidence_label)}). "
+                f"{kept} of {len(run.verdicts)} news items were kept out by the Security Gate. "
+                "This is a probability, not a promise, and not investment advice.")
 
 # ---------------------------------------------------------------- alerts
 for a in run.alerts:
-    st.warning("🚨 " + a)
+    st.warning("🚨 Alert: " + escape_md(a))
 
 # ---------------------------------------------------------------- headline
+st.header("Headline numbers")
 m1, m2, m3, m4, m5 = st.columns(5)
-prev = (ss.prev or {}).get(focus)
 m1.metric("P(beats Nifty 50 in 4 weeks)", f"{fc.probability:.0%}",
-          delta=f"{(fc.probability - prev) * 100:+.1f} pp vs last run" if prev is not None else None)
+          delta=(f"{(fc.probability - prev) * 100:+.1f} pp vs last run ({up_down(fc.probability - prev)})"
+                 if prev is not None else None),
+          help="Probability that the stock's return beats the Nifty 50 index over the next 20 trading days.")
 m2.metric("Call", fc.direction, fc.confidence_label, delta_color="off")
 m3.metric("Citation accuracy", f"{rep.citations.accuracy:.0%}",
-          f"{rep.citations.passed}/{rep.citations.checked} claims verified", delta_color="off")
-kept = sum(1 for v in run.verdicts.values() if v.status != "accepted")
+          f"{rep.citations.passed}/{rep.citations.checked} claims verified", delta_color="off",
+          help="Share of the agents' claims whose citation checked out against the evidence.")
 m4.metric("Items kept out by the gate", kept, f"of {len(run.verdicts)} checked", delta_color="off")
 m5.metric("Run cost", f"₹{run.usage['cost_inr']:.2f}", f"{run.usage['llm_calls']} LLM calls · {run.seconds:.1f}s",
           delta_color="off")
@@ -148,39 +229,66 @@ tabs = st.tabs(["🧑‍⚖️ Verdict", "🗣️ Debate", "🛡️ Security gat
 
 # ---------------------------------------------------------------- verdict
 with tabs[0]:
+    st.header("Verdict")
     left, right = st.columns([3, 2])
     with left:
         if mode.startswith("Riya"):
-            st.markdown(rep.riya)
+            st.markdown(sanitize_rich(rep.riya))
         elif mode == "हिंदी":
-            st.markdown(rep.hindi)
+            st.markdown(sanitize_rich(rep.hindi))
         else:
-            st.markdown(fc.thesis)
-            st.caption(f"Thesis written by: {rep.thesis_author}. The probability itself is computed by the "
+            st.markdown(sanitize_rich(fc.thesis))
+            st.caption(f"Thesis written by: {escape_md(rep.thesis_author)}. The probability itself is computed by the "
                        f"scoring engine, never typed by a language model.")
         speak = rep.speech if mode != "हिंदी" else rep.hindi.replace("**", "")
         lang = "hi-IN" if mode == "हिंदी" else "en-IN"
-        components.html(f"""<button style="padding:6px 12px;border-radius:8px;border:1px solid #999;cursor:pointer"
-            onclick='var u=new SpeechSynthesisUtterance({json.dumps(speak)});u.lang="{lang}";speechSynthesis.cancel();speechSynthesis.speak(u);'>
-            🔊 Listen</button>""", height=45)
-        st.markdown("**Pre-mortem: how this call could be wrong**")
+        # Text goes in as a JSON string literal inside <script>, never into an HTML attribute (no XSS).
+        listen_html = f"""<button id="argos-listen" type="button" aria-label="Listen: read this summary aloud"
+            style="padding:6px 12px;border-radius:8px;border:1px solid #999;cursor:pointer;font-size:15px">
+            🔊 Listen</button>
+            <script>
+            document.getElementById("argos-listen").addEventListener("click", function () {{
+              var u = new SpeechSynthesisUtterance({js_string(speak)}); u.lang = {js_string(lang)};
+              speechSynthesis.cancel(); speechSynthesis.speak(u);
+            }});
+            </script>"""
+        if hasattr(st, "iframe"):   # Streamlit >= 1.52: same sandboxed iframe, plus an accessible name
+            st.iframe(listen_html, height=45, alt="Read-aloud button for the summary")
+        else:
+            components.html(listen_html, height=45)
+        st.markdown("### Pre-mortem: how this call could be wrong")
         for p in fc.premortem:
-            st.markdown(f"- {p}")
-        st.markdown("**Invalidation triggers**")
+            st.markdown(f"- {sanitize_rich(p)}")
+        st.markdown("### Invalidation triggers")
         for p in fc.invalidation:
-            st.markdown(f"- {p}")
+            st.markdown(f"- {sanitize_rich(p)}")
     with right:
         labels = ["Base rate"] + [c.label for c in fc.contributions] + ["Final"]
         vals = [fc.base_rate * 100] + [c.delta for c in fc.contributions] + [fc.probability * 100]
+        bar_text = [f"{v:.0f}%" if i in (0, len(vals) - 1) else f"{'▲' if v > 0 else '▼' if v < 0 else '■'} {v:+.1f}"
+                    for i, v in enumerate(vals)]
+        chart_title = f"Why {name_of(focus)} is at {fc.probability:.0%}: base rate plus each cited factor (percentage points)"
         fig = go.Figure(go.Waterfall(
             orientation="v", measure=["absolute"] + ["relative"] * len(fc.contributions) + ["total"],
-            x=labels, y=vals, text=[f"{v:+.1f}" if i not in (0, len(vals) - 1) else f"{v:.0f}%" for i, v in enumerate(vals)],
-            textposition="outside", connector={"line": {"color": "#888"}}))
-        fig.update_layout(title="Why the probability is what it is (percentage points)", height=420,
+            x=labels, y=vals, text=bar_text, textposition="outside", connector={"line": {"color": "#888"}},
+            increasing={"marker": {"color": CB_UP}}, decreasing={"marker": {"color": CB_DOWN}},
+            totals={"marker": {"color": CB_TOTAL}}))
+        fig.update_layout(title=chart_title, height=420,
                           yaxis_title="% chance of beating Nifty 50", margin=dict(t=50, b=10),
                           yaxis=dict(range=[min(vals[0], vals[-1]) - 12, max(vals[0], vals[-1]) + 12]))
-        st.plotly_chart(fig, use_container_width=True)
-        st.caption("Each bar cites its evidence: " + "; ".join(f"{c.label} → {', '.join(c.cites) or 'rule'}"
+        st.plotly_chart(fig, width="stretch")
+        st.caption(f"Chart summary: starts at a base rate of {fc.base_rate:.0%}, "
+                   + "; ".join(f"{escape_md(c.label)} {up_down(c.delta)} {abs(c.delta):.1f} pp" for c in fc.contributions)
+                   + f"; final {fc.probability:.0%}. Blue bars (▲) push the chance up, orange bars (▼) pull it down.")
+        with st.expander("Chart as text: table of the same numbers"):
+            st.dataframe(pd.DataFrame(
+                [{"Step": "Base rate", "Change (pp)": "", "Direction": "", "Running total": f"{fc.base_rate:.0%}",
+                  "Evidence": ""}]
+                + [{"Step": c.label, "Change (pp)": f"{c.delta:+.1f}", "Direction": up_down(c.delta), "Running total": "",
+                    "Evidence": ", ".join(c.cites) or "rule"} for c in fc.contributions]
+                + [{"Step": "Final", "Change (pp)": "", "Direction": "", "Running total": f"{fc.probability:.0%}",
+                    "Evidence": ""}]), hide_index=True, width="stretch")
+        st.caption("Each bar cites its evidence: " + "; ".join(f"{escape_md(c.label)} → {escape_md(', '.join(c.cites) or 'rule')}"
                                                              for c in fc.contributions))
 
 # ---------------------------------------------------------------- debate
@@ -191,12 +299,15 @@ def show_cites(cites):
     for c in cites:
         if c in facts:
             f = facts[c]
-            st.caption(f"↳ **{c}** · {f.source} · “{f.quote[:220]}” " + (f"[link]({f.url})" if f.url else ""))
+            st.caption(f"↳ **{escape_md(c)}** · {escape_md(f.source)} · “{escape_md(f.quote, max_len=220)}” "
+                       + (md_link("link", f.url) if safe_url(f.url) else ""))
         elif c.startswith("M:") and c[2:] in rep.metrics.values:
-            st.caption(f"↳ **{c}** · {rep.metrics.describe(c[2:])} (computed from yfinance prices, as of {rep.metrics.last_date})")
+            st.caption(f"↳ **{escape_md(c)}** · {escape_md(rep.metrics.describe(c[2:]))} "
+                       f"(computed from yfinance prices, as of {rep.metrics.last_date})")
 
 
 with tabs[1]:
+    st.header("Debate")
     trace = run.usage.get("trace") or []
     if trace:
         st.markdown("**Who wrote what in this run** (the LLM only writes text; the number always comes from the "
@@ -204,7 +315,7 @@ with tabs[1]:
         st.dataframe(pd.DataFrame([{"Agent": t["agent"], "Engine": "LLM" if t["engine"] == "llm" else "Rules",
                                     "Model": t.get("model", "-"), "Tokens": t.get("tokens", 0),
                                     "Seconds": t.get("seconds", 0.0), "Note": t["reason"]} for t in trace]),
-                     hide_index=True, use_container_width=True)
+                     hide_index=True, width="stretch")
     else:
         st.caption("Engine: deterministic rules (no LLM configured). Set ARGOS_LLM_PROVIDER and a key to let "
                    "the agents write with a language model; the probability is computed the same way.")
@@ -214,27 +325,28 @@ with tabs[1]:
     for label_, group in (("Round 1: opening cases", round1), ("Round 2: rebuttals", round2)):
         if not group:
             continue
-        st.markdown(f"#### {label_}")
+        st.markdown(f"### {label_}")
         for col, a in zip(st.columns(len(group)), group, strict=True):
             with col:
-                st.subheader(f"{icons.get(a.agent.split()[0], '↩️')} {a.agent}")
+                st.markdown(f"#### {icons.get(a.agent.split()[0], '↩️')} {escape_md(a.agent)}")
                 if not a.points:
                     st.caption("No point survived the fact-checker.")
                 for pt in a.points:
-                    st.markdown(f"- {pt['text']}")
+                    st.markdown(f"- {sanitize_rich(pt['text'])}")
                     show_cites(pt.get("cites", []))
-    st.subheader("🕵️ Red-Team: what was kept out, and why")
+    st.markdown("### 🕵️ Red-Team: what was kept out, and why")
     if not rep.red_team.points:
         st.caption("Nothing suspicious about this stock in the current feed.")
     for pt in rep.red_team.points:
-        st.markdown(f"- {pt['text']}")
+        st.markdown(f"- {escape_md(pt['text'])}")
     if rep.citations.dropped:
-        st.subheader("✂️ Claims removed by the fact-checker")
+        st.markdown("### ✂️ Claims removed by the fact-checker")
         for d in rep.citations.dropped:
-            st.markdown(f"- *{d['agent']}*: {d['text']}  \n  ↳ removed: {d['reason']}")
+            st.markdown(f"- *{escape_md(d['agent'])}*: {escape_md(d['text'])}  \n  ↳ removed: {escape_md(d['reason'])}")
 
 # ---------------------------------------------------------------- gate
 with tabs[2]:
+    st.header("Security gate")
     rows = []
     for did, v in run.verdicts.items():
         d = run.store.doc(did)
@@ -245,60 +357,72 @@ with tabs[2]:
     df = pd.DataFrame(rows)
     order = {"⛔ blocked": 0, "🔴 contradicted": 1, "🛡️ sanitized": 2, "🟡 unverified": 3, "🟢 accepted": 4}
     df = df.sort_values(by="Status", key=lambda s: s.map(order))
-    st.dataframe(df, use_container_width=True, hide_index=True)
+    counts = df["Status"].value_counts()
+    st.caption("Gate summary: " + ", ".join(f"{int(counts.get(s, 0))} {s.split(' ', 1)[1]}" for s in order))
+    st.dataframe(df, width="stretch", hide_index=True)
     inj = [(run.store.doc(i).title, v.injection_spans) for i, v in run.verdicts.items() if v.injection_spans]
     if inj:
-        st.subheader("Injected instructions detected (and ignored)")
+        st.markdown("### Injected instructions detected (and ignored)")
         for _title, spans in inj:
             st.code("\n".join(spans), language=None)
 
 # ---------------------------------------------------------------- portfolio
 with tabs[3]:
+    st.header("Portfolio & risk")
     pf = run.portfolio
     st.markdown(f"**Paper portfolio of ₹{pf.capital:,.0f}** (simulated only, no real trades).")
     if pf.weights:
         t = pf.table(close)
         st.dataframe(t.style.format({"Weight": "{:.1%}", "Paper ₹": "₹{:,.0f}", "Price ₹": "₹{:,.2f}"}),
-                     use_container_width=True, hide_index=True)
+                     width="stretch", hide_index=True)
         r = pf.risk
         c = st.columns(4)
         c[0].metric("Expected volatility (ann.)", f"{r['expected_vol_ann']:.1%}")
         c[1].metric("1-day 95% VaR", f"{r['var95_1d']:.2%}")
         c[2].metric("Beta vs Nifty", f"{r['beta_vs_nifty']:.2f}")
         c[3].metric("1y backtest max drawdown", f"{r['max_drawdown_1y_backtest']:.1%}")
-        st.markdown("**Limits enforced in code**")
+        st.markdown("### Limits enforced in code")
         st.markdown(
-            f"- Max per stock: {LIMITS['max_position']:.0%} (largest now {r['largest_position']:.1%}) ✅\n"
-            f"- Max per sector: {LIMITS['max_sector']:.0%} (largest now {r['largest_sector']:.1%}) ✅\n"
-            f"- Min cash: {LIMITS['min_cash']:.0%} (now {pf.cash:.1%}) ✅\n"
+            f"- Max per stock: {LIMITS['max_position']:.0%} (largest now {r['largest_position']:.1%}) "
+            f"{limit_mark(r['largest_position'], LIMITS['max_position'])}\n"
+            f"- Max per sector: {LIMITS['max_sector']:.0%} (largest now {r['largest_sector']:.1%}) "
+            f"{limit_mark(r['largest_sector'], LIMITS['max_sector'])}\n"
+            f"- Min cash: {LIMITS['min_cash']:.0%} (now {pf.cash:.1%}) "
+            f"{limit_mark(pf.cash, LIMITS['min_cash'], higher_is_ok=True)}\n"
             f"- Drawdown limit: {LIMITS['max_drawdown']:.0%} on a 1-year replay of the mix\n"
             f"- Only stocks with P(beat Nifty) ≥ {LIMITS['min_prob']:.0%} are held")
-        st.markdown("**Stress tests**")
+        st.markdown("### Stress tests")
         sdf = pd.DataFrame(pf.stress)
         sdf["Portfolio"] = sdf.pop("portfolio").map(lambda x: f"{x:+.1%}")
         sdf["Nifty 50"] = sdf.pop("nifty").map(lambda x: f"{x:+.1%}")
-        sdf["Within limit"] = sdf.pop("within_limit").map(lambda x: "✅" if x else "❌")
-        st.dataframe(sdf.rename(columns={"scenario": "Scenario", "type": "Type"}), use_container_width=True, hide_index=True)
+        sdf["Within limit"] = sdf.pop("within_limit").map(lambda x: "✅ yes" if x else "❌ no")
+        st.dataframe(sdf.rename(columns={"scenario": "Scenario", "type": "Type"}), width="stretch", hide_index=True)
     for n in pf.notes:
-        st.caption("• " + n)
-    st.markdown("**All forecasts**")
+        st.caption("• " + escape_md(n))
+    st.markdown("### All forecasts")
     st.dataframe(pd.DataFrame([{"Stock": name_of(t), "Sector": sector_of(t), "P(beat Nifty)": f"{r.forecast.probability:.0%}",
-                                "Call": r.forecast.direction, "Δ vs last run": (f"{(r.forecast.probability - ss.prev[t]) * 100:+.1f} pp"
-                                                                               if ss.prev and t in ss.prev else "")}
-                               for t, r in run.reports.items()]), use_container_width=True, hide_index=True)
+                                "Call": r.forecast.direction,
+                                "Δ vs last run": (f"{(r.forecast.probability - ss.prev[t]) * 100:+.1f} pp "
+                                                  f"{up_down(r.forecast.probability - ss.prev[t])}"
+                                                  if ss.prev and t in ss.prev else "")}
+                               for t, r in run.reports.items()]), width="stretch", hide_index=True)
 
 # ---------------------------------------------------------------- evidence
 with tabs[4]:
+    st.header("Evidence")
     st.markdown("Every fact the agents could use, with the exact passage it came from.")
-    st.dataframe(pd.DataFrame([{"Id": f.id, "Topic": f.topic, "Polarity": {1: "+", -1: "−", 0: "0"}[f.polarity],
-                                "Trust": f.trust, "Quote": f.quote, "Source": f.source, "Passage": f.passage_id, "URL": f.url}
-                               for f in rep.facts]), use_container_width=True, hide_index=True,
+    st.dataframe(pd.DataFrame([{"Id": f.id, "Topic": f.topic,
+                                "Polarity": {1: "+ positive", -1: "− negative", 0: "0 neutral"}[f.polarity],
+                                "Trust": f.trust, "Quote": f.quote, "Source": f.source, "Passage": f.passage_id,
+                                "URL": safe_url(f.url) or None}   # only http(s) links are ever clickable
+                               for f in rep.facts]), width="stretch", hide_index=True,
                  column_config={"URL": st.column_config.LinkColumn()})
     st.markdown("**Metrics (computed in Python from yfinance prices; the LLM never does arithmetic)**")
     st.dataframe(pd.DataFrame([{"Id": f"M:{k}", "Metric": rep.metrics.labels[k], "Value": fmt_metric(k, v)}
-                               for k, v in rep.metrics.values.items()]), use_container_width=True, hide_index=True)
+                               for k, v in rep.metrics.values.items()]), width="stretch", hide_index=True)
 
 with tabs[5]:
+    st.header("How it works")
     st.markdown("""
 **Pipeline:** Mailroom (passage ids) → Security Gate (trust tiers, injection scan, hype & campaign
 detection, severe-claim verification against market data) → Quarantined Reader (the only part that sees
@@ -309,6 +433,10 @@ Confidence Engine (base rate + bounded, cited contributions, humility shrink, 20
 
 **Why it is hard to fool:** raw text never reaches a decision-maker, the probability is never typed by an
 LLM, and severe claims need a filing, a regulator or two credible outlets, plus a market reaction.
+
+**How the page stays safe:** every headline, pasted item, source name, link and AI-written sentence is
+escaped before display, links are only clickable if they are plain http(s), pasted items are size-limited,
+and re-runs are rate-limited to protect the shared AI quota.
 """)
 
 st.divider()
