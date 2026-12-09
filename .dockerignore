@@ -1,0 +1,25 @@
+# Keep secrets, local environments and caches out of the build context and image.
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+.git/
+.github/
+.claude/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+cache/
+runs/
+.streamlit/secrets.toml
+tests/
+Dockerfile
+.dockerignore
+cloudbuild.yaml
+*.log
