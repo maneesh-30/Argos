@@ -20,6 +20,8 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Lint (ruff)
         run: ruff check .
+      - name: Type check (mypy)
+        run: mypy
       - name: Unit tests with coverage (offline, on the committed data snapshot)
         run: python -m pytest -q --cov=argos --cov-report=term --cov-fail-under=80
       - name: Shock Lab (attacks, spoofing and market shocks)

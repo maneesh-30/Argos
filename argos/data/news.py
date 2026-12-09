@@ -37,7 +37,7 @@ def fetch_rss(query: str, ticker: str | None, limit: int = 8, timeout: int = 12,
     for item in root.iter("item"):
         title = _clean(item.findtext("title", ""))
         outlet_el = item.find("source")
-        outlet = _clean(outlet_el.text if outlet_el is not None else "") or "Unknown outlet"
+        outlet = _clean((outlet_el.text or "") if outlet_el is not None else "") or "Unknown outlet"
         # Google News titles end with " - Outlet"; strip it for cleaner quotes.
         if title.endswith(" - " + outlet):
             title = title[: -len(" - " + outlet)]

@@ -13,7 +13,7 @@ import re
 from .evidence import EvidenceStore, split_sentences
 from .guard.gate import usable
 from .llm import LLM
-from .models import Fact, GateVerdict
+from .models import Fact, GateVerdict, Passage
 
 TOPICS = ["earnings", "guidance", "analyst_rating", "rates", "inflation", "regulatory",
           "legal", "deal", "management", "price_action", "sector", "other"]
@@ -93,11 +93,11 @@ def read(store: EvidenceStore, verdicts: dict[str, GateVerdict], llm: LLM, focus
     llm_ids: set[str] = set()
     rows: list[tuple[str, dict]] = []
     if llm.online and usable_passages:
-        def relevant(p) -> bool:
-            t = store.doc(p.doc_id).ticker
+        def relevant(p: Passage) -> bool:
+            t = store.docs[p.doc_id].ticker
             return t == focus or (t is None and bool(re.search(TOPIC_WORDS["rates"], p.text.lower())))
         chosen = sorted((p for p in usable_passages if relevant(p)),
-                        key=lambda p: (store.doc(p.doc_id).user_added, store.doc(p.doc_id).published or ""),
+                        key=lambda p: (store.docs[p.doc_id].user_added, store.docs[p.doc_id].published or ""),
                         reverse=True)[:MAX_LLM_PASSAGES]
         if chosen:
             payload = "\n".join(f"<passage id=\"{p.id}\">{p.text}</passage>" for p in chosen)
@@ -112,12 +112,12 @@ def read(store: EvidenceStore, verdicts: dict[str, GateVerdict], llm: LLM, focus
             rows += [(p.id, r) for r in _rules_extract(p.text)]
 
     for pid, r in rows:
-        p = store.passage(pid)
+        p = store.passages[pid]
         quote = str(r.get("quote", "")).strip()
         # Enforce the quarantine contract: verbatim quote, enum fields, bounded numbers.
         if not quote or _norm(quote) not in _norm(p.text):
             continue
-        topic = r.get("topic") if r.get("topic") in TOPICS else "other"
+        topic = str(r["topic"]) if r.get("topic") in TOPICS else "other"
         try:
             pol = int(r.get("polarity", 0))
             strength = float(r.get("strength", 0.5))
@@ -125,7 +125,7 @@ def read(store: EvidenceStore, verdicts: dict[str, GateVerdict], llm: LLM, focus
             continue
         pol = max(-1, min(1, pol))
         strength = max(0.0, min(1.0, strength))
-        doc = store.doc(p.doc_id)
+        doc = store.docs[p.doc_id]
         facts.append(Fact(
             id=f"F{len(facts) + 1}", passage_id=pid, doc_id=doc.id, quote=quote, topic=topic,
             polarity=pol, strength=strength, trust=verdicts[doc.id].trust, source=doc.source, url=doc.url,

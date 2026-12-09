@@ -6,6 +6,7 @@ import json
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -55,7 +56,7 @@ class DeskRun:
     verdicts: dict[str, GateVerdict]
     store: EvidenceStore
     portfolio: Portfolio
-    usage: dict[str, float]
+    usage: dict[str, Any]           # counters plus the per-call trace list
     seconds: float
     alerts: list[str] = field(default_factory=list)
 
@@ -117,7 +118,7 @@ def run_desk(close: pd.DataFrame, volume: pd.DataFrame, news: list[Document], fo
                {t: m.values["vol_ann"] for t, m in metrics.items()})
     alerts = []
     for did, v in verdicts.items():
-        d = store.doc(did)
+        d = store.docs[did]
         if d.user_added and v.status != "accepted":
             alerts.append(f"{v.status.upper()}: {d.title[:80]} - {' '.join(v.reasons)}")
     run = DeskRun(

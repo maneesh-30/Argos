@@ -23,7 +23,7 @@ P_MIN, P_MAX = 0.20, 0.80   # no single-stock 4-week call is ever more certain t
 
 
 def company_facts(ticker: str, facts: list[Fact], store: EvidenceStore) -> list[Fact]:
-    return [f for f in facts if store.doc(f.doc_id).ticker == ticker and f.topic not in {"rates"}]
+    return [f for f in facts if store.docs[f.doc_id].ticker == ticker and f.topic not in {"rates"}]
 
 
 def is_fundamental(f: Fact) -> bool:
