@@ -1,0 +1,32 @@
+# Run the same checks as CI before every commit:  pip install pre-commit && pre-commit install
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: end-of-file-fixer
+        exclude: ^(snapshots|outputs|reports|shocklab)/
+      - id: trailing-whitespace
+        exclude: ^(snapshots|outputs|reports|shocklab)/
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: detect-private-key
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy
+        entry: mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: complexity
+        name: xenon (fails if any function is above complexity B)
+        entry: xenon --max-absolute B argos app.py
+        language: system
+        pass_filenames: false
+        types: [python]

@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "argos"
+version = "0.3.0"
+description = "Manipulation-resistant multi-agent AI research desk for first-time Indian investors (PromptWaves 2026, Signal in the noise)."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Naga Maneesh Mogalla" }]
+requires-python = ">=3.11"
+dependencies = [
+    "yfinance>=0.2.50",
+    "pandas>=2.0",
+    "numpy>=1.26",
+    "requests>=2.31",
+    "streamlit>=1.40",
+    "plotly>=5.20",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pandas-stubs>=2.2",
+    "types-requests>=2.31",
+    "radon>=6.0",
+    "xenon>=0.9",
+    "pre-commit>=3.7",
+]
+
+[project.scripts]
+argos-desk = "run_desk:main"
+
+[tool.setuptools.packages.find]
+include = ["argos*"]
+
+# Lint (ruff.toml), types (mypy.ini) and tests (pytest.ini) keep their own files so each tool's settings stay in one place.
+[tool.coverage.run]
+source = ["argos"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 80
+exclude_lines = ["pragma: no cover", "if __name__ == .__main__.:"]

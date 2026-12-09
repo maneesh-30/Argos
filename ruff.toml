@@ -2,5 +2,15 @@ line-length = 130
 target-version = "py311"
 
 [lint]
-select = ["E", "F", "W", "B", "I"]
+# Errors, warnings, bugbear and import order, plus the code-quality rules we hold the code to:
+# docstrings on public APIs (D1), no unused arguments (ARG), no magic numbers (PLR2004),
+# a complexity ceiling (C90), modern syntax (UP), simplifications (SIM) and clean returns (RET).
+select = ["E", "F", "W", "B", "I", "D1", "ARG", "PLR2004", "C90", "UP", "SIM", "RET"]
 ignore = ["E501"]
+
+[lint.mccabe]
+max-complexity = 10
+
+[lint.per-file-ignores]
+# Tests document themselves through their names, and use literal values on purpose.
+"tests/**" = ["D1", "PLR2004", "ARG"]

@@ -22,6 +22,8 @@ jobs:
         run: ruff check .
       - name: Type check (mypy)
         run: mypy
+      - name: Complexity gate (no function above radon grade B, average A)
+        run: xenon --max-absolute B --max-modules A --max-average A argos app.py
       - name: Unit tests with coverage (offline, on the committed data snapshot)
         run: python -m pytest -q --cov=argos --cov-report=term --cov-fail-under=80
       - name: Shock Lab (attacks, spoofing and market shocks)
