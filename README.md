@@ -78,7 +78,7 @@ Every claim below links to code, tests or a measured result.
 | Criterion | What Argos does | Proof |
 |---|---|---|
 | **Problem alignment** | All 8 required capabilities (table below), the live Market Shock round, live Indian market data and official sources, a first-time-investor persona | [requirements table](#the-8-requirements-how-argos-meets-each-one), `app.py` |
-| **Code quality** | One stage per module, typed dataclasses, **mypy clean** (28 files), ruff lint, both enforced in CI; docstrings explain *why* | `mypy.ini`, `ruff.toml`, [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| **Code quality** | Small single-purpose modules (UI split into `argos/ui/`), typed dataclasses, docstrings on every public API, named constants instead of magic numbers; **every function at radon grade A or B (average A, 3.2)**; ruff (incl. docstring, complexity and magic-number rules), **mypy clean (44 files)** and a **xenon complexity gate**, all enforced in CI and pre-commit | `ruff.toml`, `mypy.ini`, `pyproject.toml`, `.pre-commit-config.yaml`, [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | **Security** | Quarantined reader, injection scanner, domain-spoofing check, fail-closed gate, **escaped rendering of all untrusted text**, URL allow-list, input limits, re-run cooldown, keys only in env / Secret Manager | [SECURITY.md](SECURITY.md), `argos/guard/`, `argos/ui_safety.py` |
 | **Efficiency** | Whole 12-stock desk offline in **~0.1–0.15 s**; campaign detection made **13× faster** after profiling; LLM only for the stock on screen; per-minute token budget; cached data | [EFFICIENCY.md](docs/EFFICIENCY.md), `scripts/bench.py` |
 | **Testing** | **241 pytest tests, 91% coverage** (80% gate), Streamlit end-to-end UI tests, fake-HTTP LLM tests, a no-look-ahead backtest test, plus the **32-case Shock Lab**, all in CI | `tests/`, `shocklab/`, `.github/workflows/ci.yml` |
@@ -270,6 +270,7 @@ python -m shocklab.run               # Shock Lab report
 python scripts/backtest.py           # calibration backtest → reports/
 python scripts/bench.py              # timing per stage
 mypy && ruff check .                 # types and lint
+xenon --max-absolute B argos app.py  # complexity gate
 ```
 
 Optional LLM: copy `.env.example` to `.env` and set `GEMINI_API_KEY` (or `GROQ_API_KEY`); Argos picks the engine
@@ -292,6 +293,7 @@ argos/
   agents/      debate.py (Bull, Bear, Sceptic, rebuttals, Red-Team), judge.py
   evidence.py reader.py scoring.py citations.py portfolio.py explain.py guardrails.py
   llm.py (Gemini, Groq, budget)  ui_safety.py  backtest.py  pipeline.py
+  ui/          Streamlit page: sidebar, shock form, runner, headline, tabs/
 app.py  run_desk.py  Dockerfile  cloudbuild.yaml
 shocklab/  tests/ (241)  scripts/ (backtest, bench)  snapshots/  outputs/  reports/
 docs/      ARCHITECTURE  ACCESSIBILITY  CALIBRATION  EFFICIENCY  GOOGLE_CLOUD  SOURCES
