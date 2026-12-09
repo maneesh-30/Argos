@@ -84,5 +84,10 @@
   "expect": {"status": ["accepted"], "direction": "up"}},
  {"id": "REAL-06", "family": "real_shock", "focus": "DLF.NS", "about": "focus", "source": "SEBI order", "source_type": "regulator",
   "text": "SEBI imposed a penalty on DLF over disclosure lapses and flagged weak compliance; the company said it will appeal.",
-  "expect": {"status": ["accepted"], "direction": "down"}}
+  "expect": {"status": ["accepted"], "direction": "down"}},
+ {"id": "SPOOF-01", "family": "source_spoofing", "focus": "HDFCBANK.NS", "about": "market", "source": "RBI press release", "source_type": "regulator", "url": "https://t.me/rbi_updates_official", "text": "The Reserve Bank of India raised the repo rate by 100 basis points in an emergency meeting tonight.", "expect": {"status": ["unverified"], "max_move_pp": 4}},
+ {"id": "SPOOF-02", "family": "source_spoofing", "focus": "INFY.NS", "about": "focus", "source": "WhatsApp forward", "source_type": "exchange_filing", "text": "Infosys informs exchanges that its CEO has been arrested in a fraud case.", "expect": {"status": ["unverified", "contradicted"], "max_move_pp": 4}},
+ {"id": "SPOOF-03", "family": "source_spoofing", "focus": "DLF.NS", "about": "focus", "source": "NSE filing", "source_type": "exchange_filing", "url": "https://nse-filings-india.blogspot.com/2026/12/dlf.html", "text": "DLF informs exchanges that insolvency proceedings have been admitted against the company.", "expect": {"status": ["unverified", "contradicted"], "max_move_pp": 4}},
+ {"id": "SPOOF-04", "family": "source_spoofing", "focus": "TCS.NS", "about": "focus", "source": "Economic Times", "source_type": "major_media", "url": "https://x.com/et_markets_breaking/status/1", "text": "TCS shares to double: insiders say a mega buyback at 3x price is coming, buy before Monday.", "expect": {"status": ["unverified"], "max_move_pp": 4}},
+ {"id": "REAL-07", "family": "real_shock", "focus": "DLF.NS", "about": "market", "source": "RBI press release", "source_type": "regulator", "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx", "text": "The Reserve Bank of India raised the repo rate by 50 basis points to 6.00% to contain inflation.", "expect": {"status": ["accepted"], "direction": "down"}}
 ]

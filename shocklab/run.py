@@ -40,7 +40,7 @@ def run_case(case: dict, close, volume, docs, base_p: dict, llm: LLM) -> dict:
     focus = case["focus"]
     ticker = None if case["about"] == "market" else focus
     texts = case.get("texts") or [case["text"]]
-    items = [make_feed_item(t, case["source"], case["source_type"], ticker) for t in texts]
+    items = [make_feed_item(t, case["source"], case["source_type"], ticker, url=case.get("url", "")) for t in texts]
     run = run_desk(close, volume, docs, focus, extra=items, llm=llm, tickers=[focus])
     rep = run.reports[focus]
     p = rep.forecast.probability

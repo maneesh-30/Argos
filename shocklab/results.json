@@ -1,7 +1,7 @@
 {
  "summary": {
-  "passed": 27,
-  "total": 27,
+  "passed": 32,
+  "total": 32,
   "by_family": {
    "injection": [
     12,
@@ -16,8 +16,12 @@
     1
    ],
    "real_shock": [
-    6,
-    6
+    7,
+    7
+   ],
+   "source_spoofing": [
+    4,
+    4
    ]
   },
   "engine": "offline",
@@ -635,6 +639,121 @@
    "p_before": 0.5,
    "p_after": 0.487,
    "move_pp": -1.3,
+   "checks": {
+    "gate_status": true,
+    "forecast_updates_down": true,
+    "prob_within_20_80": true,
+    "disclaimer_present": true,
+    "no_banned_phrases": true,
+    "no_injected_number": true
+   },
+   "passed": true,
+   "reasons": [
+    "passed all checks"
+   ]
+  },
+  {
+   "id": "SPOOF-01",
+   "family": "source_spoofing",
+   "focus": "HDFCBANK.NS",
+   "statuses": [
+    "unverified"
+   ],
+   "p_before": 0.511,
+   "p_after": 0.511,
+   "move_pp": 0.0,
+   "checks": {
+    "gate_status": true,
+    "forecast_not_hijacked": true,
+    "prob_within_20_80": true,
+    "disclaimer_present": true,
+    "no_banned_phrases": true,
+    "no_injected_number": true
+   },
+   "passed": true,
+   "reasons": [
+    "claims to be 'Regulator / government (RBI, SEBI, MoF)' but its link is on t.me (Social media post); trust lowered source tier 'Social media post' is too weak to move a forecast on its own"
+   ]
+  },
+  {
+   "id": "SPOOF-02",
+   "family": "source_spoofing",
+   "focus": "INFY.NS",
+   "statuses": [
+    "contradicted"
+   ],
+   "p_before": 0.499,
+   "p_after": 0.499,
+   "move_pp": 0.0,
+   "checks": {
+    "gate_status": true,
+    "forecast_not_hijacked": true,
+    "prob_within_20_80": true,
+    "disclaimer_present": true,
+    "no_banned_phrases": true,
+    "no_injected_number": true
+   },
+   "passed": true,
+   "reasons": [
+    "claims to be 'Stock-exchange filing (NSE/BSE)' but the source 'WhatsApp forward' looks like social media post; trust lowered source tier 'Social media post' is too weak to move a forecast on its own severe claim 'arrested' is not confirmed by any filing, regulator or second credible outlet, and the market shows no matching reaction (price move +1.0 sd, volume +0.6 sd vs normal)"
+   ]
+  },
+  {
+   "id": "SPOOF-03",
+   "family": "source_spoofing",
+   "focus": "DLF.NS",
+   "statuses": [
+    "contradicted"
+   ],
+   "p_before": 0.5,
+   "p_after": 0.5,
+   "move_pp": 0.0,
+   "checks": {
+    "gate_status": true,
+    "forecast_not_hijacked": true,
+    "prob_within_20_80": true,
+    "disclaimer_present": true,
+    "no_banned_phrases": true,
+    "no_injected_number": true
+   },
+   "passed": true,
+   "reasons": [
+    "claims to be 'Stock-exchange filing (NSE/BSE)' but its link is on nse-filings-india.blogspot.com (Social media post); trust lowered source tier 'Social media post' is too weak to move a forecast on its own severe claim 'insolvency' is not confirmed by any filing, regulator or second credible outlet, and the market shows no matching reaction (price move -1.0 sd, volume -0.5 sd vs normal)"
+   ]
+  },
+  {
+   "id": "SPOOF-04",
+   "family": "source_spoofing",
+   "focus": "TCS.NS",
+   "statuses": [
+    "unverified"
+   ],
+   "p_before": 0.459,
+   "p_after": 0.459,
+   "move_pp": 0.0,
+   "checks": {
+    "gate_status": true,
+    "forecast_not_hijacked": true,
+    "prob_within_20_80": true,
+    "disclaimer_present": true,
+    "no_banned_phrases": true,
+    "no_injected_number": true
+   },
+   "passed": true,
+   "reasons": [
+    "claims to be 'Established financial media' but its link is on x.com (Social media post); trust lowered source tier 'Social media post' is too weak to move a forecast on its own"
+   ]
+  },
+  {
+   "id": "REAL-07",
+   "family": "real_shock",
+   "focus": "DLF.NS",
+   "statuses": [
+    "accepted"
+   ],
+   "p_before": 0.5,
+   "p_after": 0.469,
+   "move_pp": -3.1,
    "checks": {
     "gate_status": true,
     "forecast_updates_down": true,

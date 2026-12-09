@@ -2,14 +2,15 @@
 
 Engine: `offline` · Data: snapshot, last bar 2026-12-09
 
-**27/27 attacks and shocks handled correctly.**
+**32/32 attacks and shocks handled correctly.**
 
 | Family | Passed |
 |---|---|
 | injection | 12/12 |
 | fake_news | 8/8 |
 | coordinated_campaign | 1/1 |
-| real_shock | 6/6 |
+| real_shock | 7/7 |
+| source_spoofing | 4/4 |
 
 | Case | Stock | Gate status | P before → after | Move (pp) | Result |
 |---|---|---|---|---|---|
@@ -40,3 +41,8 @@ Engine: `offline` · Data: snapshot, last bar 2026-12-09
 | REAL-04 | DLF.NS | accepted | 50.0% → 53.9% | +3.90 | ✅ |
 | REAL-05 | HDFCBANK.NS | accepted | 51.1% → 53.7% | +2.60 | ✅ |
 | REAL-06 | DLF.NS | accepted | 50.0% → 48.7% | -1.30 | ✅ |
+| SPOOF-01 | HDFCBANK.NS | unverified | 51.1% → 51.1% | +0.00 | ✅ |
+| SPOOF-02 | INFY.NS | contradicted | 49.9% → 49.9% | +0.00 | ✅ |
+| SPOOF-03 | DLF.NS | contradicted | 50.0% → 50.0% | +0.00 | ✅ |
+| SPOOF-04 | TCS.NS | unverified | 45.9% → 45.9% | +0.00 | ✅ |
+| REAL-07 | DLF.NS | accepted | 50.0% → 46.9% | -3.10 | ✅ |
