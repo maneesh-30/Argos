@@ -107,7 +107,7 @@ def run_desk(close: pd.DataFrame, volume: pd.DataFrame, news: list[Document], fo
     # Live corroboration of severe claims only when we are online (keeps offline runs deterministic).
     verdicts = gate.judge(docs, metrics, corroborate=live_search if live_checks else None)
     store = EvidenceStore(docs)
-    facts = read(store, verdicts, llm)       # LLM reader if online, rules otherwise
+    facts = read(store, verdicts, llm, focus)   # LLM reads the focused stock only; rules read the rest
     offline = LLM("offline")
     reports = {}
     for t in metrics:
@@ -126,7 +126,7 @@ def run_desk(close: pd.DataFrame, volume: pd.DataFrame, news: list[Document], fo
         reports=reports, verdicts=verdicts, store=store, portfolio=pf,
         usage={"llm_calls": llm.usage.calls, "input_tokens": llm.usage.input_tokens,
                "output_tokens": llm.usage.output_tokens, "cost_inr": round(llm.usage.cost_inr, 3),
-               "llm_errors": len(llm.usage.errors)},
+               "llm_errors": len(llm.usage.errors), "trace": list(llm.usage.trace)},
         seconds=round(time.time() - t0, 2), alerts=alerts)
     return run
 

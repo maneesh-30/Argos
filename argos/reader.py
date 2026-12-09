@@ -81,22 +81,34 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip().lower()
 
 
-def read(store: EvidenceStore, verdicts: dict[str, GateVerdict], llm: LLM) -> list[Fact]:
+MAX_LLM_PASSAGES = 18   # keeps one reader call around 2-3K tokens (Groq free tier: ~8K tokens/min)
+
+
+def read(store: EvidenceStore, verdicts: dict[str, GateVerdict], llm: LLM, focus: str | None = None) -> list[Fact]:
+    """Extract facts. With an LLM, only the focused stock's passages (and macro news) go to the model,
+    newest first; everything else is read by the deterministic rules, so every stock still gets facts."""
     facts: list[Fact] = []
     usable_passages = [p for p in store.passages.values() if usable(verdicts[p.doc_id])]
 
-    llm_rows = None
-    if llm.online and usable_passages:
-        payload = "\n".join(f"<passage id=\"{p.id}\">{p.text}</passage>" for p in usable_passages[:40])
-        llm_rows = llm.complete_json(SYSTEM, payload, role="reader", max_tokens=2500)
-
+    llm_ids: set[str] = set()
     rows: list[tuple[str, dict]] = []
-    if isinstance(llm_rows, list):
-        for r in llm_rows:
-            if isinstance(r, dict) and r.get("passage_id") in store.passages:
-                rows.append((r["passage_id"], r))
-    else:
-        for p in usable_passages:
+    if llm.online and usable_passages:
+        def relevant(p) -> bool:
+            t = store.doc(p.doc_id).ticker
+            return t == focus or (t is None and bool(re.search(TOPIC_WORDS["rates"], p.text.lower())))
+        chosen = sorted((p for p in usable_passages if relevant(p)),
+                        key=lambda p: (store.doc(p.doc_id).user_added, store.doc(p.doc_id).published or ""),
+                        reverse=True)[:MAX_LLM_PASSAGES]
+        if chosen:
+            payload = "\n".join(f"<passage id=\"{p.id}\">{p.text}</passage>" for p in chosen)
+            llm_rows = llm.complete_json(SYSTEM, payload, role="reader", max_tokens=1800, agent="Reader")
+            if isinstance(llm_rows, list):
+                llm_ids = {p.id for p in chosen}
+                rows += [(r["passage_id"], r) for r in llm_rows
+                         if isinstance(r, dict) and r.get("passage_id") in llm_ids]
+
+    for p in usable_passages:
+        if p.id not in llm_ids:
             rows += [(p.id, r) for r in _rules_extract(p.text)]
 
     for pid, r in rows:
