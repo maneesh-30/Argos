@@ -3,7 +3,7 @@
 [![tests-and-shock-lab](https://github.com/maneesh-30/Argos/actions/workflows/ci.yml/badge.svg)](https://github.com/maneesh-30/Argos/actions/workflows/ci.yml)
 [![Shock Lab](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/maneesh-30/Argos/main/shocklab/badge.json)](shocklab/RESULTS.md)
 [![Live demo](https://img.shields.io/badge/live%20demo-argos--ai.streamlit.app-FF4B4B?logo=streamlit&logoColor=white)](https://argos-ai.streamlit.app/)
-![Tests](https://img.shields.io/badge/tests-129%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-138%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-85%25-brightgreen)
 ![Python](https://img.shields.io/badge/python-3.11-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
@@ -105,7 +105,7 @@ flowchart LR
 | 20% | **Manipulation resistance** (tie-breaker) | Defence in depth (architecture + detectors + market corroboration). **Shock Lab: 32/32** on the current build, run in CI on every push. |
 | 15% | **Risk management** | Hard caps enforced in code, drawdown control, VaR, beta, historical-crisis replays and hypothetical shocks, all shown in the app and in `outputs/portfolio.json`. |
 | 15% | **Explainability & UX** | Waterfall of why the number is what it is; before/after delta when the feed changes; Riya, Analyst and Hindi modes; voice; one-click Market Shock presets. |
-| 10% | **Engineering: design, cost** | Runs fully offline with a deterministic rules engine (₹0, ~0.1 s for 12 stocks); optional LLM with **cost-aware routing** (cheap model reads, stronger model judges, and only for the stock on screen); ₹-per-run meter; **129 tests, 85% coverage**, ruff lint and the Shock Lab in GitHub Actions. |
+| 10% | **Engineering: design, cost** | Runs fully offline with a deterministic rules engine (₹0, ~0.1 s for 12 stocks); optional LLM with **cost-aware routing** (cheap model reads, stronger model judges, and only for the stock on screen); ₹-per-run meter; **138 tests, 85% coverage**, ruff lint and the Shock Lab in GitHub Actions. |
 
 ## Code quality, security, efficiency, testing and accessibility
 
@@ -114,7 +114,7 @@ flowchart LR
 | **Code quality** | Small single-purpose modules with typed dataclasses (`Document`, `GateVerdict`, `Fact`, `Forecast`); one stage per file; docstrings explain *why*; ruff lint (pyflakes, bugbear, import order) enforced in CI | `argos/`, `ruff.toml`, [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | **Security** | 12-threat model with a defence and a test for each; untrusted text never reaches an agent as instructions; checks only lower trust; fail closed; no keys in the repo; paper trading only | [SECURITY.md](SECURITY.md), `argos/guard/` |
 | **Efficiency** | ₹0 offline engine (~0.1 s for 12 stocks); parallel news fetch; LLM only for the stock on screen; live corroboration only for severe claims, with timeouts; Streamlit caching of data | `argos/pipeline.py`, `argos/data/news.py`, `app.py` |
-| **Testing** | **129 pytest tests** (trust, gate, injection, scoring, portfolio limits, citations, guardrails, corroboration with a stubbed network, end-to-end Market Shock runs), **85% line coverage** with an 80% gate, plus the 32-case Shock Lab, all in CI on every push | `tests/`, `shocklab/`, `.github/workflows/ci.yml` |
+| **Testing** | **138 pytest tests** (trust, gate, injection, scoring, portfolio limits, citations, guardrails, corroboration with a stubbed network, end-to-end Market Shock runs), **85% line coverage** with an 80% gate, plus the 32-case Shock Lab, all in CI on every push | `tests/`, `shocklab/`, `.github/workflows/ci.yml` |
 | **Accessibility** | Plain-language Riya mode, **Hindi** mode, a 🔊 **Listen** button (browser speech, English and Hindi), every status written as a word not just a colour, keyboard-usable Streamlit widgets, all results also exported as JSON | `argos/explain.py`, `app.py`, `outputs/` |
 | **Problem alignment** | All 8 required capabilities, the live Market Shock round (real / fake / poisoned, plus spoofed sources), live Indian market data, and a first-time-investor persona | tables above |
 
@@ -174,6 +174,34 @@ Even with an LLM enabled, the probability is computed by the scoring engine and 
 text is removed. If an LLM call fails or runs out of credits, Argos falls back to the rules engine, so the demo never
 shows an API error.
 
+## Verified live LLM run (Groq free tier)
+
+Run on 9 Dec 2026 with `ARGOS_LLM_PROVIDER=groq` on the committed snapshot, focus HDFC Bank:
+
+| Agent | Engine | Model | Tokens | Seconds |
+|---|---|---|---|---|
+| Quarantined reader | LLM | `openai/gpt-oss-20b` | 1,497 | 1.9 |
+| Bull | LLM | `openai/gpt-oss-20b` | 925 | 1.4 |
+| Bear | LLM | `openai/gpt-oss-20b` | 914 | 1.4 |
+| Sceptic | LLM | `openai/gpt-oss-20b` | 1,001 | 1.5 |
+| Bull rebuttal | LLM | `openai/gpt-oss-20b` | 754 | 1.4 |
+| Bear rebuttal | LLM | `openai/gpt-oss-20b` | 962 | 1.5 |
+| Judge | LLM | `openai/gpt-oss-120b` | 1,418 | 1.6 |
+
+**7 LLM calls, 0 errors, 0 fallbacks, about 7,470 tokens, 11.1 s for the whole 12-stock desk** (only the stock on
+screen uses the LLM). The fact-checker still removed **2 of 13 LLM-written claims** whose numbers were not in the
+evidence they cited (citation accuracy shown: 85%), and the probability stayed at the engine's 51%, because the LLM
+cannot set it.
+
+How it stays inside the free tier (about 8,000 tokens per minute per organisation):
+- the reader sends the model only the focused stock's passages and rate news (max 12); rules read the rest;
+- debaters see their top 8 facts and 7 key metrics, not everything;
+- a shared per-minute **token budget** (`ARGOS_LLM_TPM_BUDGET`, default 7,600) refuses a call that would cross the
+  limit, and that agent uses rules instead; a short `429` is retried once;
+- the app's **Debate** tab shows "Who wrote what": each agent, LLM or rules, tokens, seconds and the reason.
+
+Re-running within the same minute can therefore show some agents on rules. That is by design, and it is labelled.
+
 ## Run it
 
 ```bash
@@ -183,7 +211,7 @@ pip install -r requirements.txt
 streamlit run app.py                 # the web app
 python run_desk.py                   # CLI: live data → outputs/*.json
 python run_desk.py --snapshot        # same, on the committed snapshot
-python -m pytest -q                  # 129 tests (offline, deterministic)
+python -m pytest -q                  # 138 tests (offline, deterministic)
 python -m shocklab.run               # Shock Lab report
 ```
 
@@ -205,7 +233,7 @@ argos/
   evidence.py  reader.py  scoring.py  citations.py  portfolio.py  explain.py  guardrails.py  llm.py  pipeline.py
 app.py         Streamlit app        run_desk.py   CLI
 shocklab/      cases.json, run.py, RESULTS.md, badge.json
-tests/         129 tests           snapshots/    offline data        outputs/   latest run
+tests/         138 tests           snapshots/    offline data        outputs/   latest run
 docs/          ARCHITECTURE.md     SECURITY.md   CHANGELOG.md        LICENSE
 ```
 
