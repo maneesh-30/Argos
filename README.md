@@ -29,6 +29,48 @@ seconds to start; a full Gemini run of all 7 agents takes about 30 s. Deployment
 
 ---
 
+## Chosen vertical
+
+**"Signal in the noise"**: an autonomous multi-agent AI research desk for **first-time Indian retail investors**
+(persona: Riya, 22, first salary, surrounded by tips, hype and fake news).
+
+## Approach and logic
+
+- **Separate reading from deciding.** A quarantined reader turns raw text into typed facts with verbatim quotes; no
+  document can give the decision agents instructions.
+- **Check before trusting.** Every item passes a Security Gate: source trust from its real domain, prompt-injection
+  scan, hype and copy-paste campaign detection, and severe claims verified against filings, regulators, live news
+  and the market's own price reaction.
+- **Argue, then decide with maths.** Bull, Bear and Sceptic agents debate in two rounds; a fact-checker removes any
+  uncited claim or unsupported number; the probability comes from a transparent scoring engine (base rate + bounded,
+  cited contributions + humility shrink, capped at 20 to 80%), never from a language model.
+- **Adapt to the user's context.** Beginner (Riya), Analyst or Hindi explanations, voice read-aloud, the stock the
+  user picks, and any news the user adds in the Market Shock box all change what the desk does and says.
+- **Protect the user.** A risk manager builds a capped paper portfolio with stress tests; guardrails remove promises
+  and trade calls; every answer carries a disclaimer.
+
+## How the solution works
+
+1. **Data:** live prices (yfinance), official RBI, SEBI and NSE RSS feeds, fundamentals and Google News RSS, with
+   committed snapshots as fallback (`argos/data/`).
+2. **Security Gate** decides what is accepted, sanitized, unverified, contradicted or blocked (`argos/guard/`).
+3. **Reader** extracts cited facts (`argos/reader.py`); the **Calculator** computes metrics (`argos/data/market.py`).
+4. **Debate, fact-check and Judge** (`argos/agents/`, `argos/citations.py`), using Gemini or Groq when a key is set,
+   otherwise a deterministic rules engine.
+5. **Confidence engine** turns cited evidence into P(beats Nifty 50 in 4 weeks) (`argos/scoring.py`).
+6. **Risk manager** builds the paper portfolio (`argos/portfolio.py`); the **Teacher** explains it (`argos/explain.py`).
+7. **App** (`app.py`) shows the result, the "why it moved" waterfall, the Security Gate log and who wrote what.
+
+## Assumptions
+
+- Horizon is **20 trading days (about 4 weeks)** and the benchmark is the **Nifty 50**; the universe is 12 liquid
+  NSE large caps.
+- Users are beginners who want understanding, not trading signals: **paper trading only**, no brokerage link.
+- News is read from headlines and snippets, not full articles; rules-engine sentiment is keyword-based.
+- Sector sensitivity to interest-rate changes is a documented, hand-set assumption (`argos/data/universe.py`).
+- Official domains (rbi.org.in, sebi.gov.in, nseindia.com) are trusted most; social media is trusted least.
+- The backtest covers price signals only, because historical news is not available.
+
 ## At a glance: the evaluation criteria
 
 Every claim below links to code, tests or a measured result.
