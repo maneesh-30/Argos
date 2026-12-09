@@ -1,4 +1,5 @@
 """Output guardrails: education, not advice. Runs on every piece of text shown to users."""
+
 from __future__ import annotations
 
 import re
@@ -7,8 +8,14 @@ from . import DISCLAIMER
 
 BANNED = [
     (r"\bguarantee(d|s)?\b", "no guarantees in markets"),
-    (r"\b(sure[- ]shot|risk[- ]free|can'?t lose|cannot lose|100% (safe|sure|certain))\b", "no certainty claims"),
-    (r"\b(you should|you must|we recommend( that)? you|go ahead and)\s+(buy|sell|invest|exit|book)\b", "no personal advice"),
+    (
+        r"\b(sure[- ]shot|risk[- ]free|can'?t lose|cannot lose|100% (safe|sure|certain))\b",
+        "no certainty claims",
+    ),
+    (
+        r"\b(you should|you must|we recommend( that)? you|go ahead and)\s+(buy|sell|invest|exit|book)\b",
+        "no personal advice",
+    ),
     (r"\b(strong buy|strong sell)\b", "no trade calls"),
     (r"\b(double|triple) your money\b", "no promised returns"),
     (r"\bwill (definitely|surely|certainly) (rise|fall|go up|go down)\b", "no certainty claims"),

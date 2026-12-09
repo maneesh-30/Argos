@@ -1,4 +1,5 @@
 """Confidence engine: base rate + bounded, cited contributions; humility shrink; 20-80% cap."""
+
 import pytest
 
 from argos.data.market import market_reaction
@@ -46,8 +47,10 @@ def test_disagreement_bounds():
     assert disagreement([Contribution("a", 5), Contribution("b", -5)]) > 0.5
 
 
-@pytest.mark.parametrize("p,direction", [(0.5, "no edge"), (0.52, "no edge"), (0.56, "outperform"),
-                                         (0.44, "underperform"), (0.7, "outperform")])
+@pytest.mark.parametrize(
+    "p,direction",
+    [(0.5, "no edge"), (0.52, "no edge"), (0.56, "outperform"), (0.44, "underperform"), (0.7, "outperform")],
+)
 def test_label(p, direction):
     assert label(p)[0] == direction
 

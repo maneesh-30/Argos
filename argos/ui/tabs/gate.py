@@ -1,4 +1,5 @@
 """Security gate tab: every feed item's verdict, most severe first, plus any injected instructions caught."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -25,11 +26,17 @@ def _doc(run: DeskRun, did: str) -> Document:
 
 def _row(d: Document, v: GateVerdict) -> dict[str, Any]:
     """One table row; the dataframe renders text as plain text, so no markdown escaping is needed."""
-    return {"Status": STATUS_BADGE[v.status], "About": name_of(d.ticker) if d.ticker else "Market",
-            "Title": d.title[:TITLE_PREVIEW_CHARS], "Source": d.source,
-            "Tier": TIERS.get(d.source_type, {}).get("label", d.source_type),
-            "Trust": v.trust, "Hype": v.hype_score, "Why": " ".join(v.reasons),
-            "Added by user": "yes" if d.user_added else ""}
+    return {
+        "Status": STATUS_BADGE[v.status],
+        "About": name_of(d.ticker) if d.ticker else "Market",
+        "Title": d.title[:TITLE_PREVIEW_CHARS],
+        "Source": d.source,
+        "Tier": TIERS.get(d.source_type, {}).get("label", d.source_type),
+        "Trust": v.trust,
+        "Hype": v.hype_score,
+        "Why": " ".join(v.reasons),
+        "Added by user": "yes" if d.user_added else "",
+    }
 
 
 def _verdict_table(run: DeskRun) -> pd.DataFrame:
@@ -53,6 +60,8 @@ def render(run: DeskRun) -> None:
     st.header("Security gate")
     df = _verdict_table(run)
     counts = df["Status"].value_counts()
-    st.caption("Gate summary: " + ", ".join(f"{int(counts.get(s, 0))} {s.split(' ', 1)[1]}" for s in STATUS_ORDER))
+    st.caption(
+        "Gate summary: " + ", ".join(f"{int(counts.get(s, 0))} {s.split(' ', 1)[1]}" for s in STATUS_ORDER)
+    )
     st.dataframe(df, width="stretch", hide_index=True)
     _render_injections(run)

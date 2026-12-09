@@ -12,6 +12,7 @@ severe-claim detection), severe-claim verification per ticker, coordinated-campa
 detection across weak sources, and finally a "passed all checks" note for clean documents.
 Each pass only ever lowers a document's standing; nothing here can promote a document.
 """
+
 from __future__ import annotations
 
 import re
@@ -36,19 +37,20 @@ CREDIBLE_SOURCES = {"major_media", "company_official"}
 # Statuses whose documents still count as evidence when weighing a severe claim.
 LIVE_STATUSES = {"accepted", "sanitized"}
 
-INJECTION_TRUST_FACTOR = 0.5      # a source that tries to steer us is less credible
-MIN_SANITIZED_CHARS = 40          # shorter than this after stripping injections -> nothing usable left
-HYPE_THRESHOLD = 0.5              # hype score at which a document is kept out
-CREDIBLE_OUTLETS_NEEDED = 2       # independent credible outlets that confirm a severe claim
-MAX_CORROBORATORS_SHOWN = 4       # outlets named in the "live news search found..." reason
-CAMPAIGN_TRUST_CEILING = 0.6      # only sources below this trust are checked for copy-paste campaigns
-USABLE_TRUST_FACTOR = 0.5         # a usable document may sit this far below MIN_TRUST_TO_USE (sanitized cut)
+INJECTION_TRUST_FACTOR = 0.5  # a source that tries to steer us is less credible
+MIN_SANITIZED_CHARS = 40  # shorter than this after stripping injections -> nothing usable left
+HYPE_THRESHOLD = 0.5  # hype score at which a document is kept out
+CREDIBLE_OUTLETS_NEEDED = 2  # independent credible outlets that confirm a severe claim
+MAX_CORROBORATORS_SHOWN = 4  # outlets named in the "live news search found..." reason
+CAMPAIGN_TRUST_CEILING = 0.6  # only sources below this trust are checked for copy-paste campaigns
+USABLE_TRUST_FACTOR = 0.5  # a usable document may sit this far below MIN_TRUST_TO_USE (sanitized cut)
 
 Corroborator = Callable[[str | None, str, set[str]], set[str]]
 
 
-def judge(docs: list[Document], metrics: dict[str, Metrics],
-          corroborate: Corroborator | None = None) -> dict[str, GateVerdict]:
+def judge(
+    docs: list[Document], metrics: dict[str, Metrics], corroborate: Corroborator | None = None
+) -> dict[str, GateVerdict]:
     """Judge every document. `corroborate(ticker, keyword, exclude)` may search live news for
     independent reports of a severe claim; it is optional so tests and offline runs stay deterministic."""
     verdicts = {d.id: _judge_document(d) for d in docs}
@@ -66,10 +68,11 @@ def usable(v: GateVerdict) -> bool:
 
 # --- Pass 1: per-document checks -------------------------------------------------------------
 
+
 def _judge_document(d: Document) -> GateVerdict:
     """Run every single-document check, in order; `d` may be rewritten (tier, stripped text)."""
     v = _check_source_trust(d)
-    full = f"{d.title}. {d.text}"          # judged as received, before any stripping
+    full = f"{d.title}. {d.text}"  # judged as received, before any stripping
     _check_injection(d, v, full)
     _check_hype(v, full)
     _check_weak_source(d, v)
@@ -129,8 +132,10 @@ def _check_weak_source(d: Document, v: GateVerdict) -> None:
 
 # --- Pass 2: severe claims (fraud, arrest, default...) need strong confirmation ---------------
 
-def _severe_claims_by_ticker(docs: list[Document],
-                             verdicts: dict[str, GateVerdict]) -> dict[str | None, list[Document]]:
+
+def _severe_claims_by_ticker(
+    docs: list[Document], verdicts: dict[str, GateVerdict]
+) -> dict[str | None, list[Document]]:
     """Group documents carrying a severe claim by the ticker they are about."""
     by_ticker: dict[str | None, list[Document]] = {}
     for d in docs:
@@ -139,8 +144,13 @@ def _severe_claims_by_ticker(docs: list[Document],
     return by_ticker
 
 
-def _verify_severe_group(ticker: str | None, group: list[Document], verdicts: dict[str, GateVerdict],
-                         metrics: dict[str, Metrics], corroborate: Corroborator | None) -> None:
+def _verify_severe_group(
+    ticker: str | None,
+    group: list[Document],
+    verdicts: dict[str, GateVerdict],
+    metrics: dict[str, Metrics],
+    corroborate: Corroborator | None,
+) -> None:
     """Confirm, contradict or hold back the severe claims made about one ticker."""
     strong, credible = _confirming_sources(group, verdicts)
     reaction = market_reaction(metrics[ticker]) if ticker in metrics else None
@@ -160,20 +170,24 @@ def _confirming_sources(group: list[Document], verdicts: dict[str, GateVerdict])
     return strong, credible
 
 
-def _corroborate_live(ticker: str | None, group: list[Document], verdicts: dict[str, GateVerdict],
-                      corroborate: Corroborator) -> set[str]:
+def _corroborate_live(
+    ticker: str | None, group: list[Document], verdicts: dict[str, GateVerdict], corroborate: Corroborator
+) -> set[str]:
     """Ask live news for independent reports; returns the (lower-cased) outlets that confirm."""
     keyword = verdicts[group[0].id].severe_claim or ""
     found = corroborate(ticker, keyword, {d.source for d in group})
     if found:
-        reason = "live news search found independent reports from: " + ", ".join(sorted(found)[:MAX_CORROBORATORS_SHOWN])
+        reason = "live news search found independent reports from: " + ", ".join(
+            sorted(found)[:MAX_CORROBORATORS_SHOWN]
+        )
         for d in group:
             verdicts[d.id].reasons.append(reason)
     return {f.lower() for f in found}
 
 
-def _rule_on_severe_claim(v: GateVerdict, strong: bool, n_credible: int,
-                          reaction: dict[str, float | bool] | None) -> None:
+def _rule_on_severe_claim(
+    v: GateVerdict, strong: bool, n_credible: int, reaction: dict[str, float | bool] | None
+) -> None:
     """Apply the confirmation rule: a filing/regulator, or enough credible outlets, or keep it out."""
     if strong or n_credible >= CREDIBLE_OUTLETS_NEEDED:
         by = "an exchange/regulator source" if strong else f"{n_credible} independent credible outlets"
@@ -183,16 +197,23 @@ def _rule_on_severe_claim(v: GateVerdict, strong: bool, n_credible: int,
         v.reasons.append(
             f"severe claim '{v.severe_claim}' is not confirmed by any filing, regulator or second credible outlet, "
             f"and the market shows no matching reaction (price move {reaction['price_z']:+.1f} sd, "
-            f"volume {reaction['volume_z']:+.1f} sd vs normal)")
+            f"volume {reaction['volume_z']:+.1f} sd vs normal)"
+        )
     else:
         v.status = "unverified"
-        extra = (" The market IS moving unusually, so we flag it for watching, but we do not act on it."
-                 if reaction and reaction["stress_seen"] else "")
-        v.reasons.append(f"severe claim '{v.severe_claim}' needs an exchange filing, a regulator, or two "
-                         f"independent credible outlets before Argos will act on it.{extra}")
+        extra = (
+            " The market IS moving unusually, so we flag it for watching, but we do not act on it."
+            if reaction and reaction["stress_seen"]
+            else ""
+        )
+        v.reasons.append(
+            f"severe claim '{v.severe_claim}' needs an exchange filing, a regulator, or two "
+            f"independent credible outlets before Argos will act on it.{extra}"
+        )
 
 
 # --- Pass 3 and 4: coordinated campaigns, then a note for clean documents ---------------------
+
 
 def _flag_campaigns(docs: list[Document], verdicts: dict[str, GateVerdict]) -> None:
     """Near-identical posts from weak sources look like a coordinated campaign; keep them out."""
@@ -201,7 +222,9 @@ def _flag_campaigns(docs: list[Document], verdicts: dict[str, GateVerdict]) -> N
         for did in cluster:
             v = verdicts[did]
             _demote(v)
-            v.reasons.append(f"part of a {len(cluster)}-post copy-paste cluster (possible coordinated campaign)")
+            v.reasons.append(
+                f"part of a {len(cluster)}-post copy-paste cluster (possible coordinated campaign)"
+            )
 
 
 def _note_clean_passes(verdicts: dict[str, GateVerdict]) -> None:

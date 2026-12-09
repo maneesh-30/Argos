@@ -8,6 +8,7 @@ committed snapshot fills in for it.
 Documents have the same shape as news documents, with source_type "regulator" (RBI, SEBI) or
 "exchange_filing" (NSE) and a link on the official domain, so the Security Gate keeps their full trust.
 """
+
 from __future__ import annotations
 
 import html
@@ -35,28 +36,47 @@ TIMEOUT = 10
 WINDOW_DAYS = 30
 MAX_TEXT = 1500
 IST = timezone(timedelta(hours=5, minutes=30))
-FUTURE_SLACK = timedelta(days=1)   # feeds sometimes date items a few hours ahead (time zones)
+FUTURE_SLACK = timedelta(days=1)  # feeds sometimes date items a few hours ahead (time zones)
 STATUS_DETAIL_CHARS = 120
 SNAPSHOT_NOTE = "Official RSS snapshot (offline fallback)"
 DATE_FORMATS = ("%d %b, %Y %z", "%d-%b-%Y %H:%M:%S", "%d-%b-%Y", "%d %b %Y %H:%M:%S %z")
 
 FEEDS = {
-    "rbi": {"url": "https://www.rbi.org.in/pressreleases_rss.xml", "source": "Reserve Bank of India",
-            "source_type": "regulator", "label": "RBI press releases RSS"},
-    "sebi": {"url": "https://www.sebi.gov.in/sebirss.xml", "source": "SEBI",
-             "source_type": "regulator", "label": "SEBI RSS"},
-    "nse": {"url": "https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml",
-            "source": "NSE corporate announcements", "source_type": "exchange_filing",
-            "label": "NSE announcements RSS"},
+    "rbi": {
+        "url": "https://www.rbi.org.in/pressreleases_rss.xml",
+        "source": "Reserve Bank of India",
+        "source_type": "regulator",
+        "label": "RBI press releases RSS",
+    },
+    "sebi": {
+        "url": "https://www.sebi.gov.in/sebirss.xml",
+        "source": "SEBI",
+        "source_type": "regulator",
+        "label": "SEBI RSS",
+    },
+    "nse": {
+        "url": "https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml",
+        "source": "NSE corporate announcements",
+        "source_type": "exchange_filing",
+        "label": "NSE announcements RSS",
+    },
 }
 
 # NSE lists companies by legal name ("Tata Consultancy Services Limited"); aliases are compared after
 # dropping "Limited"/"Ltd". Stocks added to UNIVERSE later still match on their UNIVERSE name.
 NSE_NAMES: dict[str, list[str]] = {
-    "HDFCBANK.NS": ["hdfc bank"], "ICICIBANK.NS": ["icici bank"], "SBIN.NS": ["state bank of india"],
-    "BAJFINANCE.NS": ["bajaj finance"], "INFY.NS": ["infosys"], "TCS.NS": ["tata consultancy services"],
-    "RELIANCE.NS": ["reliance industries"], "HINDUNILVR.NS": ["hindustan unilever"], "ITC.NS": ["itc"],
-    "MARUTI.NS": ["maruti suzuki india"], "SUNPHARMA.NS": ["sun pharmaceutical industries"], "DLF.NS": ["dlf"],
+    "HDFCBANK.NS": ["hdfc bank"],
+    "ICICIBANK.NS": ["icici bank"],
+    "SBIN.NS": ["state bank of india"],
+    "BAJFINANCE.NS": ["bajaj finance"],
+    "INFY.NS": ["infosys"],
+    "TCS.NS": ["tata consultancy services"],
+    "RELIANCE.NS": ["reliance industries"],
+    "HINDUNILVR.NS": ["hindustan unilever"],
+    "ITC.NS": ["itc"],
+    "MARUTI.NS": ["maruti suzuki india"],
+    "SUNPHARMA.NS": ["sun pharmaceutical industries"],
+    "DLF.NS": ["dlf"],
 }
 # The NSE feed links to nsearchives.nseindia.in; the same files are served from nsearchives.nseindia.com,
 # the exchange domain the trust table knows.
@@ -153,8 +173,8 @@ def _in_window(d: datetime | None, now: datetime | None = None, days: int = WIND
 def _official_url(link: str, feed: str) -> str:
     """The item's own link if it is on the official domain, else the feed address it came from."""
     link = (link or "").strip()
-    if link.count("https://") > 1:                 # SEBI sometimes doubles the prefix
-        link = link[link.rfind("https://"):]
+    if link.count("https://") > 1:  # SEBI sometimes doubles the prefix
+        link = link[link.rfind("https://") :]
     p = urlparse(link)
     if p.hostname in HOST_ALIASES:
         link = p._replace(netloc=HOST_ALIASES[p.hostname]).geturl()
@@ -165,8 +185,12 @@ def _official_url(link: str, feed: str) -> str:
 def _get(url: str) -> bytes:
     """One plain GET with an honest User-Agent; raises on HTTP errors."""
     import requests
-    resp = requests.get(url, timeout=TIMEOUT, headers={"User-Agent": USER_AGENT,
-                                                       "Accept": "application/rss+xml, application/xml, text/xml"})
+
+    resp = requests.get(
+        url,
+        timeout=TIMEOUT,
+        headers={"User-Agent": USER_AGENT, "Accept": "application/rss+xml, application/xml, text/xml"},
+    )
     resp.raise_for_status()
     return resp.content
 
@@ -179,14 +203,23 @@ def _items(feed: str) -> list[ET.Element]:
     return list(root.iter("item"))
 
 
-def _doc(feed: str, title: str, text: str, link: str, published: datetime, ticker: str | None,
-         fetched_at: str) -> Document:
+def _doc(
+    feed: str, title: str, text: str, link: str, published: datetime, ticker: str | None, fetched_at: str
+) -> Document:
     """A Document for one feed item, linked on the official domain."""
     f = FEEDS[feed]
     url = _official_url(link, feed)
-    return Document(id=f"{feed}-" + sha256(link or title + text)[:8], title=title, text=text, source=f["source"],
-                    source_type=f["source_type"], url=url, published=published.isoformat(),
-                    fetched_at=fetched_at, ticker=ticker)
+    return Document(
+        id=f"{feed}-" + sha256(link or title + text)[:8],
+        title=title,
+        text=text,
+        source=f["source"],
+        source_type=f["source_type"],
+        url=url,
+        published=published.isoformat(),
+        fetched_at=fetched_at,
+        ticker=ticker,
+    )
 
 
 # --- the three feeds ---------------------------------------------------------------------------
@@ -195,7 +228,7 @@ def _rbi(now: datetime | None = None) -> list[Document]:
     fetched, docs = now_iso(), []
     for it in _items("rbi"):
         d = parse_date(it.findtext("pubDate", ""))
-        if d is None or not _in_window(d, now):   # None is never in the window; narrows for mypy
+        if d is None or not _in_window(d, now):  # None is never in the window; narrows for mypy
             continue
         title = _clean(it.findtext("title", ""))
         body = _cap(_clean(it.findtext("description", "")))
@@ -210,12 +243,14 @@ def _sebi(tickers: list[str] | None = None, now: datetime | None = None) -> list
     fetched, docs = now_iso(), []
     for it in _items("sebi"):
         d = parse_date(it.findtext("pubDate", ""))
-        if d is None or not _in_window(d, now):   # None is never in the window; narrows for mypy
+        if d is None or not _in_window(d, now):  # None is never in the window; narrows for mypy
             continue
         title = _clean(it.findtext("title", ""))
         desc = _cap(_clean(it.findtext("description", "")))
         text = title if (not desc or desc.startswith(title)) else f"{title}. {desc}"
-        docs.append(_doc("sebi", title, text, it.findtext("link", ""), d, _mentioned_ticker(title, tickers), fetched))
+        docs.append(
+            _doc("sebi", title, text, it.findtext("link", ""), d, _mentioned_ticker(title, tickers), fetched)
+        )
     return _dedupe(docs)
 
 
@@ -228,7 +263,7 @@ def _nse(tickers: list[str], now: datetime | None = None) -> list[Document]:
         if t is None:
             continue
         d = parse_date(it.findtext("pubDate", ""))
-        if d is None or not _in_window(d, now):   # None is never in the window; narrows for mypy
+        if d is None or not _in_window(d, now):  # None is never in the window; narrows for mypy
             continue
         desc = _clean(it.findtext("description", ""))
         body, _, subject = desc.partition("|SUBJECT:")
@@ -298,7 +333,7 @@ def fetch_official(tickers: list[str] | None = None) -> tuple[list[Document], st
     tickers = list(tickers or UNIVERSE)
     try:
         docs, status = fetch_live(tickers)
-    except Exception as exc:                      # belt and braces: fetch_live already isolates feeds
+    except Exception as exc:  # belt and braces: fetch_live already isolates feeds
         log.warning("official feeds failed (%s); using snapshot", exc)
         return load_snapshot(tickers), SNAPSHOT_NOTE
     failed = [n for n, s in status.items() if not s.startswith("ok")]
@@ -324,8 +359,11 @@ def save_snapshot(docs: list[Document], status: dict[str, str] | None = None) ->
     """Commit documents and per-feed status for the offline demo (passages are rebuilt on load)."""
     SNAPSHOT.parent.mkdir(exist_ok=True)
     rows = [{k: v for k, v in d.to_dict().items() if k != "passages"} for d in docs]
-    data = {"fetched_at": now_iso(), "feeds": {n: {"url": f["url"], "status": (status or {}).get(n, "")}
-                                               for n, f in FEEDS.items()}, "documents": rows}
+    data = {
+        "fetched_at": now_iso(),
+        "feeds": {n: {"url": f["url"], "status": (status or {}).get(n, "")} for n, f in FEEDS.items()},
+        "documents": rows,
+    }
     SNAPSHOT.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
@@ -341,7 +379,7 @@ def load_snapshot(tickers: list[str] | None = None) -> list[Document]:
     return docs
 
 
-if __name__ == "__main__":       # refresh: python -m argos.data.official
+if __name__ == "__main__":  # refresh: python -m argos.data.official
     logging.basicConfig(level=logging.INFO)
     found, st = fetch_live()
     print(st)

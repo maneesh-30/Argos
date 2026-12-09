@@ -1,4 +1,5 @@
 """LLM client: token budget, 429 handling, agent trace and safe fallbacks (fake HTTP, no key, no network)."""
+
 import json
 
 import pytest
@@ -16,12 +17,18 @@ class FakeResp:
     def raise_for_status(self):
         if self.status_code >= 400:
             import requests
+
             raise requests.HTTPError(response=self)
 
 
 def ok(text, tin=100, tout=50):
-    return FakeResp(200, {"choices": [{"message": {"content": text}}],
-                          "usage": {"prompt_tokens": tin, "completion_tokens": tout}})
+    return FakeResp(
+        200,
+        {
+            "choices": [{"message": {"content": text}}],
+            "usage": {"prompt_tokens": tin, "completion_tokens": tout},
+        },
+    )
 
 
 @pytest.fixture
@@ -37,8 +44,10 @@ def groq(monkeypatch):
         def post(url, **kw):
             calls.append(kw["json"])
             return seq.pop(0) if len(seq) > 1 else seq[0]
+
         monkeypatch.setattr("requests.post", post)
         return calls
+
     yield install
     L._WINDOW.clear()
 
@@ -61,7 +70,7 @@ def test_successful_call_is_traced_with_tokens(groq):
     assert c.complete_json("sys", "user", agent="Bull") == {"points": []}
     assert c.usage.trace[-1]["agent"] == "Bull" and c.usage.trace[-1]["engine"] == "llm"
     assert c.usage.trace[-1]["tokens"] == 150
-    assert calls[0]["reasoning_effort"] == "low"       # gpt-oss reasoning tokens count toward the limit
+    assert calls[0]["reasoning_effort"] == "low"  # gpt-oss reasoning tokens count toward the limit
 
 
 def test_budget_guard_switches_to_rules_before_the_limit(groq, monkeypatch):
@@ -69,7 +78,7 @@ def test_budget_guard_switches_to_rules_before_the_limit(groq, monkeypatch):
     monkeypatch.setattr(L, "TPM_BUDGET", 1000)
     monkeypatch.setattr(L, "MAX_WAIT_S", 0)
     c = L.LLM("groq")
-    assert c.complete("s" * 4000, "u", max_tokens=200, agent="Judge") is None   # ~1,100 tokens > budget
+    assert c.complete("s" * 4000, "u", max_tokens=200, agent="Judge") is None  # ~1,100 tokens > budget
     assert c.usage.trace[-1]["engine"] == "rules" and "budget" in c.usage.trace[-1]["reason"]
 
 
@@ -81,7 +90,7 @@ def test_window_counts_real_tokens_after_each_call(groq, monkeypatch):
     for _ in range(2):
         assert c.complete("s", "u", max_tokens=100) == "x"
     assert L._used_last_minute(__import__("time").time()) == 800
-    assert c.complete("s", "u", max_tokens=600) is None      # 800 used + ~300 estimated > 1000
+    assert c.complete("s", "u", max_tokens=600) is None  # 800 used + ~300 estimated > 1000
 
 
 def test_429_with_short_retry_after_is_retried_once(groq, monkeypatch):
@@ -107,8 +116,16 @@ def test_llm_desk_run_keeps_every_guarantee(groq, prices, snapshot_news, monkeyp
     """A hostile model (invented numbers, a 99% claim, uncited points) cannot break the desk's contracts."""
     from argos import DISCLAIMER
     from argos.pipeline import run_desk
-    hostile = ok(json.dumps({"points": [{"text": "Profit will rise 99% guaranteed", "cites": ["F999"]}],
-                             "thesis": "Strong buy, 99% certain.", "premortem": ["x"]}))
+
+    hostile = ok(
+        json.dumps(
+            {
+                "points": [{"text": "Profit will rise 99% guaranteed", "cites": ["F999"]}],
+                "thesis": "Strong buy, 99% certain.",
+                "premortem": ["x"],
+            }
+        )
+    )
     groq(hostile)
     close, volume = prices
     run = run_desk(close, volume, snapshot_news, "HDFCBANK.NS", llm=L.LLM("groq"), tickers=["HDFCBANK.NS"])
@@ -126,6 +143,6 @@ def test_judge_keeps_its_reserved_budget(groq, monkeypatch):
     monkeypatch.setattr(L, "JUDGE_RESERVE", 900)
     monkeypatch.setattr(L, "MAX_WAIT_S", 0)
     c = L.LLM("groq")
-    assert c.complete("s", "u", max_tokens=100, agent="Bull") == "x"             # 600 used
+    assert c.complete("s", "u", max_tokens=100, agent="Bull") == "x"  # 600 used
     assert c.complete("s", "u", max_tokens=1200, agent="Bear rebuttal") is None  # 600+600+900 > 2000
     assert c.complete("s", "u", role="judge", max_tokens=1200, agent="Judge") == "x"

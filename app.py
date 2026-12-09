@@ -4,6 +4,7 @@ Set ``ARGOS_DATA=snapshot`` to skip the live yfinance / Google News fetch and us
 (used by the UI tests and handy offline). Untrusted text is always rendered through ``argos.ui_safety``.
 The page itself lives in ``argos.ui``; this file only wires the regions together in display order.
 """
+
 from __future__ import annotations
 
 import streamlit as st

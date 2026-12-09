@@ -1,4 +1,5 @@
 """Live news via Google News RSS (free, no key), with an offline snapshot fallback."""
+
 from __future__ import annotations
 
 import html
@@ -23,7 +24,7 @@ MACRO_QUERIES = ["RBI repo rate policy", "India inflation CPI", "Nifty 50 market
 TAG_RE = re.compile(r"<[^>]+>")
 USER_AGENT = "Mozilla/5.0 (Argos research bot)"
 UNKNOWN_OUTLET = "Unknown outlet"
-MACRO_LIMIT = 4           # macro headlines per query
+MACRO_LIMIT = 4  # macro headlines per query
 FETCH_WORKERS = 8
 
 
@@ -56,18 +57,28 @@ def _item_document(item: ET.Element, ticker: str | None) -> Document:
     text = title if (not desc or desc.startswith(title)) else f"{title}. {desc}"
     url = item.findtext("link", "")
     return Document(
-        id="news-" + sha256(url or title)[:8], title=title, text=text, source=outlet,
-        source_type=classify_outlet(outlet), url=url, published=_iso_date(item.findtext("pubDate", "")),
+        id="news-" + sha256(url or title)[:8],
+        title=title,
+        text=text,
+        source=outlet,
+        source_type=classify_outlet(outlet),
+        url=url,
+        published=_iso_date(item.findtext("pubDate", "")),
         ticker=ticker,
     )
 
 
-def fetch_rss(query: str, ticker: str | None, limit: int = 8, timeout: int = 12,
-              window: str = "30d") -> list[Document]:
+def fetch_rss(
+    query: str, ticker: str | None, limit: int = 8, timeout: int = 12, window: str = "30d"
+) -> list[Document]:
     """Up to `limit` Google News items for `query` from the last `window`; raises on network or XML errors."""
     import requests
-    resp = requests.get(RSS.format(q=quote_plus(f"{query} when:{window}")), timeout=timeout,
-                        headers={"User-Agent": USER_AGENT})
+
+    resp = requests.get(
+        RSS.format(q=quote_plus(f"{query} when:{window}")),
+        timeout=timeout,
+        headers={"User-Agent": USER_AGENT},
+    )
     resp.raise_for_status()
     root = ET.fromstring(resp.content)
     docs: list[Document] = []
@@ -81,7 +92,10 @@ def fetch_rss(query: str, ticker: str | None, limit: int = 8, timeout: int = 12,
 def fetch_news(tickers: list[str], limit: int = 6) -> tuple[list[Document], str]:
     """News for the given tickers plus macro headlines. Falls back to the snapshot."""
     from concurrent.futures import ThreadPoolExecutor
-    jobs = [(UNIVERSE[t]["query"] + " share", t, limit) for t in tickers] + [(q, None, MACRO_LIMIT) for q in MACRO_QUERIES]
+
+    jobs = [(UNIVERSE[t]["query"] + " share", t, limit) for t in tickers] + [
+        (q, None, MACRO_LIMIT) for q in MACRO_QUERIES
+    ]
 
     def _safe(job: tuple[str, str | None, int]) -> list[Document]:
         """One query; a failure costs only that query's headlines."""
@@ -90,6 +104,7 @@ def fetch_news(tickers: list[str], limit: int = 6) -> tuple[list[Document], str]
         except Exception as exc:
             log.warning("news query failed %s: %s", job[0], exc)
             return []
+
     try:
         with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as pool:
             docs = [d for batch in pool.map(_safe, jobs) for d in batch]

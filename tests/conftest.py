@@ -31,5 +31,6 @@ def metrics(prices):
 @pytest.fixture(scope="session")
 def desk_run(prices, snapshot_news):
     from argos.pipeline import run_desk
+
     close, volume = prices
     return run_desk(close, volume, snapshot_news, "HDFCBANK.NS")

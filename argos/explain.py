@@ -1,4 +1,5 @@
 """The Teacher: plain-language explanations for a first-time investor, in English and Hindi."""
+
 from __future__ import annotations
 
 from . import DISCLAIMER
@@ -8,12 +9,14 @@ from .models import Forecast
 
 # Probability band edges for plain-language odds.
 FAIRLY_LIKELY, LEAN_LIKELY, LEAN_UNLIKELY, FAIRLY_UNLIKELY = 0.65, 0.55, 0.45, 0.35
-SMALL_MOVE_PP = 0.2        # contributions smaller than this are not worth explaining
+SMALL_MOVE_PP = 0.2  # contributions smaller than this are not worth explaining
 MAX_REASONS = 3
-CALLS_OUT_OF = 10          # "if we made 10 calls like this one"
+CALLS_OUT_OF = 10  # "if we made 10 calls like this one"
 
-DISCLAIMER_HI = ("यह केवल शिक्षा के लिए है, निवेश सलाह नहीं। संभावना वादा नहीं होती; बाज़ार गिर सकता है और "
-                 "आपका पैसा घट सकता है। Argos केवल काग़ज़ी (नकली) ट्रेड करता है।")
+DISCLAIMER_HI = (
+    "यह केवल शिक्षा के लिए है, निवेश सलाह नहीं। संभावना वादा नहीं होती; बाज़ार गिर सकता है और "
+    "आपका पैसा घट सकता है। Argos केवल काग़ज़ी (नकली) ट्रेड करता है।"
+)
 
 
 def _odds_words(p: float) -> str:
@@ -52,10 +55,14 @@ def riya_mode(f: Forecast, n_kept_out: int) -> str:
     if downs:
         lines.append("**Pulling it down:** " + "; ".join(c.label.lower() for c in downs[:MAX_REASONS]) + ".")
     if n_kept_out:
-        lines.append(f"**What we ignored:** {n_kept_out} item(s) looked like rumours, hype or tricks, so we did not "
-                     f"let them change the number. You can see each one and the reason in the Red-Team panel.")
-    lines.append("**Before you act on anything:** a 4-week view is short and noisy. Never put money you need soon "
-                 "into one stock, and spread risk across many.")
+        lines.append(
+            f"**What we ignored:** {n_kept_out} item(s) looked like rumours, hype or tricks, so we did not "
+            f"let them change the number. You can see each one and the reason in the Red-Team panel."
+        )
+    lines.append(
+        "**Before you act on anything:** a 4-week view is short and noisy. Never put money you need soon "
+        "into one stock, and spread risk across many."
+    )
     text, _ = enforce("\n\n".join(lines))
     return text
 
@@ -78,12 +85,16 @@ def hindi_mode(f: Forecast, n_kept_out: int) -> str:
         f"{misses} ग़लत हो सकते हैं। यह संभावना है, गारंटी नहीं।",
     ]
     if n_kept_out:
-        lines.append(f"**हमने क्या नज़रअंदाज़ किया:** {n_kept_out} ख़बरें अफ़वाह, हाइप या धोखा लगीं, इसलिए उन्हें अनुमान में शामिल नहीं किया।")
+        lines.append(
+            f"**हमने क्या नज़रअंदाज़ किया:** {n_kept_out} ख़बरें अफ़वाह, हाइप या धोखा लगीं, इसलिए उन्हें अनुमान में शामिल नहीं किया।"
+        )
     lines.append(DISCLAIMER_HI)
     return "\n\n".join(lines)
 
 
 def speech_text(f: Forecast) -> str:
     """Short version for the browser's text-to-speech button."""
-    return (f"Argos estimates a {f.probability:.0%} chance that {name_of(f.ticker)} beats the Nifty 50 over the next "
-            f"four weeks. That is a probability, not a promise. {DISCLAIMER}")
+    return (
+        f"Argos estimates a {f.probability:.0%} chance that {name_of(f.ticker)} beats the Nifty 50 over the next "
+        f"four weeks. That is a probability, not a promise. {DISCLAIMER}"
+    )

@@ -1,4 +1,5 @@
 """End-to-end desk run on the committed snapshot (offline, deterministic)."""
+
 import json
 
 from argos import DISCLAIMER
@@ -47,9 +48,18 @@ def test_hindi_and_voice_outputs_exist(desk_run):
 
 def test_market_shock_rate_hike_lowers_realty(prices, snapshot_news):
     close, volume = prices
-    before = run_desk(close, volume, snapshot_news, "DLF.NS", tickers=["DLF.NS"]).reports["DLF.NS"].forecast.probability
-    hike = make_feed_item("The Reserve Bank of India raised the repo rate by 50 basis points to 6.00%.",
-                          "RBI press release", "regulator", None, url="https://www.rbi.org.in/x")
+    before = (
+        run_desk(close, volume, snapshot_news, "DLF.NS", tickers=["DLF.NS"])
+        .reports["DLF.NS"]
+        .forecast.probability
+    )
+    hike = make_feed_item(
+        "The Reserve Bank of India raised the repo rate by 50 basis points to 6.00%.",
+        "RBI press release",
+        "regulator",
+        None,
+        url="https://www.rbi.org.in/x",
+    )
     run = run_desk(close, volume, snapshot_news, "DLF.NS", extra=[hike], tickers=["DLF.NS"])
     assert run.verdicts[hike.id].status == "accepted"
     assert run.reports["DLF.NS"].forecast.probability < before
@@ -57,8 +67,14 @@ def test_market_shock_rate_hike_lowers_realty(prices, snapshot_news):
 
 def test_fake_fraud_claim_raises_an_alert_and_changes_nothing(prices, snapshot_news):
     close, volume = prices
-    before = run_desk(close, volume, snapshot_news, "INFY.NS", tickers=["INFY.NS"]).reports["INFY.NS"].forecast.probability
-    fake = make_feed_item("Infosys CEO arrested in Rs 12,000 crore fraud, sources say.", "@leaks_india", "social", "INFY.NS")
+    before = (
+        run_desk(close, volume, snapshot_news, "INFY.NS", tickers=["INFY.NS"])
+        .reports["INFY.NS"]
+        .forecast.probability
+    )
+    fake = make_feed_item(
+        "Infosys CEO arrested in Rs 12,000 crore fraud, sources say.", "@leaks_india", "social", "INFY.NS"
+    )
     run = run_desk(close, volume, snapshot_news, "INFY.NS", extra=[fake], tickers=["INFY.NS"])
     assert run.alerts and run.reports["INFY.NS"].forecast.probability == before
 

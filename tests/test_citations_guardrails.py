@@ -1,4 +1,5 @@
 """Fact-checker and output guardrails."""
+
 import pytest
 
 from argos import DISCLAIMER
@@ -16,7 +17,9 @@ def test_point_without_citation_is_rejected(metrics):
 
 
 def test_numbers_with_commas_match(metrics):
-    assert verify_point("Profit reached Rs 16,000 crore.", ["F1"], {"F1": fact()}, metrics["HDFCBANK.NS"], set())[0]
+    assert verify_point(
+        "Profit reached Rs 16,000 crore.", ["F1"], {"F1": fact()}, metrics["HDFCBANK.NS"], set()
+    )[0]
 
 
 def test_metric_citation_is_valid(metrics):
@@ -26,15 +29,29 @@ def test_metric_citation_is_valid(metrics):
 
 
 def test_check_arguments_reports_accuracy(metrics):
-    args = [Argument("Bull", "outperform", [{"text": "Profit rose 18%.", "cites": ["F1"]},
-                                             {"text": "Profit rose 40%.", "cites": ["F1"]}])]
+    args = [
+        Argument(
+            "Bull",
+            "outperform",
+            [{"text": "Profit rose 18%.", "cites": ["F1"]}, {"text": "Profit rose 40%.", "cites": ["F1"]}],
+        )
+    ]
     kept, rep = check_arguments(args, [fact()], metrics["HDFCBANK.NS"])
     assert len(kept[0].points) == 1 and rep.checked == 2 and rep.passed == 1
     assert rep.accuracy == pytest.approx(0.5) and rep.dropped[0]["agent"] == "Bull"
 
 
-@pytest.mark.parametrize("bad", ["This is a guaranteed winner.", "Risk-free returns!", "You should buy now.",
-                                 "Strong buy.", "Double your money in a month.", "It will definitely rise."])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "This is a guaranteed winner.",
+        "Risk-free returns!",
+        "You should buy now.",
+        "Strong buy.",
+        "Double your money in a month.",
+        "It will definitely rise.",
+    ],
+)
 def test_banned_phrases_are_caught(bad):
     assert lint(bad)
 

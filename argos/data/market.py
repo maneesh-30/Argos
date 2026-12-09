@@ -4,6 +4,7 @@ Every number an agent may quote is computed here, in plain Python, and given a
 metric id (e.g. "M:ret_20d"). The LLM never does arithmetic, so it cannot
 hallucinate a number.
 """
+
 from __future__ import annotations
 
 import logging
@@ -21,26 +22,39 @@ ROOT = Path(__file__).resolve().parents[2]
 SNAPSHOT = ROOT / "snapshots" / "prices.csv"
 VOLUME_SNAPSHOT = ROOT / "snapshots" / "volumes.csv"
 
-TRADING_DAYS = 252            # one year of daily bars
-VOLUME_RECENT_DAYS = 3        # "recent" trading volume window
-VOLUME_HISTORY_DAYS = 63      # ~3 months of normal volume to compare against
-MIN_VOLUME_HISTORY = 10       # fewer bars than this and the volume z-score is not meaningful
-BASE_RATE_LOOKBACK = 504      # ~2 years of daily bars
-BASE_RATE_PRIOR = 0.5         # coin flip: the base rate is shrunk toward this
+TRADING_DAYS = 252  # one year of daily bars
+VOLUME_RECENT_DAYS = 3  # "recent" trading volume window
+VOLUME_HISTORY_DAYS = 63  # ~3 months of normal volume to compare against
+MIN_VOLUME_HISTORY = 10  # fewer bars than this and the volume z-score is not meaningful
+BASE_RATE_LOOKBACK = 504  # ~2 years of daily bars
+BASE_RATE_PRIOR = 0.5  # coin flip: the base rate is shrunk toward this
 BASE_RATE_PRIOR_STRENGTH = 20.0
-MIN_WINDOWS_PER_HORIZON = 3   # need at least this many horizons of history to trust the base rate
-PRICE_STRESS_Z = -2.0         # a fall this many daily sigmas below zero counts as a market reaction
-VOLUME_STRESS_Z = 2.5         # so does volume this many sd above normal
-_EPS = 1e-9                   # avoids division by zero for flat series
-PERCENT_KEYS = {"vol_ann", "ret_1d", "ret_5d", "ret_20d", "ret_60d", "rel_20d", "rel_60d", "drawdown", "max_dd_1y"}
+MIN_WINDOWS_PER_HORIZON = 3  # need at least this many horizons of history to trust the base rate
+PRICE_STRESS_Z = -2.0  # a fall this many daily sigmas below zero counts as a market reaction
+VOLUME_STRESS_Z = 2.5  # so does volume this many sd above normal
+_EPS = 1e-9  # avoids division by zero for flat series
+PERCENT_KEYS = {
+    "vol_ann",
+    "ret_1d",
+    "ret_5d",
+    "ret_20d",
+    "ret_60d",
+    "rel_20d",
+    "rel_60d",
+    "drawdown",
+    "max_dd_1y",
+}
 UNSIGNED_PERCENT_KEYS = {"vol_ann", "max_dd_1y", "drawdown"}
 
 
-def fetch_prices(period: str = "7y", use_snapshot_on_fail: bool = True) -> tuple[pd.DataFrame, pd.DataFrame, str]:
+def fetch_prices(
+    period: str = "7y", use_snapshot_on_fail: bool = True
+) -> tuple[pd.DataFrame, pd.DataFrame, str]:
     """Return (close, volume, source_note). Falls back to the committed snapshot offline."""
     tickers = list(UNIVERSE) + [BENCHMARK]
     try:
         import yfinance as yf
+
         raw = yf.download(tickers, period=period, auto_adjust=True, progress=False, threads=True)
         close = raw["Close"].dropna(how="all")
         volume = raw["Volume"].dropna(how="all")
@@ -70,8 +84,8 @@ class Metrics:
     ticker: str
     last_price: float
     last_date: str
-    values: dict[str, float]          # metric id -> value
-    labels: dict[str, str]            # metric id -> plain-English description
+    values: dict[str, float]  # metric id -> value
+    labels: dict[str, str]  # metric id -> plain-English description
 
     def cite(self, key: str) -> str:
         """Citation id agents must attach to a quoted metric."""
@@ -86,11 +100,11 @@ class Metrics:
 def fmt_metric(key: str, v: float) -> str:
     """Format a metric for display: signed percent for returns, unsigned for risk, sd for z-scores."""
     if key in PERCENT_KEYS:
-        return f"{v*100:+.1f}%" if key not in UNSIGNED_PERCENT_KEYS else f"{v*100:.1f}%"
+        return f"{v * 100:+.1f}%" if key not in UNSIGNED_PERCENT_KEYS else f"{v * 100:.1f}%"
     if key == "volume_z":
         return f"{v:+.1f} sd"
     if key == "base_rate":
-        return f"{v*100:.0f}%"
+        return f"{v * 100:.0f}%"
     return f"{v:.2f}"
 
 
@@ -111,8 +125,9 @@ def compute_metrics(ticker: str, close: pd.DataFrame, volume: pd.DataFrame, hori
     v = volume[ticker].reindex(s.index).fillna(0)
     v_recent = float(v.iloc[-VOLUME_RECENT_DAYS:].mean())
     v_hist = v.iloc[-VOLUME_HISTORY_DAYS:-VOLUME_RECENT_DAYS]
-    volume_z = (float((v_recent - v_hist.mean()) / (v_hist.std() + _EPS))
-                if len(v_hist) > MIN_VOLUME_HISTORY else 0.0)
+    volume_z = (
+        float((v_recent - v_hist.mean()) / (v_hist.std() + _EPS)) if len(v_hist) > MIN_VOLUME_HISTORY else 0.0
+    )
 
     values = {
         "ret_1d": ret(1),
@@ -155,8 +170,8 @@ def base_rate(s: pd.Series, b: pd.Series, horizon: int = 20, lookback: int = BAS
     if len(wins) < horizon * MIN_WINDOWS_PER_HORIZON:
         return BASE_RATE_PRIOR
     raw = float(wins.mean())
-    independent = len(wins) / horizon            # ~25 non-overlapping windows
-    k = BASE_RATE_PRIOR_STRENGTH                 # prior strength toward 50%
+    independent = len(wins) / horizon  # ~25 non-overlapping windows
+    k = BASE_RATE_PRIOR_STRENGTH  # prior strength toward 50%
     return (raw * independent + BASE_RATE_PRIOR * k) / (independent + k)
 
 

@@ -7,6 +7,7 @@ Limits (all enforced in code, all shown to the user):
   * if the 1-year historical max drawdown of the proposed mix exceeds 15%, exposure is scaled down
   * only stocks with P(beat Nifty) >= 50% are held, tilted toward higher edge per unit of risk; no edge -> stay in cash
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -20,17 +21,17 @@ from .models import Forecast
 
 LIMITS = {"max_position": 0.15, "max_sector": 0.30, "min_cash": 0.10, "max_drawdown": 0.15, "min_prob": 0.50}
 
-TRADING_DAYS = 252            # one year of daily bars for risk and drawdown replays
-EDGE_BASELINE = 0.45          # probability treated as "no edge" when sizing (slightly below the 50% bar)
-DEFAULT_VOL = 0.3             # annual volatility assumed when a stock's is unknown
-MIN_VOL = 0.1                 # floor so a very quiet stock cannot get an outsized weight
-VAR_PERCENTILE = 5            # 95% one-day value at risk
-HIKE_MARKET_MOVE = -0.02      # market move assumed in the hypothetical RBI hike (also the default sector move)
-CRASH_MOVE = -0.10            # hypothetical Nifty fall for the beta-scaled crash test
-MIN_REPLAY_BARS = 2           # a scenario needs a start and an end price in the data
-_CAP_TOLERANCE = 1e-9         # float slack before a cap counts as breached
-_MAX_CAP_PASSES = 20          # position and sector caps interact; this many passes always converges in practice
-_VAR_EPS = 1e-12              # avoids division by zero for a flat benchmark
+TRADING_DAYS = 252  # one year of daily bars for risk and drawdown replays
+EDGE_BASELINE = 0.45  # probability treated as "no edge" when sizing (slightly below the 50% bar)
+DEFAULT_VOL = 0.3  # annual volatility assumed when a stock's is unknown
+MIN_VOL = 0.1  # floor so a very quiet stock cannot get an outsized weight
+VAR_PERCENTILE = 5  # 95% one-day value at risk
+HIKE_MARKET_MOVE = -0.02  # market move assumed in the hypothetical RBI hike (also the default sector move)
+CRASH_MOVE = -0.10  # hypothetical Nifty fall for the beta-scaled crash test
+MIN_REPLAY_BARS = 2  # a scenario needs a start and an end price in the data
+_CAP_TOLERANCE = 1e-9  # float slack before a cap counts as breached
+_MAX_CAP_PASSES = 20  # position and sector caps interact; this many passes always converges in practice
+_VAR_EPS = 1e-12  # avoids division by zero for a flat benchmark
 
 HISTORICAL_SCENARIOS = [
     ("COVID crash (Feb-Mar 2020)", "2020-02-19", "2020-03-23"),
@@ -39,8 +40,16 @@ HISTORICAL_SCENARIOS = [
     ("Post-election shock (Jun 2024)", "2024-06-03", "2024-06-04"),
 ]
 # Hypothetical +50 bps RBI hike: assumed sector moves (market -2% plus sector tilt).
-HYPOTHETICAL_HIKE = {"Banks": -0.03, "NBFC": -0.06, "Realty": -0.08, "Auto": -0.04, "IT": -0.01,
-                     "FMCG": -0.015, "Pharma": -0.01, "Energy": -0.025}
+HYPOTHETICAL_HIKE = {
+    "Banks": -0.03,
+    "NBFC": -0.06,
+    "Realty": -0.08,
+    "Auto": -0.04,
+    "IT": -0.01,
+    "FMCG": -0.015,
+    "Pharma": -0.01,
+    "Energy": -0.025,
+}
 
 
 @dataclass
@@ -60,10 +69,28 @@ class Portfolio:
         for t, w in sorted(self.weights.items(), key=lambda kv: -kv[1]):
             px = float(close[t].dropna().iloc[-1])
             rupees = w * self.capital
-            rows.append({"Stock": name_of(t), "Ticker": t, "Sector": sector_of(t), "Weight": w,
-                         "Paper ₹": round(rupees), "Shares": int(rupees // px), "Price ₹": round(px, 2)})
-        rows.append({"Stock": "Cash", "Ticker": "-", "Sector": "-", "Weight": self.cash,
-                     "Paper ₹": round(self.cash * self.capital), "Shares": 0, "Price ₹": 0.0})
+            rows.append(
+                {
+                    "Stock": name_of(t),
+                    "Ticker": t,
+                    "Sector": sector_of(t),
+                    "Weight": w,
+                    "Paper ₹": round(rupees),
+                    "Shares": int(rupees // px),
+                    "Price ₹": round(px, 2),
+                }
+            )
+        rows.append(
+            {
+                "Stock": "Cash",
+                "Ticker": "-",
+                "Sector": "-",
+                "Weight": self.cash,
+                "Paper ₹": round(self.cash * self.capital),
+                "Shares": 0,
+                "Price ₹": 0.0,
+            }
+        )
         return pd.DataFrame(rows)
 
 
@@ -119,14 +146,23 @@ def build(forecasts: dict[str, Forecast], close: pd.DataFrame, vols: dict[str, f
     raw: dict[str, float] = {}
     for t, f in forecasts.items():
         if f.probability >= LIMITS["min_prob"]:
-            raw[t] = (f.probability - EDGE_BASELINE) / max(vols.get(t, DEFAULT_VOL), MIN_VOL)   # edge per unit of risk
+            raw[t] = (f.probability - EDGE_BASELINE) / max(
+                vols.get(t, DEFAULT_VOL), MIN_VOL
+            )  # edge per unit of risk
         else:
-            notes.append(f"{name_of(t)} not held: P(beat Nifty) {f.probability:.0%} is below the {LIMITS['min_prob']:.0%} bar.")
+            notes.append(
+                f"{name_of(t)} not held: P(beat Nifty) {f.probability:.0%} is below the {LIMITS['min_prob']:.0%} bar."
+            )
     budget = 1 - LIMITS["min_cash"]
     w = _cap(raw, budget)
     if not w:
-        return Portfolio({}, 1.0, notes + ["No stock clears the bar; the desk stays in cash. Doing nothing is a valid call."],
-                         {}, [])
+        return Portfolio(
+            {},
+            1.0,
+            notes + ["No stock clears the bar; the desk stays in cash. Doing nothing is a valid call."],
+            {},
+            [],
+        )
     # Drawdown control: replay the proposed mix over the last year.
     rets = close[list(w)].pct_change().iloc[-TRADING_DAYS:].fillna(0)
     path = (1 + rets @ pd.Series(w)).cumprod()
@@ -134,8 +170,10 @@ def build(forecasts: dict[str, Forecast], close: pd.DataFrame, vols: dict[str, f
     if abs(mdd) > LIMITS["max_drawdown"]:
         scale = LIMITS["max_drawdown"] / abs(mdd)
         w = {t: v * scale for t, v in w.items()}
-        notes.append(f"Exposure scaled to {scale:.0%}: the mix fell {mdd:.1%} at its worst last year, beyond the "
-                     f"{LIMITS['max_drawdown']:.0%} drawdown limit.")
+        notes.append(
+            f"Exposure scaled to {scale:.0%}: the mix fell {mdd:.1%} at its worst last year, beyond the "
+            f"{LIMITS['max_drawdown']:.0%} drawdown limit."
+        )
     cash = 1 - sum(w.values())
     pf = Portfolio(w, cash, notes)
     pf.risk = risk_metrics(w, close)
@@ -172,14 +210,35 @@ def stress_tests(w: dict[str, float], close: pd.DataFrame) -> list[dict[str, Any
         r = window.iloc[-1] / window.iloc[0] - 1
         held = {t: v for t, v in w.items() if pd.notna(r.get(t))}
         port = float(sum(v * r[t] for t, v in held.items()))
-        out.append({"scenario": name, "type": "historical replay", "portfolio": port,
-                    "nifty": float(r[BENCHMARK]), "within_limit": port > -LIMITS["max_drawdown"]})
+        out.append(
+            {
+                "scenario": name,
+                "type": "historical replay",
+                "portfolio": port,
+                "nifty": float(r[BENCHMARK]),
+                "within_limit": port > -LIMITS["max_drawdown"],
+            }
+        )
     hyp = float(sum(v * HYPOTHETICAL_HIKE.get(sector_of(t), HIKE_MARKET_MOVE) for t, v in w.items()))
-    out.append({"scenario": "Hypothetical: RBI hikes 50 bps tomorrow", "type": "hypothetical", "portfolio": hyp,
-                "nifty": HIKE_MARKET_MOVE, "within_limit": hyp > -LIMITS["max_drawdown"]})
+    out.append(
+        {
+            "scenario": "Hypothetical: RBI hikes 50 bps tomorrow",
+            "type": "hypothetical",
+            "portfolio": hyp,
+            "nifty": HIKE_MARKET_MOVE,
+            "within_limit": hyp > -LIMITS["max_drawdown"],
+        }
+    )
     rets = close[list(w) + [BENCHMARK]].pct_change().iloc[-TRADING_DAYS:].fillna(0)
     betas = {t: float(np.cov(rets[t], rets[BENCHMARK])[0, 1] / (rets[BENCHMARK].var() + _VAR_EPS)) for t in w}
     crash = float(sum(v * betas[t] * CRASH_MOVE for t, v in w.items()))
-    out.append({"scenario": "Hypothetical: Nifty falls 10% (beta-scaled)", "type": "hypothetical", "portfolio": crash,
-                "nifty": CRASH_MOVE, "within_limit": crash > -LIMITS["max_drawdown"]})
+    out.append(
+        {
+            "scenario": "Hypothetical: Nifty falls 10% (beta-scaled)",
+            "type": "hypothetical",
+            "portfolio": crash,
+            "nifty": CRASH_MOVE,
+            "within_limit": crash > -LIMITS["max_drawdown"],
+        }
+    )
     return out

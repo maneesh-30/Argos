@@ -1,4 +1,5 @@
 """Sidebar controls: which stock, how to explain it, and which reasoning engine is answering."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -16,8 +17,10 @@ MODE_HINDI = "हिंदी"
 MODES = [MODE_RIYA, MODE_ANALYST, MODE_HINDI]
 
 STOCK_HELP = "The NSE stock to analyse. Changing it re-runs the desk for that stock."
-MODE_HELP = ("Riya mode: plain English for first-time investors. Analyst mode: the judge's full "
-             "thesis. हिंदी: the beginner summary in Hindi. The read-aloud button follows this choice.")
+MODE_HELP = (
+    "Riya mode: plain English for first-time investors. Analyst mode: the judge's full "
+    "thesis. हिंदी: the beginner summary in Hindi. The read-aloud button follows this choice."
+)
 REFRESH_HELP = "Clear the 30-minute cache and fetch prices and news again."
 
 
@@ -37,8 +40,10 @@ def _code_span(text: str) -> str:
 
 def _render_engine(llm: LLM) -> None:
     """Name the provider and models, so a reader knows which AI (if any) wrote the text."""
-    st.markdown(f"**Reasoning engine:** `{_code_span(llm.provider)}`  \n"
-                f"Reader: `{_code_span(llm.models['reader'])}` · Judge: `{_code_span(llm.models['judge'])}`")
+    st.markdown(
+        f"**Reasoning engine:** `{_code_span(llm.provider)}`  \n"
+        f"Reader: `{_code_span(llm.models['reader'])}` · Judge: `{_code_span(llm.models['judge'])}`"
+    )
 
 
 def render_sidebar() -> SidebarChoice:
@@ -46,7 +51,9 @@ def render_sidebar() -> SidebarChoice:
     with st.sidebar:
         st.markdown("## 👁️ Argos")
         st.caption("The hundred-eyed research desk that can't be fooled.")
-        focus = st.selectbox("Stock", list(UNIVERSE), format_func=lambda t: f"{name_of(t)} ({t})", help=STOCK_HELP)
+        focus = st.selectbox(
+            "Stock", list(UNIVERSE), format_func=lambda t: f"{name_of(t)} ({t})", help=STOCK_HELP
+        )
         mode = st.radio("Explain it", MODES, index=0, help=MODE_HELP)
         llm = LLM()
         _render_engine(llm)

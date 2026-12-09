@@ -1,4 +1,5 @@
 """Risk manager: hard limits always hold, no edge means cash, stress tests are reported."""
+
 import pytest
 
 from argos.data.universe import sector_of

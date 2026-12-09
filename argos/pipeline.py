@@ -1,5 +1,6 @@
 """Runs the whole desk: Mailroom -> Security Gate -> Reader -> Calculator -> Debate ->
 Fact-Checker -> Confidence Engine -> Judge -> Risk Manager -> Teacher."""
+
 from __future__ import annotations
 
 import json
@@ -28,7 +29,7 @@ from .reader import read
 from .scoring import company_facts, contributions, disagreement, label, macro_rate_facts, probability
 
 ROOT = Path(__file__).resolve().parents[1]
-HORIZON_DAYS = 20               # 4 trading weeks: the horizon every forecast is made for
+HORIZON_DAYS = 20  # 4 trading weeks: the horizon every forecast is made for
 FEED_TITLE_CHARS = 90
 ALERT_TITLE_CHARS = 80
 FEED_ID_HASH_CHARS = 8
@@ -41,6 +42,7 @@ SECONDS_DECIMALS = 2
 @dataclass
 class StockReport:
     """Everything the desk produced for one stock: forecast, evidence, debate and explanations."""
+
     forecast: Forecast
     metrics: Metrics
     facts: list[Fact]
@@ -56,6 +58,7 @@ class StockReport:
 @dataclass
 class DeskRun:
     """One full desk run across the universe, with its provenance and LLM usage."""
+
     run_id: str
     created_at: str
     data_sources: list[str]
@@ -66,17 +69,26 @@ class DeskRun:
     verdicts: dict[str, GateVerdict]
     store: EvidenceStore
     portfolio: Portfolio
-    usage: dict[str, Any]           # counters plus the per-call trace list
+    usage: dict[str, Any]  # counters plus the per-call trace list
     seconds: float
     alerts: list[str] = field(default_factory=list)
 
 
-def make_feed_item(text: str, source: str, source_type: str, ticker: str | None, title: str = "",
-                   url: str = "") -> Document:
+def make_feed_item(
+    text: str, source: str, source_type: str, ticker: str | None, title: str = "", url: str = ""
+) -> Document:
     """A feed item added by a user/judge in the app (Market Shock)."""
     title = title or text[:FEED_TITLE_CHARS]
-    return Document(id="user-" + sha256(text + source + now_iso())[:FEED_ID_HASH_CHARS], title=title, text=text, source=source or "User-added",
-                    source_type=source_type, url=url, ticker=ticker, user_added=True)
+    return Document(
+        id="user-" + sha256(text + source + now_iso())[:FEED_ID_HASH_CHARS],
+        title=title,
+        text=text,
+        source=source or "User-added",
+        source_type=source_type,
+        url=url,
+        ticker=ticker,
+        user_added=True,
+    )
 
 
 def _merge_reports(into: CitationReport, other: CitationReport) -> None:
@@ -86,8 +98,9 @@ def _merge_reports(into: CitationReport, other: CitationReport) -> None:
     into.dropped += other.dropped
 
 
-def _checked_debate(ticker: str, cf: list[Fact], rf: list[Fact], m: Metrics,
-                    llm: LLM) -> tuple[list[Argument], CitationReport]:
+def _checked_debate(
+    ticker: str, cf: list[Fact], rf: list[Fact], m: Metrics, llm: LLM
+) -> tuple[list[Argument], CitationReport]:
     """Both debate rounds, each passed through the fact-checker."""
     args, cite_rep = check_arguments(debate(ticker, cf, rf, m, llm), cf + rf, m)
     # Round 2: each side rebuts the other's VERIFIED case; the fact-checker checks the rebuttals too.
@@ -96,8 +109,14 @@ def _checked_debate(ticker: str, cf: list[Fact], rf: list[Fact], m: Metrics,
     return args + reb, cite_rep
 
 
-def analyse_stock(ticker: str, m: Metrics, facts_all: list[Fact], store: EvidenceStore,
-                  verdicts: dict[str, GateVerdict], llm: LLM) -> StockReport:
+def analyse_stock(
+    ticker: str,
+    m: Metrics,
+    facts_all: list[Fact],
+    store: EvidenceStore,
+    verdicts: dict[str, GateVerdict],
+    llm: LLM,
+) -> StockReport:
     """Debate, score, judge and explain one stock."""
     cf = company_facts(ticker, facts_all, store)
     rf = macro_rate_facts(facts_all)
@@ -109,12 +128,32 @@ def analyse_stock(ticker: str, m: Metrics, facts_all: list[Fact], store: Evidenc
     kept_out = len(rt.points)
     thesis, pre, author = judge(ticker, p, direction, conf, steps, args, m, kept_out, llm)
     thesis, _ = enforce(thesis)
-    fc = Forecast(ticker=ticker, name=name_of(ticker), horizon_days=HORIZON_DAYS, probability=p,
-                  base_rate=round(m.values["base_rate"], RATIO_DECIMALS), contributions=steps, direction=direction,
-                  confidence_label=conf, thesis=thesis, premortem=pre,
-                  invalidation=invalidation(direction, m), disagreement=disagreement(contribs))
-    return StockReport(fc, m, cf + rf, args, rt, cite_rep, riya_mode(fc, kept_out), hindi_mode(fc, kept_out),
-                       speech_text(fc), author)
+    fc = Forecast(
+        ticker=ticker,
+        name=name_of(ticker),
+        horizon_days=HORIZON_DAYS,
+        probability=p,
+        base_rate=round(m.values["base_rate"], RATIO_DECIMALS),
+        contributions=steps,
+        direction=direction,
+        confidence_label=conf,
+        thesis=thesis,
+        premortem=pre,
+        invalidation=invalidation(direction, m),
+        disagreement=disagreement(contribs),
+    )
+    return StockReport(
+        fc,
+        m,
+        cf + rf,
+        args,
+        rt,
+        cite_rep,
+        riya_mode(fc, kept_out),
+        hindi_mode(fc, kept_out),
+        speech_text(fc),
+        author,
+    )
 
 
 def _strip_passages(docs: list[Document]) -> list[Document]:
@@ -135,22 +174,43 @@ def _user_alerts(store: EvidenceStore, verdicts: dict[str, GateVerdict]) -> list
 def _usage(llm: LLM) -> dict[str, Any]:
     """LLM call counters plus the per-call trace, for the cost panel and exports."""
     u = llm.usage
-    return {"llm_calls": u.calls, "input_tokens": u.input_tokens, "output_tokens": u.output_tokens,
-            "cost_inr": round(u.cost_inr, COST_DECIMALS), "llm_errors": len(u.errors), "trace": list(u.trace)}
+    return {
+        "llm_calls": u.calls,
+        "input_tokens": u.input_tokens,
+        "output_tokens": u.output_tokens,
+        "cost_inr": round(u.cost_inr, COST_DECIMALS),
+        "llm_errors": len(u.errors),
+        "trace": list(u.trace),
+    }
 
 
-def _analyse_all(metrics: dict[str, Metrics], facts: list[Fact], store: EvidenceStore,
-                 verdicts: dict[str, GateVerdict], llm: LLM, focus: str) -> dict[str, StockReport]:
+def _analyse_all(
+    metrics: dict[str, Metrics],
+    facts: list[Fact],
+    store: EvidenceStore,
+    verdicts: dict[str, GateVerdict],
+    llm: LLM,
+    focus: str,
+) -> dict[str, StockReport]:
     """Cost-aware routing: only the stock the user is looking at gets LLM debaters and judge."""
     offline = LLM("offline")
-    return {t: analyse_stock(t, m, facts, store, verdicts, llm if t == focus else offline)
-            for t, m in metrics.items()}
+    return {
+        t: analyse_stock(t, m, facts, store, verdicts, llm if t == focus else offline)
+        for t, m in metrics.items()
+    }
 
 
-def run_desk(close: pd.DataFrame, volume: pd.DataFrame, news: list[Document], focus: str,
-             extra: list[Document] | None = None, llm: LLM | None = None,
-             sources: list[str] | None = None, tickers: list[str] | None = None,
-             live_checks: bool = False) -> DeskRun:
+def run_desk(
+    close: pd.DataFrame,
+    volume: pd.DataFrame,
+    news: list[Document],
+    focus: str,
+    extra: list[Document] | None = None,
+    llm: LLM | None = None,
+    sources: list[str] | None = None,
+    tickers: list[str] | None = None,
+    live_checks: bool = False,
+) -> DeskRun:
     """Run every stage for the whole universe; only the focus stock uses the online LLM."""
     t0 = time.time()
     llm = llm or LLM()
@@ -160,44 +220,93 @@ def run_desk(close: pd.DataFrame, volume: pd.DataFrame, news: list[Document], fo
     # Live corroboration of severe claims only when we are online (keeps offline runs deterministic).
     verdicts = gate.judge(docs, metrics, corroborate=live_search if live_checks else None)
     store = EvidenceStore(docs)
-    facts = read(store, verdicts, llm, focus)   # LLM reads the focused stock only; rules read the rest
+    facts = read(store, verdicts, llm, focus)  # LLM reads the focused stock only; rules read the rest
     reports = _analyse_all(metrics, facts, store, verdicts, llm, focus)
-    pf = build({t: r.forecast for t, r in reports.items()}, close,
-               {t: m.values["vol_ann"] for t, m in metrics.items()})
+    pf = build(
+        {t: r.forecast for t, r in reports.items()},
+        close,
+        {t: m.values["vol_ann"] for t, m in metrics.items()},
+    )
     return DeskRun(
-        run_id=sha256(now_iso() + focus)[:RUN_ID_HASH_CHARS], created_at=now_iso(),
-        data_sources=sources or [], provider=llm.provider, models=dict(llm.models), focus=focus,
-        reports=reports, verdicts=verdicts, store=store, portfolio=pf,
-        usage=_usage(llm), seconds=round(time.time() - t0, SECONDS_DECIMALS),
-        alerts=_user_alerts(store, verdicts))
+        run_id=sha256(now_iso() + focus)[:RUN_ID_HASH_CHARS],
+        created_at=now_iso(),
+        data_sources=sources or [],
+        provider=llm.provider,
+        models=dict(llm.models),
+        focus=focus,
+        reports=reports,
+        verdicts=verdicts,
+        store=store,
+        portfolio=pf,
+        usage=_usage(llm),
+        seconds=round(time.time() - t0, SECONDS_DECIMALS),
+        alerts=_user_alerts(store, verdicts),
+    )
 
 
 def export(run: DeskRun, out_dir: Path | None = None) -> Path:
     """Write forecasts, portfolio and the full evidence pack (replayable) to JSON."""
     out_dir = out_dir or ROOT / "outputs"
     out_dir.mkdir(exist_ok=True)
-    forecasts = [{
-        "ticker": r.forecast.ticker, "name": r.forecast.name, "horizon_trading_days": HORIZON_DAYS,
-        "p_beat_nifty50": r.forecast.probability, "direction": r.forecast.direction,
-        "confidence": r.forecast.confidence_label, "base_rate": r.forecast.base_rate,
-        "contributions_pp": [asdict(c) for c in r.forecast.contributions],
-        "thesis": r.forecast.thesis, "premortem": r.forecast.premortem, "invalidation": r.forecast.invalidation,
-        "citation_accuracy": round(r.citations.accuracy, RATIO_DECIMALS), "last_price": r.metrics.last_price,
-        "as_of": r.metrics.last_date,
-    } for r in run.reports.values()]
-    meta = {"run_id": run.run_id, "created_at": run.created_at, "argos_version": __version__,
-            "data_sources": run.data_sources, "llm_provider": run.provider, "models": run.models,
-            "usage": run.usage, "seconds": run.seconds, "disclaimer": DISCLAIMER}
-    (out_dir / "forecasts.json").write_text(json.dumps({"meta": meta, "forecasts": forecasts}, indent=1, ensure_ascii=False), encoding="utf-8")
+    forecasts = [
+        {
+            "ticker": r.forecast.ticker,
+            "name": r.forecast.name,
+            "horizon_trading_days": HORIZON_DAYS,
+            "p_beat_nifty50": r.forecast.probability,
+            "direction": r.forecast.direction,
+            "confidence": r.forecast.confidence_label,
+            "base_rate": r.forecast.base_rate,
+            "contributions_pp": [asdict(c) for c in r.forecast.contributions],
+            "thesis": r.forecast.thesis,
+            "premortem": r.forecast.premortem,
+            "invalidation": r.forecast.invalidation,
+            "citation_accuracy": round(r.citations.accuracy, RATIO_DECIMALS),
+            "last_price": r.metrics.last_price,
+            "as_of": r.metrics.last_date,
+        }
+        for r in run.reports.values()
+    ]
+    meta = {
+        "run_id": run.run_id,
+        "created_at": run.created_at,
+        "argos_version": __version__,
+        "data_sources": run.data_sources,
+        "llm_provider": run.provider,
+        "models": run.models,
+        "usage": run.usage,
+        "seconds": run.seconds,
+        "disclaimer": DISCLAIMER,
+    }
+    (out_dir / "forecasts.json").write_text(
+        json.dumps({"meta": meta, "forecasts": forecasts}, indent=1, ensure_ascii=False), encoding="utf-8"
+    )
     pf = run.portfolio
-    (out_dir / "portfolio.json").write_text(json.dumps({
-        "meta": meta, "weights": pf.weights, "cash": pf.cash, "limits": LIMITS,
-        "risk": pf.risk, "stress_tests": pf.stress, "notes": pf.notes}, indent=1, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "portfolio.json").write_text(
+        json.dumps(
+            {
+                "meta": meta,
+                "weights": pf.weights,
+                "cash": pf.cash,
+                "limits": LIMITS,
+                "risk": pf.risk,
+                "stress_tests": pf.stress,
+                "notes": pf.notes,
+            },
+            indent=1,
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
     evidence = {
         "meta": meta,
-        "documents": [{**{k: v for k, v in asdict(d).items() if k != "passages"},
-                       "gate": asdict(run.verdicts[d.id])} for d in run.store.docs.values()],
+        "documents": [
+            {**{k: v for k, v in asdict(d).items() if k != "passages"}, "gate": asdict(run.verdicts[d.id])}
+            for d in run.store.docs.values()
+        ],
         "facts": [asdict(f) for r in run.reports.values() for f in r.facts],
     }
-    (out_dir / "evidence_pack.json").write_text(json.dumps(evidence, indent=1, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "evidence_pack.json").write_text(
+        json.dumps(evidence, indent=1, ensure_ascii=False), encoding="utf-8"
+    )
     return out_dir

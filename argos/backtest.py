@@ -14,6 +14,7 @@ No look-ahead: for a rebalance date at row i, the real `compute_metrics` is
 called on `close.iloc[:i + 1]` / `volume.iloc[:i + 1]` only. The outcome is
 read from rows i .. i + horizon and is never fed back into a forecast.
 """
+
 from __future__ import annotations
 
 import math
@@ -28,16 +29,16 @@ from .data.universe import BENCHMARK, UNIVERSE
 from .evidence import EvidenceStore
 from .scoring import contributions, probability
 
-HORIZON = 20            # trading days, same as the live forecast
-STEP = 20               # rebalance every 20 trading days -> non-overlapping outcome windows per ticker
-MIN_HISTORY = 524       # ~2y base-rate lookback + one horizon, so the first base rate is fully formed
+HORIZON = 20  # trading days, same as the live forecast
+STEP = 20  # rebalance every 20 trading days -> non-overlapping outcome windows per ticker
+MIN_HISTORY = 524  # ~2y base-rate lookback + one horizon, so the first base rate is fully formed
 BINS = [(0.2, 0.3), (0.3, 0.4), (0.4, 0.5), (0.5, 0.6), (0.6, 0.7), (0.7, 0.8)]
 EPS = 1e-6
 ABLATIONS = ("p_flat_prior", "p_reversal_only", "p_momentum_only")
-COIN_FLIP = 0.5         # the no-skill forecast, and the "no call" probability
+COIN_FLIP = 0.5  # the no-skill forecast, and the "no call" probability
 BRIER_COIN_FLIP = 0.25  # Brier score of always forecasting 0.5
 MIN_WINDOWS_PER_HORIZON = 3
-CI_PERCENTILES = [2.5, 97.5]   # 95% confidence interval
+CI_PERCENTILES = [2.5, 97.5]  # 95% confidence interval
 N_BOOT = 2000
 
 _EMPTY_STORE = EvidenceStore([])
@@ -45,8 +46,10 @@ _EMPTY_STORE = EvidenceStore([])
 
 # --------------------------------------------------------------------------- forecasts
 
-def price_only_forecast(ticker: str, close: pd.DataFrame, volume: pd.DataFrame,
-                        horizon: int = HORIZON) -> dict[str, Any]:
+
+def price_only_forecast(
+    ticker: str, close: pd.DataFrame, volume: pd.DataFrame, horizon: int = HORIZON
+) -> dict[str, Any]:
     """The engine's probability with no news, from whatever data it is handed (callers slice it).
 
     Wrapper around the real scoring code: compute_metrics -> contributions(facts=[]) -> probability.
@@ -57,17 +60,25 @@ def price_only_forecast(ticker: str, close: pd.DataFrame, volume: pd.DataFrame,
     # Ablations (diagnostic only, same real probability() code): which ingredient helps or hurts?
     vol = m.values["vol_ann"]
     ablations = {
-        "p_flat_prior": probability(COIN_FLIP, contribs, vol)[0],                       # momentum + reversal, prior 50%
+        "p_flat_prior": probability(COIN_FLIP, contribs, vol)[0],  # momentum + reversal, prior 50%
         "p_reversal_only": probability(COIN_FLIP, [c for c in contribs if "M:rel_20d" in c.cites], vol)[0],
         "p_momentum_only": probability(COIN_FLIP, [c for c in contribs if "M:rel_60d" in c.cites], vol)[0],
     }
-    return {"p": p, **ablations, "base_rate": m.values["base_rate"], "rel_20d": m.values["rel_20d"],
-            "rel_60d": m.values["rel_60d"], "vol_ann": m.values["vol_ann"], "as_of": m.last_date,
-            "steps": [(c.label, c.delta) for c in steps]}
+    return {
+        "p": p,
+        **ablations,
+        "base_rate": m.values["base_rate"],
+        "rel_20d": m.values["rel_20d"],
+        "rel_60d": m.values["rel_60d"],
+        "vol_ann": m.values["vol_ann"],
+        "as_of": m.last_date,
+        "steps": [(c.label, c.delta) for c in steps],
+    }
 
 
-def forecast_as_of(ticker: str, close: pd.DataFrame, volume: pd.DataFrame, i: int,
-                   horizon: int = HORIZON) -> dict[str, Any]:
+def forecast_as_of(
+    ticker: str, close: pd.DataFrame, volume: pd.DataFrame, i: int, horizon: int = HORIZON
+) -> dict[str, Any]:
     """Forecast at row i using rows 0..i only (the point-in-time guarantee lives here)."""
     return price_only_forecast(ticker, close.iloc[: i + 1], volume.iloc[: i + 1], horizon)
 
@@ -85,8 +96,14 @@ def outcome(ticker: str, close: pd.DataFrame, i: int, horizon: int = HORIZON) ->
     return rel, int(rel > 0)
 
 
-def walk_forward(close: pd.DataFrame, volume: pd.DataFrame, tickers: list[str] | None = None,
-                 horizon: int = HORIZON, step: int = STEP, min_history: int = MIN_HISTORY) -> pd.DataFrame:
+def walk_forward(
+    close: pd.DataFrame,
+    volume: pd.DataFrame,
+    tickers: list[str] | None = None,
+    horizon: int = HORIZON,
+    step: int = STEP,
+    min_history: int = MIN_HISTORY,
+) -> pd.DataFrame:
     """One row per (rebalance date, ticker) with the point-in-time forecast and realised outcome."""
     tickers = [t for t in (tickers or list(UNIVERSE)) if t in close.columns]
     rows: list[dict[str, Any]] = []
@@ -98,15 +115,25 @@ def walk_forward(close: pd.DataFrame, volume: pd.DataFrame, tickers: list[str] |
             if res is None:
                 continue
             f = forecast_as_of(t, close, volume, i, horizon)
-            rows.append({"date": str(close.index[i].date()), "ticker": t, "p": f["p"],
-                         **{k: f[k] for k in ABLATIONS},
-                         "base_rate": round(f["base_rate"], 4), "rel_20d": round(f["rel_20d"], 4),
-                         "rel_60d": round(f["rel_60d"], 4), "vol_ann": round(f["vol_ann"], 4),
-                         "fwd_rel": round(res[0], 4), "beat": res[1]})
+            rows.append(
+                {
+                    "date": str(close.index[i].date()),
+                    "ticker": t,
+                    "p": f["p"],
+                    **{k: f[k] for k in ABLATIONS},
+                    "base_rate": round(f["base_rate"], 4),
+                    "rel_20d": round(f["rel_20d"], 4),
+                    "rel_60d": round(f["rel_60d"], 4),
+                    "vol_ann": round(f["vol_ann"], 4),
+                    "fwd_rel": round(res[0], 4),
+                    "beat": res[1],
+                }
+            )
     return pd.DataFrame(rows)
 
 
 # --------------------------------------------------------------------------- scoring maths
+
 
 def brier(p: ArrayLike, y: ArrayLike) -> float:
     """Mean squared error of probabilities against 0/1 outcomes (lower is better)."""
@@ -143,9 +170,14 @@ def reliability(p: ArrayLike, y: ArrayLike, bins: list[tuple[float, float]] = BI
         last = k == len(bins) - 1
         mask = (p >= lo) & ((p <= hi) if last else (p < hi))
         n = int(mask.sum())
-        out.append({"bin": f"{lo:.1f}-{hi:.1f}", "n": n,
-                    "mean_p": round(float(p[mask].mean()), 4) if n else None,
-                    "observed_rate": round(float(y[mask].mean()), 4) if n else None})
+        out.append(
+            {
+                "bin": f"{lo:.1f}-{hi:.1f}",
+                "n": n,
+                "mean_p": round(float(p[mask].mean()), 4) if n else None,
+                "observed_rate": round(float(y[mask].mean()), 4) if n else None,
+            }
+        )
     return out
 
 
@@ -160,8 +192,9 @@ def historical_base_rate(close: pd.DataFrame, ticker: str, i: int, horizon: int 
     return float(wins.mean()) if len(wins) >= MIN_WINDOWS_PER_HORIZON * horizon else COIN_FLIP
 
 
-def bootstrap_diff(p: ArrayLike, ref: ArrayLike, y: ArrayLike, groups: ArrayLike, n_boot: int = N_BOOT,
-                   seed: int = 7) -> dict[str, Any]:
+def bootstrap_diff(
+    p: ArrayLike, ref: ArrayLike, y: ArrayLike, groups: ArrayLike, n_boot: int = N_BOOT, seed: int = 7
+) -> dict[str, Any]:
     """Brier(p) - Brier(ref) with a 95% CI from a cluster bootstrap over rebalance dates.
 
     Resampling whole dates (not single rows) respects the fact that 12 stocks on the same
@@ -176,8 +209,13 @@ def bootstrap_diff(p: ArrayLike, ref: ArrayLike, y: ArrayLike, groups: ArrayLike
     draws = rng.integers(0, len(uniq), size=(n_boot, len(uniq)))
     stats = g_sum[draws].sum(1) / g_n[draws].sum(1)
     lo, hi = np.percentile(stats, CI_PERCENTILES)
-    return {"diff": float(loss_diff.mean()), "ci95": [float(lo), float(hi)],
-            "p_engine_worse": float((stats > 0).mean()), "n_boot": n_boot, "clusters": int(len(uniq))}
+    return {
+        "diff": float(loss_diff.mean()),
+        "ci95": [float(lo), float(hi)],
+        "p_engine_worse": float((stats > 0).mean()),
+        "n_boot": n_boot,
+        "clusters": int(len(uniq)),
+    }
 
 
 def summarize(df: pd.DataFrame, n_boot: int = N_BOOT) -> dict[str, Any]:
@@ -196,32 +234,57 @@ def summarize(df: pd.DataFrame, n_boot: int = N_BOOT) -> dict[str, Any]:
     for name, f in forecasts.items():
         b = brier(f, y)
         hr = hit_rate(f, y)
-        scores[name] = {"brier": round(b, 5), "bss_vs_0.5": round(skill(b, brier(half, y)), 4),
-                        "log_loss": round(log_loss(f, y), 5), "hit_rate": round(hr["hit_rate"], 4),
-                        "n_called": hr["n_called"], "n_no_call": hr["n_no_call"]}
+        scores[name] = {
+            "brier": round(b, 5),
+            "bss_vs_0.5": round(skill(b, brier(half, y)), 4),
+            "log_loss": round(log_loss(f, y), 5),
+            "hit_rate": round(hr["hit_rate"], 4),
+            "n_called": hr["n_called"],
+            "n_no_call": hr["n_no_call"],
+        }
     scores["engine_price_only"]["bss_vs_ticker_base_rate"] = round(skill(brier(p, y), brier(br, y)), 4)
 
     def rnd(d: dict[str, Any]) -> dict[str, Any]:
         """Round floats (and lists of floats) for a readable report."""
-        return {k: (round(v, 5) if isinstance(v, float) else [round(x, 5) for x in v] if isinstance(v, list) else v)
-                for k, v in d.items()}
+        return {
+            k: (
+                round(v, 5)
+                if isinstance(v, float)
+                else [round(x, 5) for x in v]
+                if isinstance(v, list)
+                else v
+            )
+            for k, v in d.items()
+        }
 
     ci_half = rnd(bootstrap_diff(p, half, y, df["date"], n_boot))
     ci_br = rnd(bootstrap_diff(p, br, y, df["date"], n_boot, seed=11))
     return {
-        "n_forecasts": int(len(df)), "n_dates": int(df["date"].nunique()), "n_tickers": int(df["ticker"].nunique()),
-        "first_date": df["date"].min(), "last_date": df["date"].max(),
+        "n_forecasts": int(len(df)),
+        "n_dates": int(df["date"].nunique()),
+        "n_tickers": int(df["ticker"].nunique()),
+        "first_date": df["date"].min(),
+        "last_date": df["date"].max(),
         "observed_beat_rate": round(float(y.mean()), 4),
-        "mean_p": round(float(p.mean()), 4), "p_min": float(p.min()), "p_max": float(p.max()),
+        "mean_p": round(float(p.mean()), 4),
+        "p_min": float(p.min()),
+        "p_max": float(p.max()),
         "sharpness_mean_abs_edge": round(float(np.abs(p - COIN_FLIP).mean()), 4),
         "scores": scores,
         "brier_diff_engine_minus_0.5": ci_half,
         "brier_diff_engine_minus_base_rate": ci_br,
         "reliability": reliability(p, y),
-        "per_ticker": [{"ticker": t, "n": int(len(g)), "beat_rate": round(float(g["beat"].mean()), 3),
-                        "mean_p": round(float(g["p"].mean()), 3),
-                        "brier_engine": round(brier(g["p"], g["beat"]), 4),
-                        "brier_0.5": BRIER_COIN_FLIP} for t, g in df.groupby("ticker")],
+        "per_ticker": [
+            {
+                "ticker": t,
+                "n": int(len(g)),
+                "beat_rate": round(float(g["beat"].mean()), 3),
+                "mean_p": round(float(g["p"].mean()), 3),
+                "brier_engine": round(brier(g["p"], g["beat"]), 4),
+                "brier_0.5": BRIER_COIN_FLIP,
+            }
+            for t, g in df.groupby("ticker")
+        ],
     }
 
 
@@ -229,8 +292,10 @@ def add_hist_rate(df: pd.DataFrame, close: pd.DataFrame, horizon: int = HORIZON)
     """Add each row's point-in-time raw historical beat rate, a simple baseline the engine must beat."""
     pos = {d: k for k, d in enumerate(cast(pd.DatetimeIndex, close.index).strftime("%Y-%m-%d"))}
     df = df.copy()
-    df["hist_rate"] = [round(historical_base_rate(close, t, pos[d], horizon), 4)
-                       for d, t in zip(df["date"], df["ticker"], strict=True)]
+    df["hist_rate"] = [
+        round(historical_base_rate(close, t, pos[d], horizon), 4)
+        for d, t in zip(df["date"], df["ticker"], strict=True)
+    ]
     return df
 
 

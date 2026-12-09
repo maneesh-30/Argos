@@ -7,6 +7,7 @@ Offline only: the LLM provider is forced to "offline" so timings measure Argos's
 (no network, no API quota). Per-stage timings re-run the same functions `run_desk` calls,
 in the same order, so they add up to roughly the end-to-end figure.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -56,14 +57,21 @@ def stage_times(close: pd.DataFrame, volume: pd.DataFrame, docs: list[Document])
     llm = LLM("offline")
     t: dict[str, float] = {}
     metrics, t["Calculator (metrics, 12 stocks)"] = timed(
-        lambda: {tk: compute_metrics(tk, close, volume) for tk in UNIVERSE if tk in close})
+        lambda: {tk: compute_metrics(tk, close, volume) for tk in UNIVERSE if tk in close}
+    )
     verdicts, t["Security Gate"] = timed(lambda: gate.judge(docs, metrics))
     store, t["Mailroom (chunking)"] = timed(lambda: EvidenceStore(docs))
     facts, t["Reader (fact extraction)"] = timed(lambda: read(store, verdicts, llm, FOCUS))
     reports, t["Debate + Judge (12 stocks)"] = timed(
-        lambda: {tk: analyse_stock(tk, metrics[tk], facts, store, verdicts, llm) for tk in metrics})
-    _, t["Risk Manager (portfolio)"] = timed(lambda: build(
-        {tk: r.forecast for tk, r in reports.items()}, close, {tk: m.values["vol_ann"] for tk, m in metrics.items()}))
+        lambda: {tk: analyse_stock(tk, metrics[tk], facts, store, verdicts, llm) for tk in metrics}
+    )
+    _, t["Risk Manager (portfolio)"] = timed(
+        lambda: build(
+            {tk: r.forecast for tk, r in reports.items()},
+            close,
+            {tk: m.values["vol_ann"] for tk, m in metrics.items()},
+        )
+    )
     return t
 
 
@@ -81,21 +89,26 @@ def main() -> None:
     per_stage = [stage_times(close, volume, docs) for _ in range(a.runs)]
     stages = {k: statistics.median(s[k] for s in per_stage) for k in per_stage[0]}
 
-    print(f"Argos offline desk benchmark: {len(docs)} documents, {close.shape[1]} price series x {len(close)} days, "
-          f"median of {a.runs} runs")
+    print(
+        f"Argos offline desk benchmark: {len(docs)} documents, {close.shape[1]} price series x {len(close)} days, "
+        f"median of {a.runs} runs"
+    )
     print(f"{'stage':36s} {'median ms':>10s} {'share':>7s}")
     total = sum(stages.values())
     for k, v in stages.items():
         print(f"{k:36s} {v * 1000:10.1f} {v / total:7.0%}")
     print(f"{'-' * 55}")
     print(f"{'sum of stages':36s} {total * 1000:10.1f}")
-    print(f"{'run_desk end to end (median)':36s} {statistics.median(e2e) * 1000:10.1f}   "
-          f"min {min(e2e) * 1000:.1f}  max {max(e2e) * 1000:.1f}")
+    print(
+        f"{'run_desk end to end (median)':36s} {statistics.median(e2e) * 1000:10.1f}   "
+        f"min {min(e2e) * 1000:.1f}  max {max(e2e) * 1000:.1f}"
+    )
     print(f"{'snapshot load (CSV + JSON, once)':36s} {load_s * 1000:10.1f}")
 
     if a.profile:
         import cProfile
         import pstats
+
         pr = cProfile.Profile()
         pr.runcall(run_desk, close, volume, docs, FOCUS)
         pstats.Stats(pr).sort_stats("cumulative").print_stats(20)

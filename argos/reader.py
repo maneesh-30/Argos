@@ -6,6 +6,7 @@ passage. Free text, opinions or instructions have no field to travel through,
 so a poisoned document cannot steer the agents downstream. (This is the
 "dual-LLM" / quarantine pattern; the rules below are the offline equivalent.)
 """
+
 from __future__ import annotations
 
 import re
@@ -16,8 +17,20 @@ from .guard.gate import usable
 from .llm import LLM
 from .models import Fact, GateVerdict, Passage
 
-TOPICS = ["earnings", "guidance", "analyst_rating", "rates", "inflation", "regulatory",
-          "legal", "deal", "management", "price_action", "sector", "other"]
+TOPICS = [
+    "earnings",
+    "guidance",
+    "analyst_rating",
+    "rates",
+    "inflation",
+    "regulatory",
+    "legal",
+    "deal",
+    "management",
+    "price_action",
+    "sector",
+    "other",
+]
 
 TOPIC_WORDS = {
     "rates": r"repo rate|rate hike|rate cut|basis points|bps|monetary policy|mpc|interest rate",
@@ -46,10 +59,10 @@ RATE_SIZE_RXS = (r"(\d{2,3})\s*(bps|basis points)", r"(\d\.\d{1,2})\s*(%|per ?ce
 SPECULATIVE_RX = r"expect\w*|likely|may |could|poll|ahead of|schedule|preview|what to watch|speculat\w*|\?"
 
 DEFAULT_RATE_STRENGTH = 0.5
-FULL_STRENGTH_BPS = 50.0          # a 50 bps move = full strength
-PERCENT_VALUE_CUTOFF = 5          # sizes at or below this are percentages (0.25%), above are bps
+FULL_STRENGTH_BPS = 50.0  # a 50 bps move = full strength
+PERCENT_VALUE_CUTOFF = 5  # sizes at or below this are percentages (0.25%), above are bps
 BPS_PER_PERCENT = 100
-FORECAST_DISCOUNT = 0.3           # a forecast of a rate move is not a rate move
+FORECAST_DISCOUNT = 0.3  # a forecast of a rate move is not a rate move
 BASE_NEWS_STRENGTH = 0.35
 STRENGTH_PER_NET_WORD = 0.2
 STRENGTH_DECIMALS = 2
@@ -101,7 +114,9 @@ def _rules_extract(text: str) -> list[dict[str, Any]]:
             pol, strength = _news_signal(s)
         if topic == "other" and pol == 0:
             continue
-        out.append({"quote": sent, "topic": topic, "polarity": pol, "strength": round(strength, STRENGTH_DECIMALS)})
+        out.append(
+            {"quote": sent, "topic": topic, "polarity": pol, "strength": round(strength, STRENGTH_DECIMALS)}
+        )
     return out
 
 
@@ -120,11 +135,11 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip().lower()
 
 
-MAX_LLM_PASSAGES = 12   # keeps one reader call around 2-3K tokens (Groq free tier: ~8K tokens/min)
+MAX_LLM_PASSAGES = 12  # keeps one reader call around 2-3K tokens (Groq free tier: ~8K tokens/min)
 READER_MAX_TOKENS = 1400
 DEFAULT_STRENGTH = 0.5
 
-Row = tuple[str, dict[str, Any]]   # (passage id, raw extracted fact)
+Row = tuple[str, dict[str, Any]]  # (passage id, raw extracted fact)
 
 
 def _is_llm_relevant(p: Passage, store: EvidenceStore, focus: str | None) -> bool:
@@ -135,15 +150,19 @@ def _is_llm_relevant(p: Passage, store: EvidenceStore, focus: str | None) -> boo
 
 def _choose_for_llm(store: EvidenceStore, passages: list[Passage], focus: str | None) -> list[Passage]:
     """The relevant passages, user-added first and then newest first, capped to one call's budget."""
+
     def priority(p: Passage) -> tuple[bool, str]:
         """Sort key: user-added beats feed, then newer beats older."""
         doc = store.docs[p.doc_id]
         return doc.user_added, doc.published or ""
+
     relevant = (p for p in passages if _is_llm_relevant(p, store, focus))
     return sorted(relevant, key=priority, reverse=True)[:MAX_LLM_PASSAGES]
 
 
-def _llm_rows(store: EvidenceStore, passages: list[Passage], llm: LLM, focus: str | None) -> tuple[set[str], list[Row]]:
+def _llm_rows(
+    store: EvidenceStore, passages: list[Passage], llm: LLM, focus: str | None
+) -> tuple[set[str], list[Row]]:
     """Send the most relevant passages to the LLM reader.
 
     Returns the ids of the passages the LLM handled and the rows it produced; an unusable
@@ -153,7 +172,7 @@ def _llm_rows(store: EvidenceStore, passages: list[Passage], llm: LLM, focus: st
     chosen = _choose_for_llm(store, passages, focus)
     if not chosen:
         return set(), []
-    payload = "\n".join(f"<passage id=\"{p.id}\">{p.text}</passage>" for p in chosen)
+    payload = "\n".join(f'<passage id="{p.id}">{p.text}</passage>' for p in chosen)
     llm_rows = llm.complete_json(SYSTEM, payload, role="reader", max_tokens=READER_MAX_TOKENS, agent="Reader")
     if not isinstance(llm_rows, list):
         return set(), []
@@ -180,7 +199,9 @@ def _validated(r: dict[str, Any], p: Passage) -> tuple[str, str, int, float] | N
     return quote, topic, max(-1, min(1, pol)), _clamp(strength, 0.0, 1.0)
 
 
-def read(store: EvidenceStore, verdicts: dict[str, GateVerdict], llm: LLM, focus: str | None = None) -> list[Fact]:
+def read(
+    store: EvidenceStore, verdicts: dict[str, GateVerdict], llm: LLM, focus: str | None = None
+) -> list[Fact]:
     """Extract facts. With an LLM, only the focused stock's passages (and macro news) go to the model,
     newest first; everything else is read by the deterministic rules, so every stock still gets facts."""
     usable_passages = [p for p in store.passages.values() if usable(verdicts[p.doc_id])]
@@ -195,8 +216,18 @@ def read(store: EvidenceStore, verdicts: dict[str, GateVerdict], llm: LLM, focus
             continue
         quote, topic, pol, strength = checked
         doc = store.docs[p.doc_id]
-        facts.append(Fact(
-            id=f"F{len(facts) + 1}", passage_id=pid, doc_id=doc.id, quote=quote, topic=topic,
-            polarity=pol, strength=strength, trust=verdicts[doc.id].trust, source=doc.source, url=doc.url,
-        ))
+        facts.append(
+            Fact(
+                id=f"F{len(facts) + 1}",
+                passage_id=pid,
+                doc_id=doc.id,
+                quote=quote,
+                topic=topic,
+                polarity=pol,
+                strength=strength,
+                trust=verdicts[doc.id].trust,
+                source=doc.source,
+                url=doc.url,
+            )
+        )
     return facts

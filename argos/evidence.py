@@ -1,4 +1,5 @@
 """The Mailroom: split every document into addressable passages so claims can cite them."""
+
 from __future__ import annotations
 
 import re
@@ -6,7 +7,7 @@ import re
 from .models import Document, Passage
 
 SENT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(₹])")
-PASSAGE_MAX_CHARS = 320   # small enough that a citation points at a specific claim
+PASSAGE_MAX_CHARS = 320  # small enough that a citation points at a specific claim
 
 
 def split_sentences(text: str) -> list[str]:

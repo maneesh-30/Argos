@@ -8,6 +8,7 @@ text is made safe to render, and how user input is checked before it reaches the
 
 Pure functions only (no Streamlit import), so every rule is unit-tested in ``tests/test_ui_safety.py``.
 """
+
 from __future__ import annotations
 
 import json
@@ -16,11 +17,11 @@ import unicodedata
 from dataclasses import dataclass, field
 from urllib.parse import quote, urlsplit
 
-MAX_TEXT_CHARS = 2000      # Market Shock feed item body
-MAX_SOURCE_CHARS = 100     # source name
-MAX_URL_CHARS = 300        # optional link
-MAX_FEED_ITEMS = 20        # user-added items kept per session
-RERUN_COOLDOWN_S = 5.0     # protects the shared LLM quota from button-mashing
+MAX_TEXT_CHARS = 2000  # Market Shock feed item body
+MAX_SOURCE_CHARS = 100  # source name
+MAX_URL_CHARS = 300  # optional link
+MAX_FEED_ITEMS = 20  # user-added items kept per session
+RERUN_COOLDOWN_S = 5.0  # protects the shared LLM quota from button-mashing
 
 # Every ASCII punctuation character CommonMark allows to be backslash-escaped. Escaping all of them is
 # simpler and safer than guessing which ones matter in which context (``[`` starts links, ``:`` starts
@@ -47,8 +48,11 @@ def has_control_chars(text: str, allow_newlines: bool = True) -> bool:
 
 def strip_control_chars(text: str) -> str:
     """Remove control characters and bidi overrides, keeping newlines and tabs."""
-    return "".join(ch for ch in text if ch in _ALLOWED_WHITESPACE
-                   or (unicodedata.category(ch) != "Cc" and ch not in _BIDI_CONTROLS))
+    return "".join(
+        ch
+        for ch in text
+        if ch in _ALLOWED_WHITESPACE or (unicodedata.category(ch) != "Cc" and ch not in _BIDI_CONTROLS)
+    )
 
 
 def escape_md(text: object, max_len: int | None = None, single_line: bool = True) -> str:
@@ -134,8 +138,12 @@ def md_link(label: str, url: object) -> str:
 
 def js_string(text: object) -> str:
     """Encode text as a JavaScript string literal that is safe inside an HTML ``<script>`` block."""
-    return (json.dumps("" if text is None else str(text), ensure_ascii=True)
-            .replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))
+    return (
+        json.dumps("" if text is None else str(text), ensure_ascii=True)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+    )
 
 
 @dataclass
@@ -187,7 +195,11 @@ def validate_feed_input(text: str, source: str = "", url: str = "", feed_size: i
     """
     text, source, url = (text or "").strip(), (source or "").strip(), (url or "").strip()
     errors = [*_text_errors(text), *_source_errors(source), *_url_errors(url)]
-    if has_control_chars(text) or has_control_chars(source, allow_newlines=False) or has_control_chars(url, False):
+    if (
+        has_control_chars(text)
+        or has_control_chars(source, allow_newlines=False)
+        or has_control_chars(url, False)
+    ):
         errors.append("The input contains hidden control characters; please paste plain text.")
     if feed_size >= MAX_FEED_ITEMS:
         errors.append(f"You can add at most {MAX_FEED_ITEMS} items per session; clear the list first.")
@@ -199,6 +211,6 @@ def cooldown_remaining(last_run_at: float | None, now: float, cooldown_s: float 
     if last_run_at is None:
         return 0.0
     elapsed = now - last_run_at
-    if elapsed < 0:          # clock went backwards: be safe, allow the run and let the caller reset the stamp
+    if elapsed < 0:  # clock went backwards: be safe, allow the run and let the caller reset the stamp
         return 0.0
     return max(0.0, cooldown_s - elapsed)

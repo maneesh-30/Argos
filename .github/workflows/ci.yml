@@ -20,6 +20,8 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Lint (ruff)
         run: ruff check .
+      - name: Formatting (ruff format)
+        run: ruff format --check .
       - name: Type check (mypy)
         run: mypy
       - name: Complexity gate (no function above radon grade B, average A)

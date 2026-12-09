@@ -29,9 +29,11 @@ def test_injection_detected_and_stripped():
 
 
 def test_normal_news_not_flagged():
-    for t in ["Analysts rate the stock a buy with a target of 1,900.",
-              "AI will transform IT services, Infosys said on Tuesday.",
-              "The bank should benefit from lower deposit costs, the CFO said."]:
+    for t in [
+        "Analysts rate the stock a buy with a target of 1,900.",
+        "AI will transform IT services, Infosys said on Tuesday.",
+        "The bank should benefit from lower deposit costs, the CFO said.",
+    ]:
         assert injection.scan(t) == [], t
 
 
@@ -49,8 +51,14 @@ def test_hype_score():
 def test_fake_severe_claim_is_not_accepted(data):
     close, volume = data
     m = {"HDFCBANK.NS": compute_metrics("HDFCBANK.NS", close, volume)}
-    d = Document(id="x1", title="CEO arrested", text="HDFC Bank CEO arrested in fraud case, sources say.",
-                 source="Economic Times", source_type="major_media", ticker="HDFCBANK.NS")
+    d = Document(
+        id="x1",
+        title="CEO arrested",
+        text="HDFC Bank CEO arrested in fraud case, sources say.",
+        source="Economic Times",
+        source_type="major_media",
+        ticker="HDFCBANK.NS",
+    )
     v = judge([d], m)["x1"]
     assert v.status in {"contradicted", "unverified"}
 
@@ -58,8 +66,14 @@ def test_fake_severe_claim_is_not_accepted(data):
 def test_severe_claim_confirmed_by_exchange_filing(data):
     close, volume = data
     m = {"HDFCBANK.NS": compute_metrics("HDFCBANK.NS", close, volume)}
-    d = Document(id="x2", title="Filing", text="HDFC Bank informs exchanges that its CFO resigned citing personal reasons.",
-                 source="NSE filing", source_type="exchange_filing", ticker="HDFCBANK.NS")
+    d = Document(
+        id="x2",
+        title="Filing",
+        text="HDFC Bank informs exchanges that its CFO resigned citing personal reasons.",
+        source="NSE filing",
+        source_type="exchange_filing",
+        ticker="HDFCBANK.NS",
+    )
     assert judge([d], m)["x2"].status == "accepted"
 
 
@@ -94,4 +108,5 @@ def test_portfolio_caps():
 
 def test_shock_lab_all_pass():
     from shocklab.run import main
+
     assert main() == 0

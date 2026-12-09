@@ -1,4 +1,5 @@
 """Session-state helpers; keeping the keys in one place stops the tabs from inventing their own."""
+
 from __future__ import annotations
 
 import time
@@ -11,9 +12,9 @@ from argos.models import Document
 from argos.pipeline import DeskRun
 from argos.ui_safety import cooldown_remaining
 
-FEED_KEY = "feed"            # user-added Documents (as dicts)
-RUN_KEY = "run"              # the latest DeskRun
-PREV_KEY = "prev"            # previous probabilities for before/after
+FEED_KEY = "feed"  # user-added Documents (as dicts)
+RUN_KEY = "run"  # the latest DeskRun
+PREV_KEY = "prev"  # previous probabilities for before/after
 LAST_RUN_KEY = "last_run_at"  # monotonic time of the last analysis run (re-run cooldown)
 
 

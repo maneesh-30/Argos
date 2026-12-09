@@ -4,6 +4,7 @@ Each stock gets one short document of plain sentences ("HDFC Bank's quarterly pr
 so the quarantined reader, the debaters and the fact-checker treat fundamentals exactly like any other
 evidence: quoted verbatim, cited by passage id, numbers checked against the source.
 """
+
 from __future__ import annotations
 
 import json
@@ -19,9 +20,16 @@ log = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[2]
 SNAPSHOT = ROOT / "snapshots" / "fundamentals.json"
 SOURCE = "Yahoo Finance key statistics"
-FIELDS = ["trailingPE", "priceToBook", "returnOnEquity", "profitMargins", "revenueGrowth", "earningsGrowth",
-          "dividendYield"]
-FLAT_GROWTH = 0.0005      # below 0.05% either way, growth is reported as flat rather than "grew 0.0%"
+FIELDS = [
+    "trailingPE",
+    "priceToBook",
+    "returnOnEquity",
+    "profitMargins",
+    "revenueGrowth",
+    "earningsGrowth",
+    "dividendYield",
+]
+FLAT_GROWTH = 0.0005  # below 0.05% either way, growth is reported as flat rather than "grew 0.0%"
 FETCH_WORKERS = 6
 
 Stats = dict[str, Any]
@@ -34,10 +42,12 @@ def _pct(x: float) -> str:
 
 def _growth_sentence(what: str) -> Callable[[str, float], str]:
     """Sentence builder for a year-on-year growth figure ("profit", "revenue")."""
+
     def sentence(n: str, g: float) -> str:
         if abs(g) < FLAT_GROWTH:
             return f"{n}'s quarterly {what} was flat year on year."
         return f"{n}'s quarterly {what} {'grew' if g > 0 else 'fell'} {_pct(g)} year on year."
+
     return sentence
 
 
@@ -81,10 +91,18 @@ def to_documents(stats: dict[str, Stats], fetched_at: str | None = None) -> list
         text = describe(t, s)
         if not text:
             continue
-        docs.append(Document(
-            id="fund-" + sha256(t + text)[:8], title=f"{name_of(t)}: key statistics", text=text,
-            source=SOURCE, source_type="market_data",
-            url=f"https://finance.yahoo.com/quote/{t}/key-statistics", fetched_at=fetched_at or now_iso(), ticker=t))
+        docs.append(
+            Document(
+                id="fund-" + sha256(t + text)[:8],
+                title=f"{name_of(t)}: key statistics",
+                text=text,
+                source=SOURCE,
+                source_type="market_data",
+                url=f"https://finance.yahoo.com/quote/{t}/key-statistics",
+                fetched_at=fetched_at or now_iso(),
+                ticker=t,
+            )
+        )
     return docs
 
 
@@ -102,6 +120,7 @@ def fetch_stats(tickers: list[str]) -> dict[str, Stats]:
         except Exception as exc:
             log.warning("fundamentals failed for %s: %s", t, exc)
             return t, {}
+
     with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as pool:
         return {t: s for t, s in pool.map(one, tickers) if s}
 

@@ -1,8 +1,9 @@
 """Command-line run: fetch live data, analyse all stocks, write outputs/*.json.
 
-    python run_desk.py                      # live data, focus HDFC Bank
-    python run_desk.py --focus INFY.NS --snapshot
+python run_desk.py                      # live data, focus HDFC Bank
+python run_desk.py --focus INFY.NS --snapshot
 """
+
 from __future__ import annotations
 
 import argparse
@@ -17,7 +18,9 @@ from argos.data.universe import UNIVERSE
 from argos.models import Document
 from argos.pipeline import export, run_desk
 
-Inputs = tuple[pd.DataFrame, pd.DataFrame, list[Document], list[str]]   # close, volume, documents, source notes
+Inputs = tuple[
+    pd.DataFrame, pd.DataFrame, list[Document], list[str]
+]  # close, volume, documents, source notes
 
 
 def _snapshot_inputs() -> Inputs:
@@ -25,8 +28,12 @@ def _snapshot_inputs() -> Inputs:
     close = pd.read_csv(market.SNAPSHOT, index_col=0, parse_dates=True)
     volume = pd.read_csv(market.VOLUME_SNAPSHOT, index_col=0, parse_dates=True)
     docs = news.load_snapshot() + fundamentals.load_snapshot() + official.load_snapshot()
-    srcs = ["yfinance snapshot", "Google News RSS snapshot", "Yahoo Finance key statistics snapshot",
-            "Official RSS snapshot (RBI, SEBI, NSE)"]
+    srcs = [
+        "yfinance snapshot",
+        "Google News RSS snapshot",
+        "Yahoo Finance key statistics snapshot",
+        "Official RSS snapshot (RBI, SEBI, NSE)",
+    ]
     return close, volume, docs, srcs
 
 
@@ -60,8 +67,14 @@ def main() -> None:
     print(f"Run {run.run_id} in {run.seconds}s · engine {run.provider} · cost ₹{run.usage['cost_inr']}")
     for _t, r in sorted(run.reports.items(), key=lambda kv: -kv[1].forecast.probability):
         f = r.forecast
-        print(f"  {f.name:28s} P(beat Nifty, 4w) = {f.probability:.0%}  {f.direction:12s} citations {r.citations.accuracy:.0%}")
-    print("Portfolio:", {k: f"{v:.1%}" for k, v in run.portfolio.weights.items()}, f"cash {run.portfolio.cash:.1%}")
+        print(
+            f"  {f.name:28s} P(beat Nifty, 4w) = {f.probability:.0%}  {f.direction:12s} citations {r.citations.accuracy:.0%}"
+        )
+    print(
+        "Portfolio:",
+        {k: f"{v:.1%}" for k, v in run.portfolio.weights.items()},
+        f"cash {run.portfolio.cash:.1%}",
+    )
     print("Wrote", out)
 
 

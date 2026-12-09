@@ -1,4 +1,5 @@
 """Verdict tab: the explanation in the chosen language, read-aloud, and the cited waterfall chart."""
+
 from __future__ import annotations
 
 import pandas as pd
@@ -16,9 +17,9 @@ from argos.ui_safety import escape_md, js_string, sanitize_rich
 LANG_HINDI, LANG_ENGLISH = "hi-IN", "en-IN"
 LISTEN_HEIGHT = 45
 CHART_HEIGHT = 420
-Y_PADDING_PP = 12          # head-room above/below the base and final bars so their labels stay visible
+Y_PADDING_PP = 12  # head-room above/below the base and final bars so their labels stay visible
 CONNECTOR_COLOR = "#888"
-NO_CITE = "rule"           # a contribution with no citation comes from a scoring rule
+NO_CITE = "rule"  # a contribution with no citation comes from a scoring rule
 
 
 def _render_explanation(report: StockReport, mode: str) -> None:
@@ -29,8 +30,10 @@ def _render_explanation(report: StockReport, mode: str) -> None:
         st.markdown(sanitize_rich(report.hindi))
     else:
         st.markdown(sanitize_rich(report.forecast.thesis))
-        st.caption(f"Thesis written by: {escape_md(report.thesis_author)}. The probability itself is computed by the "
-                   f"scoring engine, never typed by a language model.")
+        st.caption(
+            f"Thesis written by: {escape_md(report.thesis_author)}. The probability itself is computed by the "
+            f"scoring engine, never typed by a language model."
+        )
 
 
 def _listen_html(speak: str, lang: str) -> str:
@@ -51,7 +54,7 @@ def _render_listen(report: StockReport, mode: str) -> None:
     hindi = mode == MODE_HINDI
     speak = report.hindi.replace("**", "") if hindi else report.speech
     html = _listen_html(speak, LANG_HINDI if hindi else LANG_ENGLISH)
-    if hasattr(st, "iframe"):   # Streamlit >= 1.52: same sandboxed iframe, plus an accessible name
+    if hasattr(st, "iframe"):  # Streamlit >= 1.52: same sandboxed iframe, plus an accessible name
         st.iframe(html, height=LISTEN_HEIGHT, alt="Read-aloud button for the summary")
     else:
         components.html(html, height=LISTEN_HEIGHT)
@@ -75,36 +78,78 @@ def _waterfall(fc: Forecast, focus: str) -> go.Figure:
     labels = ["Base rate"] + [c.label for c in fc.contributions] + ["Final"]
     vals = [fc.base_rate * 100] + [c.delta for c in fc.contributions] + [fc.probability * 100]
     title = f"Why {name_of(focus)} is at {fc.probability:.0%}: base rate plus each cited factor (percentage points)"
-    fig = go.Figure(go.Waterfall(
-        orientation="v", measure=["absolute"] + ["relative"] * len(fc.contributions) + ["total"],
-        x=labels, y=vals, text=_bar_text(vals), textposition="outside", connector={"line": {"color": CONNECTOR_COLOR}},
-        increasing={"marker": {"color": CB_UP}}, decreasing={"marker": {"color": CB_DOWN}},
-        totals={"marker": {"color": CB_TOTAL}}))
+    fig = go.Figure(
+        go.Waterfall(
+            orientation="v",
+            measure=["absolute"] + ["relative"] * len(fc.contributions) + ["total"],
+            x=labels,
+            y=vals,
+            text=_bar_text(vals),
+            textposition="outside",
+            connector={"line": {"color": CONNECTOR_COLOR}},
+            increasing={"marker": {"color": CB_UP}},
+            decreasing={"marker": {"color": CB_DOWN}},
+            totals={"marker": {"color": CB_TOTAL}},
+        )
+    )
     low, high = min(vals[0], vals[-1]) - Y_PADDING_PP, max(vals[0], vals[-1]) + Y_PADDING_PP
-    fig.update_layout(title=title, height=CHART_HEIGHT, yaxis_title="% chance of beating Nifty 50",
-                      margin=dict(t=50, b=10), yaxis=dict(range=[low, high]))
+    fig.update_layout(
+        title=title,
+        height=CHART_HEIGHT,
+        yaxis_title="% chance of beating Nifty 50",
+        margin=dict(t=50, b=10),
+        yaxis=dict(range=[low, high]),
+    )
     return fig
 
 
 def _chart_table(fc: Forecast) -> pd.DataFrame:
     """The same numbers as the chart, for screen readers and anyone who prefers a table."""
-    first = {"Step": "Base rate", "Change (pp)": "", "Direction": "", "Running total": f"{fc.base_rate:.0%}", "Evidence": ""}
-    steps = [{"Step": c.label, "Change (pp)": f"{c.delta:+.1f}", "Direction": up_down(c.delta), "Running total": "",
-              "Evidence": ", ".join(c.cites) or NO_CITE} for c in fc.contributions]
-    last = {"Step": "Final", "Change (pp)": "", "Direction": "", "Running total": f"{fc.probability:.0%}", "Evidence": ""}
+    first = {
+        "Step": "Base rate",
+        "Change (pp)": "",
+        "Direction": "",
+        "Running total": f"{fc.base_rate:.0%}",
+        "Evidence": "",
+    }
+    steps = [
+        {
+            "Step": c.label,
+            "Change (pp)": f"{c.delta:+.1f}",
+            "Direction": up_down(c.delta),
+            "Running total": "",
+            "Evidence": ", ".join(c.cites) or NO_CITE,
+        }
+        for c in fc.contributions
+    ]
+    last = {
+        "Step": "Final",
+        "Change (pp)": "",
+        "Direction": "",
+        "Running total": f"{fc.probability:.0%}",
+        "Evidence": "",
+    }
     return pd.DataFrame([first] + steps + [last])
 
 
 def _render_chart(fc: Forecast, focus: str) -> None:
     """Chart plus a text summary and a table, so the chart is never the only way to get the numbers."""
     st.plotly_chart(_waterfall(fc, focus), width="stretch")
-    st.caption(f"Chart summary: starts at a base rate of {fc.base_rate:.0%}, "
-               + "; ".join(f"{escape_md(c.label)} {up_down(c.delta)} {abs(c.delta):.1f} pp" for c in fc.contributions)
-               + f"; final {fc.probability:.0%}. Blue bars (▲) push the chance up, orange bars (▼) pull it down.")
+    st.caption(
+        f"Chart summary: starts at a base rate of {fc.base_rate:.0%}, "
+        + "; ".join(
+            f"{escape_md(c.label)} {up_down(c.delta)} {abs(c.delta):.1f} pp" for c in fc.contributions
+        )
+        + f"; final {fc.probability:.0%}. Blue bars (▲) push the chance up, orange bars (▼) pull it down."
+    )
     with st.expander("Chart as text: table of the same numbers"):
         st.dataframe(_chart_table(fc), hide_index=True, width="stretch")
-    st.caption("Each bar cites its evidence: " + "; ".join(
-        f"{escape_md(c.label)} → {escape_md(', '.join(c.cites) or NO_CITE)}" for c in fc.contributions))
+    st.caption(
+        "Each bar cites its evidence: "
+        + "; ".join(
+            f"{escape_md(c.label)} → {escape_md(', '.join(c.cites) or NO_CITE)}" for c in fc.contributions
+        )
+    )
 
 
 def render(report: StockReport, focus: str, mode: str) -> None:

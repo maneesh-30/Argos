@@ -1,4 +1,5 @@
 """Cached market and news loaders; the cache keeps the live feeds from being hit on every Streamlit rerun."""
+
 from __future__ import annotations
 
 import os
@@ -14,7 +15,7 @@ from argos.models import Document
 
 DATA_ENV_VAR = "ARGOS_DATA"
 LIVE_MODE, SNAPSHOT_MODE = "live", "snapshot"
-CACHE_TTL_SECONDS = 1800   # 30 minutes: fresh enough for a 4-week forecast, light on yfinance / Google News
+CACHE_TTL_SECONDS = 1800  # 30 minutes: fresh enough for a 4-week forecast, light on yfinance / Google News
 PRICES_SPINNER = "Fetching live NSE prices (yfinance)…"
 NEWS_SPINNER = "Fetching live news (Google News RSS)…"
 
@@ -49,7 +50,11 @@ def load_prices(mode: str) -> tuple[pd.DataFrame, pd.DataFrame, str]:
 def load_news(mode: str) -> tuple[list[dict[str, Any]], str]:
     """News, fundamentals and official RSS as plain dicts, because st.cache_data must be able to pickle them."""
     if mode == SNAPSHOT_MODE:
-        docs = news.load_snapshot(list(UNIVERSE)) + fundamentals.load_snapshot() + official.load_snapshot(list(UNIVERSE))
+        docs = (
+            news.load_snapshot(list(UNIVERSE))
+            + fundamentals.load_snapshot()
+            + official.load_snapshot(list(UNIVERSE))
+        )
         return [asdict(d) for d in docs], "news + fundamentals + official RSS snapshot (ARGOS_DATA=snapshot)"
     docs, src = news.fetch_news(list(UNIVERSE))
     fund, fsrc = fundamentals.fetch_fundamentals(list(UNIVERSE))

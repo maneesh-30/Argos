@@ -1,4 +1,5 @@
 """Fundamentals become citable sentences, a scored contribution and debate points."""
+
 from argos.data import fundamentals
 from argos.evidence import EvidenceStore
 from argos.models import Fact
@@ -6,7 +7,9 @@ from argos.scoring import profit_growth
 
 
 def test_describe_writes_plain_factual_sentences():
-    t = fundamentals.describe("HDFCBANK.NS", {"earningsGrowth": 0.213, "revenueGrowth": -0.05, "trailingPE": 18.94})
+    t = fundamentals.describe(
+        "HDFCBANK.NS", {"earningsGrowth": 0.213, "revenueGrowth": -0.05, "trailingPE": 18.94}
+    )
     assert "profit grew 21.3% year on year" in t and "revenue fell 5.0%" in t and "18.9 times" in t
 
 
@@ -24,8 +27,17 @@ def test_snapshot_loads_all_stocks():
 
 
 def test_profit_growth_is_parsed_from_the_cited_fact():
-    f = Fact("F1", "d#p0", "d", "TCS's quarterly profit fell 4.0% year on year.", "earnings", -1, 0.5, 0.95,
-             source=fundamentals.SOURCE)
+    f = Fact(
+        "F1",
+        "d#p0",
+        "d",
+        "TCS's quarterly profit fell 4.0% year on year.",
+        "earnings",
+        -1,
+        0.5,
+        0.95,
+        source=fundamentals.SOURCE,
+    )
     g, cited = profit_growth([f])
     assert g == -0.04 and cited is f
 

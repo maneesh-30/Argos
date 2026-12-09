@@ -1,4 +1,5 @@
 """How-it-works tab: static explanation of the pipeline and its safety design."""
+
 from __future__ import annotations
 
 import streamlit as st

@@ -1,4 +1,5 @@
 """Portfolio & risk tab: the paper portfolio, the limits enforced in code, stress tests and every forecast."""
+
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -14,7 +15,11 @@ from argos.ui.format import limit_mark, pp_change, up_down
 from argos.ui_safety import escape_md
 
 # Typed to match pandas Styler.format, whose dict parameter is invariant in its value type.
-HOLDINGS_FORMAT: dict[Any, str | Callable[[object], str] | None] = {"Weight": "{:.1%}", "Paper ₹": "₹{:,.0f}", "Price ₹": "₹{:,.2f}"}
+HOLDINGS_FORMAT: dict[Any, str | Callable[[object], str] | None] = {
+    "Weight": "{:.1%}",
+    "Paper ₹": "₹{:,.0f}",
+    "Price ₹": "₹{:,.2f}",
+}
 STRESS_COLUMNS = {"scenario": "Scenario", "type": "Type"}
 
 
@@ -39,7 +44,8 @@ def _render_limits(pf: Portfolio) -> None:
         f"- Min cash: {LIMITS['min_cash']:.0%} (now {pf.cash:.1%}) "
         f"{limit_mark(pf.cash, LIMITS['min_cash'], higher_is_ok=True)}\n"
         f"- Drawdown limit: {LIMITS['max_drawdown']:.0%} on a 1-year replay of the mix\n"
-        f"- Only stocks with P(beat Nifty) ≥ {LIMITS['min_prob']:.0%} are held")
+        f"- Only stocks with P(beat Nifty) ≥ {LIMITS['min_prob']:.0%} are held"
+    )
 
 
 def _stress_table(pf: Portfolio) -> pd.DataFrame:
@@ -69,10 +75,18 @@ def _change_vs_last(ticker: str, probability: float, prev: dict[str, float]) -> 
 
 def _forecasts_table(run: DeskRun, prev: dict[str, float]) -> pd.DataFrame:
     """One row per stock in the universe."""
-    return pd.DataFrame([{"Stock": name_of(t), "Sector": sector_of(t), "P(beat Nifty)": f"{r.forecast.probability:.0%}",
-                          "Call": r.forecast.direction,
-                          "Δ vs last run": _change_vs_last(t, r.forecast.probability, prev)}
-                         for t, r in run.reports.items()])
+    return pd.DataFrame(
+        [
+            {
+                "Stock": name_of(t),
+                "Sector": sector_of(t),
+                "P(beat Nifty)": f"{r.forecast.probability:.0%}",
+                "Call": r.forecast.direction,
+                "Δ vs last run": _change_vs_last(t, r.forecast.probability, prev),
+            }
+            for t, r in run.reports.items()
+        ]
+    )
 
 
 def render(run: DeskRun, close: pd.DataFrame, prev: dict[str, float]) -> None:

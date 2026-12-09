@@ -3,6 +3,7 @@
 A document's tier is decided from what it claims, then checked against its web address and its
 outlet name; those checks can only lower trust, so a source cannot talk its way up a tier.
 """
+
 from __future__ import annotations
 
 from collections.abc import Iterable
@@ -10,23 +11,38 @@ from typing import Any
 from urllib.parse import urlparse
 
 TIERS: dict[str, dict[str, Any]] = {
-    "regulator":        {"trust": 0.95, "label": "Regulator / government (RBI, SEBI, MoF)"},
-    "exchange_filing":  {"trust": 0.92, "label": "Stock-exchange filing (NSE/BSE)"},
-    "market_data":      {"trust": 0.95, "label": "Market data (prices, volumes)"},
+    "regulator": {"trust": 0.95, "label": "Regulator / government (RBI, SEBI, MoF)"},
+    "exchange_filing": {"trust": 0.92, "label": "Stock-exchange filing (NSE/BSE)"},
+    "market_data": {"trust": 0.95, "label": "Market data (prices, volumes)"},
     "company_official": {"trust": 0.80, "label": "Company press release / earnings call"},
-    "major_media":      {"trust": 0.72, "label": "Established financial media"},
-    "media":            {"trust": 0.50, "label": "Other news site"},
-    "blog":             {"trust": 0.25, "label": "Blog / newsletter / forum"},
-    "social":           {"trust": 0.12, "label": "Social media post"},
-    "anonymous":        {"trust": 0.05, "label": "Anonymous / unknown source"},
+    "major_media": {"trust": 0.72, "label": "Established financial media"},
+    "media": {"trust": 0.50, "label": "Other news site"},
+    "blog": {"trust": 0.25, "label": "Blog / newsletter / forum"},
+    "social": {"trust": 0.12, "label": "Social media post"},
+    "anonymous": {"trust": 0.05, "label": "Anonymous / unknown source"},
 }
-FALLBACK_TIER = "anonymous"   # anything we cannot place is trusted least
+FALLBACK_TIER = "anonymous"  # anything we cannot place is trusted least
 
 MAJOR_OUTLETS = [
-    "economic times", "economictimes", "livemint", "mint", "business standard", "moneycontrol",
-    "reuters", "bloomberg", "hindu businessline", "the hindu", "financial express",
-    "cnbc", "ndtv profit", "business today", "times of india", "press trust of india", "pti",
-    "zee business", "the economic times",
+    "economic times",
+    "economictimes",
+    "livemint",
+    "mint",
+    "business standard",
+    "moneycontrol",
+    "reuters",
+    "bloomberg",
+    "hindu businessline",
+    "the hindu",
+    "financial express",
+    "cnbc",
+    "ndtv profit",
+    "business today",
+    "times of india",
+    "press trust of india",
+    "pti",
+    "zee business",
+    "the economic times",
 ]
 SOCIAL_HINTS = ["twitter", "x.com", "telegram", "whatsapp", "reddit", "instagram", "facebook", "youtube"]
 REGULATOR_HINTS = ["rbi", "reserve bank", "sebi", "pib", "ministry of finance"]
@@ -48,7 +64,7 @@ DEFAULT_OUTLET_TIER = "media"
 # Tiers an outlet NAME alone may push a document down to; a name cannot prove an official source.
 NAME_DOWNGRADE_TIERS = {"social", "anonymous", "blog"}
 
-MIN_TRUST_TO_USE = 0.30   # below this, an item never moves a forecast
+MIN_TRUST_TO_USE = 0.30  # below this, an item never moves a forecast
 
 
 def trust_of(source_type: str) -> float:
@@ -67,28 +83,54 @@ def classify_outlet(outlet: str) -> str:
 
 # --- Domain check: the web address beats the name a source gives itself. -----------------
 OFFICIAL_DOMAINS = {
-    "rbi.org.in": "regulator", "sebi.gov.in": "regulator", "pib.gov.in": "regulator",
-    "finmin.nic.in": "regulator", "mospi.gov.in": "regulator",
-    "nseindia.com": "exchange_filing", "nseindia.in": "exchange_filing", "bseindia.com": "exchange_filing",
+    "rbi.org.in": "regulator",
+    "sebi.gov.in": "regulator",
+    "pib.gov.in": "regulator",
+    "finmin.nic.in": "regulator",
+    "mospi.gov.in": "regulator",
+    "nseindia.com": "exchange_filing",
+    "nseindia.in": "exchange_filing",
+    "bseindia.com": "exchange_filing",
     "finance.yahoo.com": "market_data",
 }
 MAJOR_DOMAINS = {
-    "economictimes.indiatimes.com", "livemint.com", "business-standard.com", "moneycontrol.com",
-    "reuters.com", "bloomberg.com", "thehindubusinessline.com", "financialexpress.com",
-    "cnbctv18.com", "ndtvprofit.com", "businesstoday.in", "timesofindia.indiatimes.com", "thehindu.com",
+    "economictimes.indiatimes.com",
+    "livemint.com",
+    "business-standard.com",
+    "moneycontrol.com",
+    "reuters.com",
+    "bloomberg.com",
+    "thehindubusinessline.com",
+    "financialexpress.com",
+    "cnbctv18.com",
+    "ndtvprofit.com",
+    "businesstoday.in",
+    "timesofindia.indiatimes.com",
+    "thehindu.com",
 }
 SOCIAL_DOMAINS = {
-    "x.com", "twitter.com", "t.me", "telegram.me", "whatsapp.com", "reddit.com", "instagram.com",
-    "facebook.com", "youtube.com", "youtu.be", "medium.com", "substack.com", "blogspot.com",
+    "x.com",
+    "twitter.com",
+    "t.me",
+    "telegram.me",
+    "whatsapp.com",
+    "reddit.com",
+    "instagram.com",
+    "facebook.com",
+    "youtube.com",
+    "youtu.be",
+    "medium.com",
+    "substack.com",
+    "blogspot.com",
 }
-REDIRECT_HOST = "news.google.com"   # Google News redirect links hide the real domain
+REDIRECT_HOST = "news.google.com"  # Google News redirect links hide the real domain
 WWW_PREFIX = "www."
 
 
 def domain_of(url: str) -> str:
     """Lower-cased host name of a URL (scheme optional), without a leading 'www.'."""
     host = (urlparse(url if "://" in (url or "") else f"https://{url}").hostname or "").lower()
-    return host[len(WWW_PREFIX):] if host.startswith(WWW_PREFIX) else host
+    return host[len(WWW_PREFIX) :] if host.startswith(WWW_PREFIX) else host
 
 
 def _match(host: str, domains: Iterable[str]) -> str | None:
@@ -101,7 +143,7 @@ def domain_tier(url: str) -> str | None:
     host = domain_of(url) if url else ""
     if not host or REDIRECT_HOST in host:
         return None
-    if (d := _match(host, OFFICIAL_DOMAINS)):
+    if d := _match(host, OFFICIAL_DOMAINS):
         return OFFICIAL_DOMAINS[d]
     if _match(host, MAJOR_DOMAINS):
         return "major_media"
@@ -119,10 +161,14 @@ def effective_tier(source: str, source_type: str, url: str = "") -> tuple[str, s
     claimed = source_type if source_type in TIERS else FALLBACK_TIER
     by_domain = domain_tier(url)
     if by_domain and trust_of(by_domain) < trust_of(claimed):
-        return by_domain, (f"claims to be '{TIERS[claimed]['label']}' but its link is on "
-                           f"{domain_of(url)} ({TIERS[by_domain]['label']}); trust lowered")
+        return by_domain, (
+            f"claims to be '{TIERS[claimed]['label']}' but its link is on "
+            f"{domain_of(url)} ({TIERS[by_domain]['label']}); trust lowered"
+        )
     by_name = classify_outlet(source)
     if by_name in NAME_DOWNGRADE_TIERS and trust_of(by_name) < trust_of(claimed):
-        return by_name, (f"claims to be '{TIERS[claimed]['label']}' but the source '{source}' "
-                         f"looks like {TIERS[by_name]['label'].lower()}; trust lowered")
+        return by_name, (
+            f"claims to be '{TIERS[claimed]['label']}' but the source '{source}' "
+            f"looks like {TIERS[by_name]['label'].lower()}; trust lowered"
+        )
     return claimed, None

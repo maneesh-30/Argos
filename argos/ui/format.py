@@ -1,4 +1,5 @@
 """Display helpers shared by several tabs, so a change is always shown in symbols and words, never colour alone."""
+
 from __future__ import annotations
 
 UP_SYMBOL, DOWN_SYMBOL, FLAT_SYMBOL = "▲", "▼", "■"
@@ -9,8 +10,13 @@ LIMIT_TOLERANCE = 1e-9
 WITHIN_LIMIT, OVER_LIMIT = "✅ within limit", "❌ over limit"
 
 # Status is always spelled out in words; the emoji is decoration, never the only signal.
-STATUS_BADGE = {"accepted": "🟢 accepted", "sanitized": "🛡️ sanitized", "unverified": "🟡 unverified",
-                "contradicted": "🔴 contradicted", "blocked": "⛔ blocked"}
+STATUS_BADGE = {
+    "accepted": "🟢 accepted",
+    "sanitized": "🛡️ sanitized",
+    "unverified": "🟡 unverified",
+    "contradicted": "🔴 contradicted",
+    "blocked": "⛔ blocked",
+}
 # Most severe first, so the gate table leads with what was kept out.
 STATUS_ORDER = {"⛔ blocked": 0, "🔴 contradicted": 1, "🛡️ sanitized": 2, "🟡 unverified": 3, "🟢 accepted": 4}
 

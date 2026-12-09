@@ -1,4 +1,5 @@
 """The six result tabs; each module renders one tab and owns nothing else."""
+
 from __future__ import annotations
 
 import pandas as pd
@@ -7,7 +8,14 @@ import streamlit as st
 from argos.pipeline import DeskRun
 from argos.ui.tabs import debate, evidence, gate, how, portfolio, verdict
 
-TAB_LABELS = ["🧑‍⚖️ Verdict", "🗣️ Debate", "🛡️ Security gate", "📊 Portfolio & risk", "📚 Evidence", "ℹ️ How it works"]
+TAB_LABELS = [
+    "🧑‍⚖️ Verdict",
+    "🗣️ Debate",
+    "🛡️ Security gate",
+    "📊 Portfolio & risk",
+    "📚 Evidence",
+    "ℹ️ How it works",
+]
 
 
 def render_tabs(run: DeskRun, focus: str, mode: str, close: pd.DataFrame, prev: dict[str, float]) -> None:
