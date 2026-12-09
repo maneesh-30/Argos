@@ -10,8 +10,9 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -32,7 +33,8 @@ CAVEATS = [
 ]
 
 
-def reliability_chart(summary: dict, path: Path) -> Path | None:
+def reliability_chart(summary: dict[str, Any], path: Path) -> Path | None:
+    """Interactive reliability diagram with a forecast-count histogram; None if plotly is not installed."""
     try:
         import plotly.graph_objects as go
         from plotly.subplots import make_subplots
@@ -65,40 +67,17 @@ def reliability_chart(summary: dict, path: Path) -> Path | None:
     return path
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--live", action="store_true", help="fetch fresh prices via yfinance")
-    ap.add_argument("--step", type=int, default=STEP, help="rebalance spacing in trading days (default 20)")
-    ap.add_argument("--boot", type=int, default=5000, help="bootstrap resamples")
-    ap.add_argument("--out", type=Path, default=ROOT / "reports")
-    a = ap.parse_args()
+def _load_prices(live: bool) -> tuple[pd.DataFrame, pd.DataFrame, str]:
+    """(close, volume, source note): the committed snapshot by default, so results are reproducible."""
+    if live:
+        return market.fetch_prices()
+    close = pd.read_csv(market.SNAPSHOT, index_col=0, parse_dates=True)
+    volume = pd.read_csv(market.VOLUME_SNAPSHOT, index_col=0, parse_dates=True)
+    return close, volume, f"committed snapshot snapshots/prices.csv (last bar {close.index[-1].date()})"
 
-    if a.live:
-        close, volume, src = market.fetch_prices()
-    else:
-        close = pd.read_csv(market.SNAPSHOT, index_col=0, parse_dates=True)
-        volume = pd.read_csv(market.VOLUME_SNAPSHOT, index_col=0, parse_dates=True)
-        src = f"committed snapshot snapshots/prices.csv (last bar {close.index[-1].date()})"
 
-    df = add_hist_rate(walk_forward(close, volume, step=a.step), close)
-    summary = summarize(df, n_boot=a.boot)
-    a.out.mkdir(parents=True, exist_ok=True)
-    out = {
-        "meta": {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "price_source": src,
-                 "horizon_trading_days": HORIZON, "rebalance_step": a.step, "min_history_rows": MIN_HISTORY,
-                 "forecast": "argos.scoring.contributions(facts=[]) -> probability(); metrics from "
-                             "argos.data.market.compute_metrics on data up to the rebalance date only",
-                 "baselines": {"always_0.5": "constant 50%",
-                               "ticker_base_rate": "the engine's own shrunk 2y per-ticker base rate (its prior)",
-                               "ticker_raw_hist_rate": "raw expanding share of completed past windows that beat",
-                               "ablation_*": "diagnostic: real probability() with a 50% prior and a subset of contributions"},
-                 "caveats": CAVEATS},
-        "summary": summary,
-    }
-    (a.out / "calibration.json").write_text(json.dumps(clean(out), indent=1), encoding="utf-8")
-    df.to_csv(a.out / "backtest_forecasts.csv", index=False)
-    chart = reliability_chart(summary, a.out / "reliability.html")
-
+def _print_summary(summary: dict[str, Any], out_dir: Path, chart: Path | None) -> None:
+    """Console report: sample, score table, Brier differences with CIs and the reliability bins."""
     s = summary["scores"]
     print(f"Walk-forward {summary['first_date']} .. {summary['last_date']}: {summary['n_forecasts']} forecasts, "
           f"{summary['n_dates']} dates x {summary['n_tickers']} tickers; observed beat rate "
@@ -113,7 +92,39 @@ def main() -> None:
     print("Reliability:")
     for r in summary["reliability"]:
         print(f"  {r['bin']}: n={r['n']:4d}  mean_p={r['mean_p']}  observed={r['observed_rate']}")
-    print(f"Wrote {a.out / 'calibration.json'}" + (f" and {chart}" if chart else " (no plotly: chart skipped)"))
+    print(f"Wrote {out_dir / 'calibration.json'}" + (f" and {chart}" if chart else " (no plotly: chart skipped)"))
+
+
+def main() -> None:
+    """Run the walk-forward backtest and write the calibration report, forecasts CSV and chart."""
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--live", action="store_true", help="fetch fresh prices via yfinance")
+    ap.add_argument("--step", type=int, default=STEP, help="rebalance spacing in trading days (default 20)")
+    ap.add_argument("--boot", type=int, default=5000, help="bootstrap resamples")
+    ap.add_argument("--out", type=Path, default=ROOT / "reports")
+    a = ap.parse_args()
+
+    close, volume, src = _load_prices(a.live)
+
+    df = add_hist_rate(walk_forward(close, volume, step=a.step), close)
+    summary = summarize(df, n_boot=a.boot)
+    a.out.mkdir(parents=True, exist_ok=True)
+    out = {
+        "meta": {"generated_at": datetime.now(UTC).isoformat(timespec="seconds"), "price_source": src,
+                 "horizon_trading_days": HORIZON, "rebalance_step": a.step, "min_history_rows": MIN_HISTORY,
+                 "forecast": "argos.scoring.contributions(facts=[]) -> probability(); metrics from "
+                             "argos.data.market.compute_metrics on data up to the rebalance date only",
+                 "baselines": {"always_0.5": "constant 50%",
+                               "ticker_base_rate": "the engine's own shrunk 2y per-ticker base rate (its prior)",
+                               "ticker_raw_hist_rate": "raw expanding share of completed past windows that beat",
+                               "ablation_*": "diagnostic: real probability() with a 50% prior and a subset of contributions"},
+                 "caveats": CAVEATS},
+        "summary": summary,
+    }
+    (a.out / "calibration.json").write_text(json.dumps(clean(out), indent=1), encoding="utf-8")
+    df.to_csv(a.out / "backtest_forecasts.csv", index=False)
+    chart = reliability_chart(summary, a.out / "reliability.html")
+    _print_summary(summary, a.out, chart)
 
 
 if __name__ == "__main__":

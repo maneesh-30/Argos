@@ -44,7 +44,7 @@ def sebi_xml() -> bytes:
 <link>https://www.sebi.gov.in/enforcement/orders/dec-2026/settlement-order_106160.html</link><pubDate>{d}</pubDate></item>
 <item><title>Order in the matter of ITC Hotels Limited</title><description>Order in the matter of ITC Hotels Limited</description>
 <link>https://www.sebi.gov.in/enforcement/orders/dec-2026/order_106161.html</link><pubDate>{d}</pubDate></item>
-</channel></rss>""".encode("utf-8")
+</channel></rss>""".encode()
 
 
 def nse_xml() -> bytes:

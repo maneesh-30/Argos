@@ -38,12 +38,14 @@ FOCUS = "HDFCBANK.NS"
 
 
 def load_snapshots() -> tuple[pd.DataFrame, pd.DataFrame, list[Document]]:
+    """The committed inputs, so every benchmark run does identical work."""
     close = pd.read_csv(market.SNAPSHOT, index_col=0, parse_dates=True)
     volume = pd.read_csv(market.VOLUME_SNAPSHOT, index_col=0, parse_dates=True)
     return close, volume, news.load_snapshot() + fundamentals.load_snapshot()
 
 
 def timed(fn: Callable[[], Any]) -> tuple[Any, float]:
+    """(result, wall-clock seconds) of one call, using the high-resolution counter."""
     t0 = time.perf_counter()
     out = fn()
     return out, time.perf_counter() - t0
@@ -66,6 +68,7 @@ def stage_times(close: pd.DataFrame, volume: pd.DataFrame, docs: list[Document])
 
 
 def main() -> None:
+    """Print median end-to-end and per-stage timings, optionally a cProfile of one run."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--runs", type=int, default=5)
     ap.add_argument("--profile", action="store_true", help="print the top cProfile entries for one run")
