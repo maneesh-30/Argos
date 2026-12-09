@@ -1,0 +1,113 @@
+{
+ "fetched_at": "2026-12-09T16:52:44+00:00",
+ "stats": {
+  "HDFCBANK.NS": {
+   "trailingPE": 18.898582,
+   "priceToBook": 2.1945655,
+   "returnOnEquity": 0.11005,
+   "profitMargins": 0.26532,
+   "revenueGrowth": 0.808,
+   "earningsGrowth": 0.213,
+   "dividendYield": 1.5
+  },
+  "ICICIBANK.NS": {
+   "trailingPE": 20.273924,
+   "priceToBook": 3.06015,
+   "returnOnEquity": 0.1649,
+   "profitMargins": 0.27844998,
+   "revenueGrowth": 0.158,
+   "earningsGrowth": 0.221,
+   "dividendYield": 0.73
+  },
+  "SBIN.NS": {
+   "trailingPE": 11.629699,
+   "priceToBook": 1.556577,
+   "returnOnEquity": 0.14671999,
+   "profitMargins": 0.23044,
+   "revenueGrowth": 0.078,
+   "earningsGrowth": 0.204,
+   "dividendYield": 1.54
+  },
+  "BAJFINANCE.NS": {
+   "trailingPE": 31.583672,
+   "priceToBook": 5.5108767,
+   "returnOnEquity": 0.19026,
+   "profitMargins": 0.4375,
+   "revenueGrowth": 0.267,
+   "earningsGrowth": 0.284,
+   "dividendYield": 0.5
+  },
+  "INFY.NS": {
+   "trailingPE": 16.586788,
+   "priceToBook": 5.2071495,
+   "returnOnEquity": 0.29951,
+   "profitMargins": 0.16217,
+   "revenueGrowth": 0.014,
+   "earningsGrowth": -0.0,
+   "dividendYield": 4.26
+  },
+  "TCS.NS": {
+   "trailingPE": 18.859865,
+   "priceToBook": 8.188795,
+   "returnOnEquity": 0.45573002,
+   "profitMargins": 0.1822,
+   "revenueGrowth": 0.112,
+   "earningsGrowth": 0.15,
+   "dividendYield": 1.8
+  },
+  "RELIANCE.NS": {
+   "trailingPE": 22.030264,
+   "priceToBook": 1.898366,
+   "returnOnEquity": 0.08759,
+   "profitMargins": 0.06848,
+   "revenueGrowth": 0.298,
+   "earningsGrowth": 0.407,
+   "dividendYield": 0.45
+  },
+  "HINDUNILVR.NS": {
+   "trailingPE": 49.03623,
+   "priceToBook": 10.751592,
+   "returnOnEquity": 0.21564,
+   "profitMargins": 0.22034,
+   "revenueGrowth": 0.122,
+   "earningsGrowth": 0.039,
+   "dividendYield": 1.84
+  },
+  "ITC.NS": {
+   "trailingPE": 20.113789,
+   "priceToBook": 5.284074,
+   "returnOnEquity": 0.26790002,
+   "profitMargins": 0.24441,
+   "revenueGrowth": 0.039,
+   "earningsGrowth": -0.188,
+   "dividendYield": 5.25
+  },
+  "MARUTI.NS": {
+   "trailingPE": 31.475868,
+   "priceToBook": 3.8937776,
+   "returnOnEquity": 0.12888,
+   "profitMargins": 0.06461,
+   "revenueGrowth": 0.26,
+   "earningsGrowth": -0.264,
+   "dividendYield": 1.03
+  },
+  "SUNPHARMA.NS": {
+   "trailingPE": 42.2763,
+   "priceToBook": 5.1981893,
+   "returnOnEquity": 0.13104,
+   "profitMargins": 0.17793,
+   "revenueGrowth": 0.119,
+   "earningsGrowth": -0.362,
+   "dividendYield": 0.84
+  },
+  "DLF.NS": {
+   "trailingPE": 41.80371,
+   "priceToBook": 4.284658,
+   "returnOnEquity": 0.10311,
+   "profitMargins": 0.71639997,
+   "revenueGrowth": -0.233,
+   "earningsGrowth": 0.101,
+   "dividendYield": 1.02
+  }
+ }
+}
