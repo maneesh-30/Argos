@@ -31,14 +31,20 @@ def hype_score(text: str) -> tuple[float, list[str]]:
     return min(score, 1.0), reasons
 
 
-def _shingles(text: str, k: int = 4) -> set[str]:
-    words = re.findall(r"[a-z0-9]+", text.lower())
-    return {" ".join(words[i:i + k]) for i in range(max(len(words) - k + 1, 1))}
+WORD = re.compile(r"[a-z0-9]+")
+
+
+def _shingles(text: str, k: int = 4) -> frozenset[str]:
+    words = WORD.findall(text.lower())
+    return frozenset(" ".join(words[i:i + k]) for i in range(max(len(words) - k + 1, 1)))
+
+
+def _jaccard_sets(sa: frozenset[str], sb: frozenset[str]) -> float:
+    return len(sa & sb) / max(len(sa | sb), 1)
 
 
 def jaccard(a: str, b: str) -> float:
-    sa, sb = _shingles(a), _shingles(b)
-    return len(sa & sb) / max(len(sa | sb), 1)
+    return _jaccard_sets(_shingles(a), _shingles(b))
 
 
 def coordinated_clusters(items: list[tuple[str, str]], threshold: float = 0.5, min_size: int = 3) -> list[list[str]]:
@@ -51,9 +57,11 @@ def coordinated_clusters(items: list[tuple[str, str]], threshold: float = 0.5, m
             x = parent[x]
         return x
 
+    # Shingle each text once (O(n)), not once per pair (O(n^2)); only the set comparison is pairwise.
+    shingles = [_shingles(text) for _, text in items]
     for i in range(len(items)):
         for j in range(i + 1, len(items)):
-            if jaccard(items[i][1], items[j][1]) >= threshold:
+            if _jaccard_sets(shingles[i], shingles[j]) >= threshold:
                 parent[find(items[i][0])] = find(items[j][0])
     groups: dict[str, list[str]] = {}
     for d, _ in items:
