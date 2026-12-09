@@ -10,7 +10,9 @@ import json
 import logging
 import os
 import re
+import threading
 import time
+from collections import deque
 from dataclasses import dataclass, field
 
 log = logging.getLogger(__name__)
@@ -33,6 +35,26 @@ OPENAI_COMPAT = {
 PRICES = {"cheap": (0.25, 1.25), "strong": (3.0, 15.0), "local": (0.0, 0.0)}
 USD_INR = 85.0
 
+# --- Rate-limit budget -------------------------------------------------------------------------
+# Groq's free tier allows about 8,000 tokens per minute per organisation. We keep a shared sliding
+# window of tokens used in the last 60 s and refuse a call that would cross the budget, so the desk
+# switches that agent to rules *before* the provider returns 429. Configurable for paid tiers.
+TPM_BUDGET = int(os.getenv("ARGOS_LLM_TPM_BUDGET", "7000"))
+MAX_WAIT_S = float(os.getenv("ARGOS_LLM_MAX_WAIT", "6"))
+_WINDOW: deque[tuple[float, int]] = deque()
+_LOCK = threading.Lock()
+
+
+def _used_last_minute(now: float) -> int:
+    while _WINDOW and now - _WINDOW[0][0] > 60:
+        _WINDOW.popleft()
+    return sum(t for _, t in _WINDOW)
+
+
+def _estimate(system: str, user: str, max_tokens: int) -> int:
+    """Rough token estimate: ~4 characters per token for the prompt, plus about half the output cap."""
+    return (len(system) + len(user)) // 4 + max_tokens // 2
+
 
 @dataclass
 class Usage:
@@ -42,6 +64,7 @@ class Usage:
     cost_usd: float = 0.0
     seconds: float = 0.0
     errors: list[str] = field(default_factory=list)
+    trace: list[dict] = field(default_factory=list)   # one row per agent call: who, model, llm or rules, why
 
     @property
     def cost_inr(self) -> float:
@@ -83,11 +106,45 @@ class LLM:
         env = {"anthropic": "ANTHROPIC_API_KEY", **{k: v[1] for k, v in OPENAI_COMPAT.items()}}.get(self.provider)
         return os.getenv(env, "") if env else ""
 
+    def _reserve(self, need: int) -> bool:
+        """Wait briefly for room in the per-minute budget; False if there is none soon."""
+        deadline = time.time() + MAX_WAIT_S
+        while True:
+            with _LOCK:
+                now = time.time()
+                if _used_last_minute(now) + need <= TPM_BUDGET:
+                    _WINDOW.append((now, need))
+                    return True
+            if time.time() >= deadline:
+                return False
+            time.sleep(0.5)
+
+    def _settle(self, need: int, actual: int) -> None:
+        """Replace the reservation with the real token count once the provider reports it."""
+        with _LOCK:
+            for i, (ts, t) in enumerate(_WINDOW):
+                if t == need:
+                    _WINDOW[i] = (ts, actual)
+                    break
+
     def complete(self, system: str, user: str, role: str = "reader", max_tokens: int = 900,
-                 timeout: int = 45) -> str | None:
+                 timeout: int = 45, agent: str = "") -> str | None:
         """Return the model's text, or None on any failure (callers then use rules)."""
+        agent = agent or role
         if not self.online:
             return None
+        need = _estimate(system, user, max_tokens)
+        if not self._reserve(need):
+            self.usage.trace.append({"agent": agent, "engine": "rules", "model": "-",
+                                     "reason": f"token budget ({TPM_BUDGET}/min) reached; rules used instead"})
+            return None
+        text = self._call(system, user, role, max_tokens, timeout, agent, need)
+        if text is None:
+            self._settle(need, 0)
+        return text
+
+    def _call(self, system: str, user: str, role: str, max_tokens: int, timeout: int,
+              agent: str, need: int) -> str | None:
         import requests
         model = self.models[role]
         t0 = time.time()
@@ -113,6 +170,11 @@ class LLM:
                     # Reasoning tokens count toward the per-minute token limit; keep them low.
                     body["reasoning_effort"] = "low"
                 r = requests.post(f"{base}/chat/completions", timeout=timeout, headers=headers, json=body)
+                if r.status_code == 429:
+                    wait = float(r.headers.get("retry-after", "0") or 0)
+                    if 0 < wait <= MAX_WAIT_S:          # one polite retry if the provider asks for a short wait
+                        time.sleep(wait)
+                        r = requests.post(f"{base}/chat/completions", timeout=timeout, headers=headers, json=body)
                 r.raise_for_status()
                 data = r.json()
                 text = data["choices"][0]["message"]["content"] or ""
@@ -124,16 +186,24 @@ class LLM:
             self.usage.input_tokens += tin
             self.usage.output_tokens += tout
             self.usage.cost_usd += (tin * pin + tout * pout) / 1e6
+            self._settle(need, tin + tout)
+            self.usage.trace.append({"agent": agent, "engine": "llm", "model": model, "tokens": tin + tout,
+                                     "seconds": round(time.time() - t0, 1), "reason": "ok"})
             return text
         except Exception as exc:
-            self.usage.errors.append(f"{self.provider}/{model}: {type(exc).__name__}")
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            why = "rate limited (429)" if status == 429 else f"{type(exc).__name__}{f' {status}' if status else ''}"
+            self.usage.errors.append(f"{self.provider}/{model}: {why}")
+            self.usage.trace.append({"agent": agent, "engine": "rules", "model": model,
+                                     "reason": f"LLM call failed ({why}); rules used instead"})
             log.warning("LLM call failed (%s); falling back to rules", exc)
             return None
         finally:
             self.usage.seconds += time.time() - t0
 
-    def complete_json(self, system: str, user: str, role: str = "reader", max_tokens: int = 1200):
-        text = self.complete(system + "\nReply with JSON only.", user, role, max_tokens)
+    def complete_json(self, system: str, user: str, role: str = "reader", max_tokens: int = 1200,
+                      agent: str = ""):
+        text = self.complete(system + "\nReply with JSON only.", user, role, max_tokens, agent=agent)
         if text is None:
             return None
         m = re.search(r"(\{.*\}|\[.*\])", text, re.DOTALL)
