@@ -123,8 +123,11 @@ with st.sidebar:
                     help="Riya mode: plain English for first-time investors. Analyst mode: the judge's full "
                          "thesis. हिंदी: the beginner summary in Hindi. The read-aloud button follows this choice.")
     llm = LLM()
-    st.markdown(f"**Reasoning engine:** `{escape_md(llm.provider)}`  \n"
-                f"Reader: `{escape_md(llm.models['reader'])}` · Judge: `{escape_md(llm.models['judge'])}`")
+    # Markdown escapes show literally inside a code span, so only backticks (which could close the span) are removed.
+    def code(x: str) -> str:
+        return x.replace("`", "")
+    st.markdown(f"**Reasoning engine:** `{code(llm.provider)}`  \n"
+                f"Reader: `{code(llm.models['reader'])}` · Judge: `{code(llm.models['judge'])}`")
     if st.button("🔄 Refresh live data", help="Clear the 30-minute cache and fetch prices and news again."):
         load_prices.clear()
         load_news.clear()
