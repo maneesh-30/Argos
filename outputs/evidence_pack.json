@@ -1,12 +1,13 @@
 {
  "meta": {
-  "run_id": "d42f034dfa",
-  "created_at": "2026-12-09T16:55:07+00:00",
+  "run_id": "38511d01ec",
+  "created_at": "2026-12-09T17:48:16+00:00",
   "argos_version": "0.2.0",
   "data_sources": [
    "yfinance snapshot",
    "Google News RSS snapshot",
-   "Yahoo Finance key statistics snapshot"
+   "Yahoo Finance key statistics snapshot",
+   "Official RSS snapshot (RBI, SEBI, NSE)"
   ],
   "llm_provider": "offline",
   "models": {
@@ -18,9 +19,10 @@
    "input_tokens": 0,
    "output_tokens": 0,
    "cost_inr": 0.0,
-   "llm_errors": 0
+   "llm_errors": 0,
+   "trace": []
   },
-  "seconds": 0.09,
+  "seconds": 0.11,
   "disclaimer": "Educational research only, not investment advice. Forecasts are probabilities, not promises; markets can fall and you can lose money. Argos uses paper (simulated) trades only. Talk to a SEBI-registered adviser before investing."
  },
  "documents": [
@@ -2327,6 +2329,1158 @@
     "hype_score": 0.0,
     "severe_claim": null
    }
+  },
+  {
+   "id": "rbi-bff3ae12",
+   "title": "Second Meeting of Payments Regulatory Board",
+   "text": "Second Meeting of Payments Regulatory Board. The second meeting of the Payments Regulatory Board (PRB) was held today in Mumbai under the Chairmanship of Shri Sanjay Malhotra, Governor. The Board took note of the major policy changes in payment systems, developments in domestic and cross border payments and the measures being explored by RBI to safeguard digital payments and curb frauds. Members of the PRB viz., Shri S. Krishnan, Secretary, Ministry of Electronics and Information Technology; Shri Sanjay Lohiya, Secretary, Department of Financial Services; Smt. Aruna Sundararajan, IAS (Retd.); Shri Shirish Chandra Murmu, Deputy Governor; Shri Gunveer Singh, Executive Director and Shri Unnikrishnan A, Principal Legal Adviser (permanent invitee to the meetings of the Board) attended the meeting. (Brij Raj) Chief General Manager Press Release: 2026-2027/1684",
+   "source": "Reserve Bank of India",
+   "source_type": "regulator",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64162",
+   "published": "2026-12-09T18:30:00+05:30",
+   "fetched_at": "2026-12-09T17:39:58+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "2535bbf9b4113f8bf43d9de68b568abbcb03a9e516023b3276708c420cf8d327",
+   "gate": {
+    "doc_id": "rbi-bff3ae12",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.22,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "rbi-af58ffcb",
+   "title": "Premature redemption under Sovereign Gold Bond (SGB) Scheme - Redemption Price for premature redemption of SGB 2019-20 Series VII due on December 10, 2026",
+   "text": "Premature redemption under Sovereign Gold Bond (SGB) Scheme - Redemption Price for premature redemption of SGB 2019-20 Series VII due on December 10, 2026. In terms of GOI notification F.No. 4(7)-B(W&M)/2019 dated September 30, 2019 (SGB 2019-20 Series VII - Issue date December 10, 2019) on Sovereign Gold Bond Scheme, premature redemption of Gold Bond may be permitted after fifth year from the date of issue of such Gold Bond on the date on which interest is payable. Accordingly, the next due date of premature redemption of the above tranche shall be on December 10, 2026. 2. Further, the redemption price of SGB shall be based on simple average of closing price of gold of 999 purity of previous three business days from the date of redemption, as published by the India Bullion and Jewellers Association Ltd (IBJA). Accordingly, the redemption price for premature redemption due on December 10, 2026, shall be ₹12,887/- (Rupees Twelve Thousand Eight Hundred and Eighty-Seven Only) per unit of SGB based on the simple average of closing price of gold for the three business days i.e., December 07, December 08, and December 09, 2026. Ajit Prasad Deputy General Manager (Communications) Press Release: 2026-2027/1683",
+   "source": "Reserve Bank of India",
+   "source_type": "regulator",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64161",
+   "published": "2026-12-09T17:35:00+05:30",
+   "fetched_at": "2026-12-09T17:39:58+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "0aba40830a426d811019e33ce8b3f5794452e427696e23028717bd459be30ddf",
+   "gate": {
+    "doc_id": "rbi-af58ffcb",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "rbi-004ea03d",
+   "title": "Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 – The U.P Civil Secretariat Primary Co-operative Bank Ltd., Vidhan Bhawan, Lucknow, U.P – Extension of period",
+   "text": "Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 – The U.P Civil Secretariat Primary Co-operative Bank Ltd., Vidhan Bhawan, Lucknow, U.P – Extension of period. The Reserve Bank of India issued Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 to The U.P. Civil Secretariat Primary Co-operative Bank Ltd., Lucknow vide Directive No. LKO.DOS.SED.No.S796/10-12-294/2025-26 dated March 11, 2026, for a period of six months up to close of business on September 11, 2026, which was last extended up to close of business on December 11, 2026, vide Directive No. DOR.MON/D-32/12.28.029/2026-2027 dated September 04, 2026. The Reserve Bank of India is satisfied that in the public interest, it is necessary to further extend the period of operation of the Directive beyond close of business on December 11, 2026. 2. Accordingly, the Reserve Bank of India, in exercise of the powers vested in it under sub-section (1) of Section 35A read with Section 56 of the Banking Regulation Act, 1949, hereby extends the Directive for a further period of three months from close of business on December 11, 2026, to close of business on March 11, 2027, subject to review. 3. The aforesaid extension and/or modification by the Reserve Bank of India should not per se be construed to imply that the Reserve Bank of India is satisfied with the financial position of the bank. 4. All other terms and conditions of the Directive under reference shall remain unchanged. (Brij Raj) Chief General Manager Press Release: 2026-2027/1682",
+   "source": "Reserve Bank of India",
+   "source_type": "regulator",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64160",
+   "published": "2026-12-09T17:30:00+05:30",
+   "fetched_at": "2026-12-09T17:39:58+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "ca6e2793a195f53a90a602269bd1f07687799f9d657c455cc990c79360c753b2",
+   "gate": {
+    "doc_id": "rbi-004ea03d",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.22,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "rbi-151cbf8e",
+   "title": "Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 – Amanath Co-operative Bank Ltd., Bangalore - Extension of Period",
+   "text": "Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 – Amanath Co-operative Bank Ltd., Bangalore - Extension of Period. The Reserve Bank of India issued Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 to Amanath Co-operative Bank Ltd., Bangalore vide Directive No. CO.DOS.SED.No.S1931/12-23-001/2024-2025 dated June 12, 2024, for a period of six months up to close of business on December 12, 2024. The Reserve Bank of India is satisfied that in the public interest, it is necessary to further extend the period of operation of the Directive beyond close of business on December 12, 2026. 2. Accordingly, the Reserve Bank of India, in the exercise of powers vested in it under sub-section (1) of Section 35A read with Section 56 of the Banking Regulation Act, 1949, hereby extends the Directive for a further period of three months from close of business on December 12, 2026 to close of business on March 12, 2027, subject to review. 3. The aforesaid extension and /or modification by the Reserve Bank of India should not per-se be construed to imply that the Reserve Bank of India is satisfied with the financial position of the bank. 4. Other terms and conditions of the Directive under reference, shall remain unchanged. (Brij Raj) Chief General Manager Press Release: 2026-2027/1681",
+   "source": "Reserve Bank of India",
+   "source_type": "regulator",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64159",
+   "published": "2026-12-09T17:15:00+05:30",
+   "fetched_at": "2026-12-09T17:39:58+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "4be0ec59b8d7e3afdc90f1a7e7d634f797883c3c797469aa6c78e10507b9c339",
+   "gate": {
+    "doc_id": "rbi-151cbf8e",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "rbi-00b5a094",
+   "title": "Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 – Kanaka Pattana Sahakara Bank Niyamita, Davangere - Extension of Period",
+   "text": "Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 – Kanaka Pattana Sahakara Bank Niyamita, Davangere - Extension of Period. The Reserve Bank of India issued Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 to Kanaka Pattana Sahakara Bank Niyamita, Davangere vide Directive No.BLR.DOS.QAG.No.S1362/12-07-248/2025-2026 dated March 11, 2026 for a period of six months up to close of business on September 12, 2026. The Reserve Bank of India is satisfied that in the public interest, it is necessary to further extend the period of operation of the Directive beyond close of business on December 12, 2026. 2. Accordingly, the Reserve Bank of India, in the exercise of powers vested in it under sub-section (1) of Section 35A read with Section 56 of the Banking Regulation Act, 1949, hereby extends the Directive for a further period of three months from close of business on December 12, 2026 to close of business on March 12, 2027, subject to review. 3. The aforesaid extension and /or modification by the Reserve Bank of India should not per-se be construed to imply that the Reserve Bank of India is satisfied with the financial position of the bank. 4. Other terms and conditions of the Directive under reference, shall remain unchanged. (Brij Raj) Chief General Manager Press Release: 2026-2027/1680",
+   "source": "Reserve Bank of India",
+   "source_type": "regulator",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64158",
+   "published": "2026-12-09T17:10:00+05:30",
+   "fetched_at": "2026-12-09T17:39:58+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "03ef5bfb4119815afe85ba7d8e79e64bdac986fed67700eaae1d3178489b9025",
+   "gate": {
+    "doc_id": "rbi-00b5a094",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "rbi-bdb36a2c",
+   "title": "Reserve Money and Money Supply for the fortnight ended on November 30, 2026",
+   "text": "Reserve Money and Money Supply for the fortnight ended on November 30, 2026. The Reserve Bank has today released data on Reserve Money and Money Supply for the fortnight ended on November 30, 2026. Ajit Prasad Deputy General Manager (Communications) Press Release: 2026-2027/1679",
+   "source": "Reserve Bank of India",
+   "source_type": "regulator",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64157",
+   "published": "2026-12-09T17:05:00+05:30",
+   "fetched_at": "2026-12-09T17:39:58+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "009ad3d4728a3234f5d93a4a6b1fb4ca8ee44722775a4a8afe3efab9aab1f293",
+   "gate": {
+    "doc_id": "rbi-bdb36a2c",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "rbi-52ad9ae5",
+   "title": "Treasury Bills: Full Auction Result",
+   "text": "Treasury Bills: Full Auction Result. (Amount in ₹ crore) Auction Results 91-Day 182-Day 364-Day I. Notified Amount 8,000 8,000 7,000 II. Competitive Bids Received (i) Number 184 80 151 (ii) Amount 56,216.500 22,847.000 21,653.000 III. Cut-off price (₹) / Yield 98.4911 96.7912 93.6950 (YTM: 6.1449%) (YTM: 6.6486%) (YTM: 6.7478%) IV. Competitive Bids Accepted (i) Number 26 30 57 (ii) Amount 7,600.000 7,600.000 6,650.000 V. Partial Allotment Percentage of Competitive Bids 48.5357% 40.4333% 99.6000% (4 bids) (1 bid) (1 bid) VI. Weighted Average Price (₹)/Yield 98.4930 96.7937 93.6997 (WAY: 6.1370%) (WAY: 6.6432%) (WAY: 6.7424%) VII. Non-Competitive Bids Received (i) Number 10 4 5 (ii) Amount 15,432.684 2,417.106 1,972.763 VIII. Non-Competitive Bids Accepted (i) Number 10 4 5 (ii) Amount 15,400.000 2,400.000 1,950.000 (iii) Partial Allotment Percentage 92.4462 95.8989 93.8934 Ajit Prasad Deputy General Manager (Communications) Press Release: 2026-2027/1678",
+   "source": "Reserve Bank of India",
+   "source_type": "regulator",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64156",
+   "published": "2026-12-09T14:40:00+05:30",
+   "fetched_at": "2026-12-09T17:39:58+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "3b40a0261a57049e821dacce285f599dca7e836b95e857bd1c0873695291c712",
+   "gate": {
+    "doc_id": "rbi-52ad9ae5",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "rbi-f21f80aa",
+   "title": "91-Day, 182-Day and 364-Day T-Bill Auction Result: Cut-off",
+   "text": "91-Day, 182-Day and 364-Day T-Bill Auction Result: Cut-off. T-Bill 91-Day 182-Day 364-Day I. Total Face Value Notified ₹8,000 Crore ₹8,000 Crore ₹7,000 Crore II. Cut-off Price (₹) and Implicit Yield at Cut-Off Price 98.4911 (YTM: 6.1449%) 96.7912 (YTM: 6.6486%) 93.6950 (YTM: 6.7478%) III. Total Face Value Accepted ₹8,000 Crore ₹8,000 Crore ₹7,000 Crore Ajit Prasad Deputy General Manager (Communications) Press Release: 2026-2027/1677",
+   "source": "Reserve Bank of India",
+   "source_type": "regulator",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64155",
+   "published": "2026-12-09T13:10:00+05:30",
+   "fetched_at": "2026-12-09T17:39:58+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "4bc2a01eea0c367a98560eb906df68fa5ba88417e817797feebec4b8e1c4cebe",
+   "gate": {
+    "doc_id": "rbi-f21f80aa",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "rbi-6aa6b0b4",
+   "title": "Report of the Expert Committee on Quantum Secure and Adaptive Financial Ecosystem (Q-SAFE) on Quantum Technology",
+   "text": "Report of the Expert Committee on Quantum Secure and Adaptive Financial Ecosystem (Q-SAFE) on Quantum Technology. The Reserve Bank of India (RBI), through a press release dated May 25, 2026 , announced the constitution of the Quantum Secure and Adaptive Financial Ecosystem (Q-SAFE) Committee to assess the opportunities and risks arising from Quantum Technology for the financial sector and to recommend a roadmap for quantum readiness. 2. The Q-SAFE Committee, after extensive deliberations with diverse stakeholders, has submitted its report and the same is being placed on the RBI website for public feedback. 3. The Q-SAFE report presents the SETU framework acting as a bridge to guide the financial sector’s transition towards the quantum era. The SETU framework is founded on four guiding principles comprising eight pillars and supported by twenty-one recommendations. The recommendations translate the Committee's assessment into a set of institutional, technical, policy and ecosystem-level measures. The report envisions a financial ecosystem that embraces technological innovation and its benefits while preserving trust, strengthening resilience, and mitigating emerging risks. 4. Members of the public can submit their feedback on the report by December 22, 2026, through email . (Brij Raj) Chief General Manager Press Release: 2026-2027/1676",
+   "source": "Reserve Bank of India",
+   "source_type": "regulator",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64154",
+   "published": "2026-12-09T13:00:00+05:30",
+   "fetched_at": "2026-12-09T17:39:58+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "87c0c83fc9b412e692a617452a9c6197c5b6f3d09685e97d9545adcc763ae608",
+   "gate": {
+    "doc_id": "rbi-6aa6b0b4",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "rbi-975da060",
+   "title": "Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 – The Gujarat Rajya Karmachari Co-op. Bank Ltd., Ahmedabad – Extension of Period",
+   "text": "Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 – The Gujarat Rajya Karmachari Co-op. Bank Ltd., Ahmedabad – Extension of Period. The Reserve Bank of India issued Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 to The Gujarat Rajya Karmachari Co-op. Bank Ltd., Ahmedabad, vide Directive No. AMD.DOS.SSM.No.S1057/11-04-083/2025-2026 dated March 11, 2026 for a period of six months up to close of business on September 11, 2026, which was last extended up to close of business on December 11, 2026, vide Directive No. DOR.MON/D-35/12-21-083/2026-2027 dated September 08, 2026. The Reserve Bank of India is satisfied that in the public interest, it is necessary to further extend the period of operation of the Directive beyond close of business on December 11, 2026. 2. Accordingly, the Reserve Bank of India, in the exercise of powers vested in it under sub-section (1) of Section 35A read with Section 56 of the Banking Regulation Act, 1949, hereby extends the Directive for a further period of three months from close of business on December 11, 2026, to close of business on March 11, 2027, subject to review. 3. The aforesaid extension and/or modification by the Reserve Bank of India should not per se be construed to imply that the Reserve Bank of India is satisfied with the financial position of the bank. 4. All other terms and conditions of the Directive under reference, shall remain unchanged. (Brij Raj) Chief General Manager Press Release: 2026-2027/1675",
+   "source": "Reserve Bank of India",
+   "source_type": "regulator",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64153",
+   "published": "2026-12-09T12:10:00+05:30",
+   "fetched_at": "2026-12-09T17:39:58+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "34b25bbb14258596e93c70162693e1c9c35c17f2ed24427b63c4fee63304b692",
+   "gate": {
+    "doc_id": "rbi-975da060",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-9b8ccfa3",
+   "title": "Extension of timelines for compliance with the implementation of Separate Business Unit and the revised Half Yearly Report submission.",
+   "text": "Extension of timelines for compliance with the implementation of Separate Business Unit and the revised Half Yearly Report submission.",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Extension%20of%20timelines%20for%20compliance_p.pdf",
+   "published": "2026-12-09T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "66c779c1bc591608719d50eac95f1c71bd3696d2869ee854ccbafcec38ed3275",
+   "gate": {
+    "doc_id": "sebi-9b8ccfa3",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-80e99017",
+   "title": "Appeal No. 7176 of 2026 filed by Amit Jain",
+   "text": "Appeal No. 7176 of 2026 filed by Amit Jain",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Appeal%20No.%207176%20of%202026%20filed%20by%20Amit%20Jain%20-420_p.pdf",
+   "published": "2026-12-09T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "60b905ed8c086d6b2b34444d5c330a3668c20b835ebe350bbdc95b1aea717e54",
+   "gate": {
+    "doc_id": "sebi-80e99017",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-d7f5caec",
+   "title": "Settlement Order In the matter of PL Capital Markets Private Limited",
+   "text": "Settlement Order In the matter of PL Capital Markets Private Limited",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/orders/dec-2026/settlement-order-in-the-matter-of-pl-capital-markets-private-limited_106160.html",
+   "published": "2026-12-09T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "a9a0e692d07bc34ceed8fc17132bdedd0a9ff30d1ca8da4fca037fd7c03b8d3c",
+   "gate": {
+    "doc_id": "sebi-d7f5caec",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-cac87747",
+   "title": "SEBI and WhatsApp strengthen collaboration on investment scams awareness; WhatsApp launches Scam Alert",
+   "text": "SEBI and WhatsApp strengthen collaboration on investment scams awareness; WhatsApp launches Scam Alert",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/sebi-and-whatsapp-strengthen-collaboration-on-investment-scams-awareness-whatsapp-launches-scam-alert_106149.html",
+   "published": "2026-12-08T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "eab85e94616acad8c4a054e20eed07b7435570fa0b14f7017d2e8d15e8c8d4fb",
+   "gate": {
+    "doc_id": "sebi-cac87747",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "severe claim 'Scam' confirmed by an exchange/regulator source"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": "Scam"
+   }
+  },
+  {
+   "id": "sebi-4ff42818",
+   "title": "SEBI holds interaction with CSR Heads to promote participation in the SSE Framework",
+   "text": "SEBI holds interaction with CSR Heads to promote participation in the SSE Framework",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/sebi-holds-interaction-with-csr-heads-to-promote-participation-in-the-sse-framework_106147.html",
+   "published": "2026-12-08T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "0807f4fa5de7573fa23b40228a781b6f4835a08ff92ca26ba72c6389cb592b39",
+   "gate": {
+    "doc_id": "sebi-4ff42818",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-9cf26d38",
+   "title": "Completion of Recovery Certificate No. 8963 of 2025 dated December 01, 2025 issued to Nitin Kumar Garg [Defaulter] (PAN: AIXPG1991K) in the matter of suspected insider trading activity of certain entities in the scrip of M/s Nucleus Software Exports Limited.",
+   "text": "Completion of Recovery Certificate No. 8963 of 2025 dated December 01, 2025 issued to Nitin Kumar Garg [Defaulter] (PAN: AIXPG1991K) in the matter of suspected insider trading activity of certain entities in the scrip of M/s Nucleus Software Exports Limited.",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/completion-of-recovery-certificate-no-8963-of-2025-dated-december-01-2025-issued-to-nitin-kumar-garg-defaulter-pan-aixpg1991k-in-the-matter-of-suspected-insider-trading-activity-of-certain-enti-_106145.html",
+   "published": "2026-12-08T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "981678390e9d11c35bd03aaead9bc4cf6716c9a785c27170944803187704c68d",
+   "gate": {
+    "doc_id": "sebi-9cf26d38",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-47228537",
+   "title": "Notice of Demand under Recovery Certificate number 9333 of 2026 dated December 08, 2026, issued to Madhukar Dubey its proprietorship firm viz Alliance Traders N V Sales Corporation A One Furniture Magnum Industrial (PAN: AIJPD7329J) [Defaulter] in the matter of IPO of Channel Nine Entertainment Ltd: under Recovery Certificate No. 9333 of 2026.",
+   "text": "Notice of Demand under Recovery Certificate number 9333 of 2026 dated December 08, 2026, issued to Madhukar Dubey its proprietorship firm viz Alliance Traders N V Sales Corporation A One Furniture Magnum Industrial (PAN: AIJPD7329J) [Defaulter] in the matter of IPO of Channel Nine Entertainment Ltd: under Recovery Certificate No. 9333 of 2026.",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/notice-of-demand-under-recovery-certificate-number-9333-of-2026-dated-december-08-2026-issued-to-madhukar-dubey-its-proprietorship-firm-viz-alliance-traders-n-v-sales-corporation-a-one-furniture-mag-_106143.html",
+   "published": "2026-12-08T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "723f55282916f529d10b5acb420e1c5283052ae796760ebd60033e3e8137e683",
+   "gate": {
+    "doc_id": "sebi-47228537",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-8671a316",
+   "title": "Certificate No. RC9331 of 2026 Notice of Demand in respect of VCK Share & Stock Broking Services Ltd. (PAN: AAACV8988P) in the matter of VCK Share & Stock Broking Services Ltd.",
+   "text": "Certificate No. RC9331 of 2026 Notice of Demand in respect of VCK Share & Stock Broking Services Ltd. (PAN: AAACV8988P) in the matter of VCK Share & Stock Broking Services Ltd.",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/certificate-no-rc9331-of-2026-notice-of-demand-in-respect-of-vck-share-and-stock-broking-services-ltd-pan-aaacv8988p-in-the-matter-of-vck-share-and-stock-broking-services-ltd-_106124.html",
+   "published": "2026-12-07T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "0528d500a8f1ca44081a65cefa8a5d86b60c526292ca5b8ff4ed45721af230fe",
+   "gate": {
+    "doc_id": "sebi-8671a316",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-2c28711e",
+   "title": "General Remittance Advice against: Alka Jain [Defaulter] PAN: ASJPJ4155A in the matter of front running by Alka Jain (Big Client-Sapphire Intrex Limited): under Recovery Certificate No. 8966 of 2025.",
+   "text": "General Remittance Advice against: Alka Jain [Defaulter] PAN: ASJPJ4155A in the matter of front running by Alka Jain (Big Client-Sapphire Intrex Limited): under Recovery Certificate No. 8966 of 2025.",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/general-remittance-advice-against-alka-jain-defaulter-pan-asjpj4155a-in-the-matter-of-front-running-by-alka-jain-big-client-sapphire-intrex-limited-under-recovery-certificate-no-8966-of-2025-_106123.html",
+   "published": "2026-12-07T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "be93822af95d5e97c0c3014fb8bfe230347e4e7fc87afa08a3e11493ea78ae34",
+   "gate": {
+    "doc_id": "sebi-2c28711e",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-44022bd2",
+   "title": "Release Order dated December 07, 2026 issued under RC No. 9322 of 2026 drawn against First Overseas Capital Limited (PAN: AAACL4737A) in the matter of Veerkrupa Jewellers Limited.",
+   "text": "Release Order dated December 07, 2026 issued under RC No. 9322 of 2026 drawn against First Overseas Capital Limited (PAN: AAACL4737A) in the matter of Veerkrupa Jewellers Limited.",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/release-order-dated-december-07-2026-issued-under-rc-no-9322-of-2026-drawn-against-first-overseas-capital-limited-pan-aaacl4737a-in-the-matter-of-veerkrupa-jewellers-limited-_106121.html",
+   "published": "2026-12-07T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "b55bf7492ab9643e2e2bf5d5d927eab0703d43da295d28e1586bde229b8f02e6",
+   "gate": {
+    "doc_id": "sebi-44022bd2",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-9328e07b",
+   "title": "General Remittance Advice against: Arvind Shukla [Defaulter] PAN: ISZPS7481G in the matter of market manipulation using social media in the scrip of Moksh Ornaments Limited: under Recovery Certificate No. 9302 of 2026.",
+   "text": "General Remittance Advice against: Arvind Shukla [Defaulter] PAN: ISZPS7481G in the matter of market manipulation using social media in the scrip of Moksh Ornaments Limited: under Recovery Certificate No. 9302 of 2026.",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/general-remittance-advice-against-arvind-shukla-defaulter-pan-iszps7481g-in-the-matter-of-market-manipulation-using-social-media-in-the-scrip-of-moksh-ornaments-limited-under-recovery-certificate-_106119.html",
+   "published": "2026-12-07T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "ebc352ffa877ebf718f6dc8dc8d4089c031aff64950582a367822c370aaca221",
+   "gate": {
+    "doc_id": "sebi-9328e07b",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-f78baeac",
+   "title": "General Remittance Advice against: Arvind Shukla [Defaulter] PAN: ISZPS7481G in the matter of Superior Finlease Ltd.: under Recovery Certificate No. 9278 of 2026.",
+   "text": "General Remittance Advice against: Arvind Shukla [Defaulter] PAN: ISZPS7481G in the matter of Superior Finlease Ltd.: under Recovery Certificate No. 9278 of 2026.",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/general-remittance-advice-against-arvind-shukla-defaulter-pan-iszps7481g-in-the-matter-of-superior-finlease-ltd-under-recovery-certificate-no-9278-of-2026-_106117.html",
+   "published": "2026-12-07T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "f3db457ab7702c7e157c8bacfd45c9bf138fb1fcef75550b548a278f3005ff1c",
+   "gate": {
+    "doc_id": "sebi-f78baeac",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-876f085f",
+   "title": "Ex-Parte Interim Order-cum-Show Cause Notice in the matter of Spice Islands Industries Limited",
+   "text": "Ex-Parte Interim Order-cum-Show Cause Notice in the matter of Spice Islands Industries Limited",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/orders/dec-2026/ex-parte-interim-order-cum-show-cause-notice-in-the-matter-of-spice-islands-industries-limited_106115.html",
+   "published": "2026-12-07T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "b7f8ad0568c2c6ae2df4c096ac5ca997d355028c2f697c3cf3ea6877096a7052",
+   "gate": {
+    "doc_id": "sebi-876f085f",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-935acf91",
+   "title": "Adjudication order in the matter of trading activities of Jatesh Jain suspected to be front running the trades of Big Client",
+   "text": "Adjudication order in the matter of trading activities of Jatesh Jain suspected to be front running the trades of Big Client",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/orders/dec-2026/adjudication-order-in-the-matter-of-trading-activities-of-jatesh-jain-suspected-to-be-front-running-the-trades-of-big-client_106114.html",
+   "published": "2026-12-07T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "1c34585a86dcfd48bc5dde37f8ab5ab25955ff978cff1eb26098e73eea38ada8",
+   "gate": {
+    "doc_id": "sebi-935acf91",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-14c52bde",
+   "title": "Release Order dated December 07, 2026 issued under RC No. 4382 of 2021 drawn against Ankit Yarns Limited in the matter of Failure to obtain SCORES authentication and redress investor grievances.",
+   "text": "Release Order dated December 07, 2026 issued under RC No. 4382 of 2021 drawn against Ankit Yarns Limited in the matter of Failure to obtain SCORES authentication and redress investor grievances.",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/release-order-dated-december-07-2026-issued-under-rc-no-4382-of-2021-drawn-against-ankit-yarns-limited-in-the-matter-of-failure-to-obtain-scores-authentication-and-redress-investor-grievances-_106112.html",
+   "published": "2026-12-07T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "8ebbf073c38be38424dfb7f73994e321cd1bcc905cd90e0db394509113b6a9cb",
+   "gate": {
+    "doc_id": "sebi-14c52bde",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-362534c0",
+   "title": "Certificate of Completion issued under RC No. 4382 of 2021 drawn against Ankit Yarns Limited in the matter of Failure to obtain SCORES authentication and redress investor grievances.",
+   "text": "Certificate of Completion issued under RC No. 4382 of 2021 drawn against Ankit Yarns Limited in the matter of Failure to obtain SCORES authentication and redress investor grievances.",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/certificate-of-completion-issued-under-rc-no-4382-of-2021-drawn-against-ankit-yarns-limited-in-the-matter-of-failure-to-obtain-scores-authentication-and-redress-investor-grievances-_106106.html",
+   "published": "2026-12-07T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "a0ab94ac1fae268cd6661e2c9799c203ef3230b104ac22a71761a39e09680d4d",
+   "gate": {
+    "doc_id": "sebi-362534c0",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-bf956f67",
+   "title": "SETTLEMENT ORDER In respect of Summary Settlement Applications In the matter of Karnataka Information Technology Venture Capital Fund",
+   "text": "SETTLEMENT ORDER In respect of Summary Settlement Applications In the matter of Karnataka Information Technology Venture Capital Fund",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/orders/dec-2026/settlement-order-in-respect-of-summary-settlement-applications-in-the-matter-of-karnataka-information-technology-venture-capital-fund_106158.html",
+   "published": "2026-12-04T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "f2411accaa745eb9d7532bac9a17bd20565e3768a3eb0c2884208c363df25483",
+   "gate": {
+    "doc_id": "sebi-bf956f67",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-01a1cdfd",
+   "title": "Settlement Order in the matter of Trafiksol ITS Technologies Limited",
+   "text": "Settlement Order in the matter of Trafiksol ITS Technologies Limited",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/orders/dec-2026/settlement-order-in-the-matter-of-trafiksol-its-technologies-limited_106138.html",
+   "published": "2026-12-04T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "4c47ad79df793cfac6d73519ddbb763af6e4066ca07914e94a0837fd9ce9de73",
+   "gate": {
+    "doc_id": "sebi-01a1cdfd",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-c66dc8b4",
+   "title": "Appeal No. 7172 of 2026 filed by Chander Mohan Mehra",
+   "text": "Appeal No. 7172 of 2026 filed by Chander Mohan Mehra",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Appeal%20No.%207172%20of%202026_p.pdf",
+   "published": "2026-12-04T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "37e14d57b0eb287b8d3201dcd7b30fd48d7ea8378bdba231ff7c2aa396a3a2d9",
+   "gate": {
+    "doc_id": "sebi-c66dc8b4",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-3e8b9dcc",
+   "title": "Appeal No. 7173 of 2026 filed by Amit Jain",
+   "text": "Appeal No. 7173 of 2026 filed by Amit Jain",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Appeal%20No.%207173%20of%202026_p.pdf",
+   "published": "2026-12-04T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "7c4506cb33e14d25dab6388840adc25c4f62e4ba356afdedbd93956919dbb285",
+   "gate": {
+    "doc_id": "sebi-3e8b9dcc",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-a4ab3a6c",
+   "title": "Appeal No. 7175 of 2026 filed by Narendran K",
+   "text": "Appeal No. 7175 of 2026 filed by Narendran K",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Appeal%20No.%207175%20of%202026_p.pdf",
+   "published": "2026-12-04T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "462542128b0b7cd846bbb464effa153d4c0656902c6182d71a3805e6b8367c81",
+   "gate": {
+    "doc_id": "sebi-a4ab3a6c",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-5514954d",
+   "title": "Appeal No. 7171 of 2026 filed by Varun Chikhale",
+   "text": "Appeal No. 7171 of 2026 filed by Varun Chikhale",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Appeal%20No.%207171%20of%202026_p.pdf",
+   "published": "2026-12-04T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "35c508f3a3e25e54547545cbbf9425bdcc9b0976428004684c6d4505bb28241e",
+   "gate": {
+    "doc_id": "sebi-5514954d",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-226cacb7",
+   "title": "Appeal No. 7174 of 2026 filed by Jyoti Purbey",
+   "text": "Appeal No. 7174 of 2026 filed by Jyoti Purbey",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/order%20Appeal%20No.%207174%20of%202026_p.pdf",
+   "published": "2026-12-04T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "8f02ead14a61c3daf992dc835bec440c9fc221afa522e6c96d597eb883d69948",
+   "gate": {
+    "doc_id": "sebi-226cacb7",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-7b7588ee",
+   "title": "Conviction by the Special Court in the prosecution case SEBI vs. Four Season Farms Ltd. and Others (SEBI Spl Case No. 428/ 2014)",
+   "text": "Conviction by the Special Court in the prosecution case SEBI vs. Four Season Farms Ltd. and Others (SEBI Spl Case No. 428/ 2014)",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/conviction-by-the-special-court-in-the-prosecution-case-sebi-vs-four-season-farms-ltd-and-others-sebi-spl-case-no-428-2014-_106061.html",
+   "published": "2026-12-04T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "d38be6971287878afd97c253990ea3b0d290640333493757e1b846bbcf253c52",
+   "gate": {
+    "doc_id": "sebi-7b7588ee",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-5a760334",
+   "title": "Initiation of prosecution and cognizance of offence punishable under Section 24(2) of the SEBI Act, 1992 by the Special Court, Mumbai in the matter of SEBI v. Avadhut Sathe Trading Academy Pvt. Ltd. & Anr. (Special Case 1376/2026)",
+   "text": "Initiation of prosecution and cognizance of offence punishable under Section 24(2) of the SEBI Act, 1992 by the Special Court, Mumbai in the matter of SEBI v. Avadhut Sathe Trading Academy Pvt. Ltd. & Anr. (Special Case 1376/2026)",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/initiation-of-prosecution-and-cognizance-of-offence-punishable-under-section-24-2-of-the-sebi-act-1992-by-the-special-court-mumbai-in-the-matter-of-sebi-v-avadhut-sathe-trading-academy-pvt-ltd-_106060.html",
+   "published": "2026-12-04T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "c8d02bcfbabbda00a91493d03d28ab6622faa5dd7ea4ea9d01ad1f67dc72c90c",
+   "gate": {
+    "doc_id": "sebi-5a760334",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-e387beb8",
+   "title": "Notice of Demand issued under RC No. 9330 of 2026 drawn against Tirumala Lakshmi Venkata Ramesh (PAN – ADMPT9962D) in the matter of Shares Bazaar Pvt Ltd.- Research Analyst",
+   "text": "Notice of Demand issued under RC No. 9330 of 2026 drawn against Tirumala Lakshmi Venkata Ramesh (PAN – ADMPT9962D) in the matter of Shares Bazaar Pvt Ltd.- Research Analyst",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/notice-of-demand-issued-under-rc-no-9330-of-2026-drawn-against-tirumala-lakshmi-venkata-ramesh-pan-admpt9962d-in-the-matter-of-shares-bazaar-pvt-ltd-research-analyst_106059.html",
+   "published": "2026-12-04T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "61c90786e2ad18dec88fabca40e026badecba53492df76f89a94d66fbc882a6f",
+   "gate": {
+    "doc_id": "sebi-e387beb8",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-f60ced55",
+   "title": "SEBI Order for Compliance - Notice of Attachment of Demat Account and Mutual Fund Folios for Recovery Certificate No.5455 of 2022 against Mr. Ravikumar Parmar in the matter of Gala Global Products Ltd.",
+   "text": "SEBI Order for Compliance - Notice of Attachment of Demat Account and Mutual Fund Folios for Recovery Certificate No.5455 of 2022 against Mr. Ravikumar Parmar in the matter of Gala Global Products Ltd.",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/sebi-order-for-compliance-notice-of-attachment-of-demat-account-and-mutual-fund-folios-for-recovery-certificate-no-5455-of-2022-against-mr-ravikumar-parmar-in-the-matter-of-gala-global-products-ltd-_106110.html",
+   "published": "2026-12-03T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "8486d8bed702e447db723366e21d319e285584e2fa0e3e6e43dd0878b37936f6",
+   "gate": {
+    "doc_id": "sebi-f60ced55",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "severe claim 'SEBI Order' confirmed by an exchange/regulator source"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": "SEBI Order"
+   }
+  },
+  {
+   "id": "sebi-096a66b7",
+   "title": "SEBI Order for Compliance - Notice of Attachment of Bank/Post office Account for Recovery Certificate No.5455 of 2022 against Mr. Ravikumar Parmar in the matter of Gala Global Products Ltd.",
+   "text": "SEBI Order for Compliance - Notice of Attachment of Bank/Post office Account for Recovery Certificate No.5455 of 2022 against Mr. Ravikumar Parmar in the matter of Gala Global Products Ltd.",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/sebi-order-for-compliance-notice-of-attachment-of-bank-post-office-account-for-recovery-certificate-no-5455-of-2022-against-mr-ravikumar-parmar-in-the-matter-of-gala-global-products-ltd-_106108.html",
+   "published": "2026-12-03T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "c90ffad88deab57fb6f071121d8ff15990aab52d1b39ded69f771213391f26c1",
+   "gate": {
+    "doc_id": "sebi-096a66b7",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "severe claim 'SEBI Order' confirmed by an exchange/regulator source"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": "SEBI Order"
+   }
+  },
+  {
+   "id": "sebi-6ef265e9",
+   "title": "Exemption Order in the matter of Centum Electronics Limited",
+   "text": "Exemption Order in the matter of Centum Electronics Limited",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/exemption_order_centrum.pdf",
+   "published": "2026-12-03T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "8fb257a8ab6b653a4eae899e85f11876ff80c4b84e9bc9613cf5ca48b778e6b0",
+   "gate": {
+    "doc_id": "sebi-6ef265e9",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "sebi-b9a7a39a",
+   "title": "Notice of Demand dated December 03, 2026 issued under RC No. 9329 of 2026 drawn against Saket Jalan (PAN: ABSPJ5836A) in the matter of Orange Rich Financials and its proprietor Mr. Saket Jalan",
+   "text": "Notice of Demand dated December 03, 2026 issued under RC No. 9329 of 2026 drawn against Saket Jalan (PAN: ABSPJ5836A) in the matter of Orange Rich Financials and its proprietor Mr. Saket Jalan",
+   "source": "SEBI",
+   "source_type": "regulator",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/notice-of-demand-dated-december-03-2026-issued-under-rc-no-9329-of-2026-drawn-against-saket-jalan-pan-abspj5836a-in-the-matter-of-orange-rich-financials-and-its-proprietor-mr-saket-jalan_106057.html",
+   "published": "2026-12-03T00:00:00+05:30",
+   "fetched_at": "2026-12-09T17:40:00+00:00",
+   "ticker": null,
+   "user_added": false,
+   "sha256": "cc4980a2cd1df238a61737692567bc7f822b40a9c705db16609aae5da2390e23",
+   "gate": {
+    "doc_id": "sebi-b9a7a39a",
+    "status": "accepted",
+    "trust": 0.95,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "nse-6a8518a6",
+   "title": "Hindustan Unilever Limited: Copy of Newspaper Publication",
+   "text": "Newspaper Publication dated 9th December, 2026. Subject: Copy of Newspaper Publication.",
+   "source": "NSE corporate announcements",
+   "source_type": "exchange_filing",
+   "url": "https://nsearchives.nseindia.com/corporate/HINDUNILVR_09122026185336_SEintimationNewpaperAd09122026signed.pdf",
+   "published": "2026-12-09T18:53:49+05:30",
+   "fetched_at": "2026-12-09T17:40:02+00:00",
+   "ticker": "HINDUNILVR.NS",
+   "user_added": false,
+   "sha256": "d82e164e9c8801c2606816bbc8b0cb602392d63019721872e3fe4937dcf8225b",
+   "gate": {
+    "doc_id": "nse-6a8518a6",
+    "status": "accepted",
+    "trust": 0.92,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "nse-99da8dc1",
+   "title": "Bajaj Finance Limited: Record Date Updates",
+   "text": "Record Date Updates. Subject: Record Date Updates.",
+   "source": "NSE corporate announcements",
+   "source_type": "exchange_filing",
+   "url": "https://nsearchives.nseindia.com/content/debt/WDM/BAJFINANCE_09122026183208_NSE_RECORD_DATE_L47.pdf",
+   "published": "2026-12-09T18:33:30+05:30",
+   "fetched_at": "2026-12-09T17:40:02+00:00",
+   "ticker": "BAJFINANCE.NS",
+   "user_added": false,
+   "sha256": "adfed5597549825b189c3f501e0dd1fb08adfb397a263112a4edb21fcfac6bd9",
+   "gate": {
+    "doc_id": "nse-99da8dc1",
+    "status": "accepted",
+    "trust": 0.92,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "nse-47b729ab",
+   "title": "DLF Limited: General Updates",
+   "text": "Receipt of no-objection letters from Stock Exchanges. Subject: General Updates.",
+   "source": "NSE corporate announcements",
+   "source_type": "exchange_filing",
+   "url": "https://nsearchives.nseindia.com/corporate/DLF_09122026161656_Letter.pdf",
+   "published": "2026-12-09T16:19:44+05:30",
+   "fetched_at": "2026-12-09T17:40:02+00:00",
+   "ticker": "DLF.NS",
+   "user_added": false,
+   "sha256": "ad11c5d9c024c02af0d3d3037c13ba257c1d4544e916c5a78f0f84088ccc4ea3",
+   "gate": {
+    "doc_id": "nse-47b729ab",
+    "status": "accepted",
+    "trust": 0.92,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "nse-8ab4d94e",
+   "title": "HDFC Bank Limited: Notice Of Shareholders Meetings-XBRL",
+   "text": "HDFC Bank Limited has informed the Exchange about Notice of Shareholders Meeting for Postal Ballot. Subject: Notice Of Shareholders Meetings-XBRL.",
+   "source": "NSE corporate announcements",
+   "source_type": "exchange_filing",
+   "url": "https://nsearchives.nseindia.com/corporate/xbrl/NOTICE_OF_SHAREHOLDERS_MEETINGS_797_WebXMLFile_20261209_161006808.xml",
+   "published": "2026-12-09T16:10:07+05:30",
+   "fetched_at": "2026-12-09T17:40:02+00:00",
+   "ticker": "HDFCBANK.NS",
+   "user_added": false,
+   "sha256": "44a58861912910e3dbb45fc7acc294c1d6a90a0500ec4598294015707ff93440",
+   "gate": {
+    "doc_id": "nse-8ab4d94e",
+    "status": "accepted",
+    "trust": 0.92,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "nse-7abae4de",
+   "title": "HDFC Bank Limited: Shareholders meeting",
+   "text": "HDFC Bank Limited has informed the Exchange regarding Notice of Postal Ballot. Subject: Shareholders meeting.",
+   "source": "NSE corporate announcements",
+   "source_type": "exchange_filing",
+   "url": "https://nsearchives.nseindia.com/corporate/HDFCBANK3_09122026160728_SE_Intimation-_Postal_Ballot_Notice-_Dec_2026.pdf",
+   "published": "2026-12-09T16:08:37+05:30",
+   "fetched_at": "2026-12-09T17:40:02+00:00",
+   "ticker": "HDFCBANK.NS",
+   "user_added": false,
+   "sha256": "4797289c6b9afddd71795d3f995c362adff4fbb158dfe669da523e4ff81e1620",
+   "gate": {
+    "doc_id": "nse-7abae4de",
+    "status": "accepted",
+    "trust": 0.92,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "nse-681bd17d",
+   "title": "ICICI Bank Limited: Analyst/Investor Meet Para A-XBRL",
+   "text": "ICICI Bank Limited has informed the Exchange about Schedule of Analysts or Institutional Investors Meet. Subject: Analyst/Investor Meet Para A-XBRL.",
+   "source": "NSE corporate announcements",
+   "source_type": "exchange_filing",
+   "url": "https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_1606_WebXMLFile_20261209_153930081.xml",
+   "published": "2026-12-09T15:39:31+05:30",
+   "fetched_at": "2026-12-09T17:40:02+00:00",
+   "ticker": "ICICIBANK.NS",
+   "user_added": false,
+   "sha256": "88dbfef3864f09f8478b0f56798d85e0771772af44ed5ecd0291daff7c2a6ddf",
+   "gate": {
+    "doc_id": "nse-681bd17d",
+    "status": "accepted",
+    "trust": 0.92,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "nse-6f57325e",
+   "title": "ICICI Bank Limited: General Updates",
+   "text": "ICICI Bank Limited has informed the Exchange about Disclosure under Regulation 30 read with para A of Schedule III and Regulation 46(2) of Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) Regulations, 2015. Subject: General Updates.",
+   "source": "NSE corporate announcements",
+   "source_type": "exchange_filing",
+   "url": "https://nsearchives.nseindia.com/corporate/ICICI2022_09122026150706_BSENSE09122026.pdf",
+   "published": "2026-12-09T15:11:06+05:30",
+   "fetched_at": "2026-12-09T17:40:02+00:00",
+   "ticker": "ICICIBANK.NS",
+   "user_added": false,
+   "sha256": "f0e078a5089f2e5307b28005e8911bd8d986b017c9a376a9c4dccf500ac348bc",
+   "gate": {
+    "doc_id": "nse-6f57325e",
+    "status": "accepted",
+    "trust": 0.92,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
+  },
+  {
+   "id": "nse-ad66d680",
+   "title": "Tata Consultancy Services Limited: Updates",
+   "text": "Tata Consultancy Services Limited has informed the Exchange regarding 'Press release - TCS to reimagine Bureau of Indian Standards Manakonline as an AI-powered digital platform'. Subject: Updates.",
+   "source": "NSE corporate announcements",
+   "source_type": "exchange_filing",
+   "url": "https://nsearchives.nseindia.com/corporate/TCS_CORPCS_09122026112958_PR_09Dec26_Signed.pdf",
+   "published": "2026-12-09T11:30:48+05:30",
+   "fetched_at": "2026-12-09T17:40:02+00:00",
+   "ticker": "TCS.NS",
+   "user_added": false,
+   "sha256": "68b0a146451edefaa44cf63e05916a6307d2eece414847aea3b8ef71e818db9f",
+   "gate": {
+    "doc_id": "nse-ad66d680",
+    "status": "accepted",
+    "trust": 0.92,
+    "reasons": [
+     "passed all checks"
+    ],
+    "injection_spans": [],
+    "hype_score": 0.0,
+    "severe_claim": null
+   }
   }
  ],
  "facts": [
@@ -2461,6 +3615,30 @@
    "trust": 0.95,
    "source": "Yahoo Finance key statistics",
    "url": "https://finance.yahoo.com/quote/HDFCBANK.NS/key-statistics"
+  },
+  {
+   "id": "F173",
+   "passage_id": "nse-8ab4d94e#p0",
+   "doc_id": "nse-8ab4d94e",
+   "quote": "HDFC Bank Limited has informed the Exchange about Notice of Shareholders Meeting for Postal Ballot.",
+   "topic": "regulatory",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.92,
+   "source": "NSE corporate announcements",
+   "url": "https://nsearchives.nseindia.com/corporate/xbrl/NOTICE_OF_SHAREHOLDERS_MEETINGS_797_WebXMLFile_20261209_161006808.xml"
+  },
+  {
+   "id": "F174",
+   "passage_id": "nse-7abae4de#p0",
+   "doc_id": "nse-7abae4de",
+   "quote": "HDFC Bank Limited has informed the Exchange regarding Notice of Postal Ballot.",
+   "topic": "regulatory",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.92,
+   "source": "NSE corporate announcements",
+   "url": "https://nsearchives.nseindia.com/corporate/HDFCBANK3_09122026160728_SE_Intimation-_Postal_Ballot_Notice-_Dec_2026.pdf"
   },
   {
    "id": "F52",
@@ -2629,6 +3807,30 @@
    "trust": 0.95,
    "source": "Yahoo Finance key statistics",
    "url": "https://finance.yahoo.com/quote/ICICIBANK.NS/key-statistics"
+  },
+  {
+   "id": "F175",
+   "passage_id": "nse-681bd17d#p0",
+   "doc_id": "nse-681bd17d",
+   "quote": "ICICI Bank Limited has informed the Exchange about Schedule of Analysts or Institutional Investors Meet.",
+   "topic": "regulatory",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.92,
+   "source": "NSE corporate announcements",
+   "url": "https://nsearchives.nseindia.com/corporate/xbrl/SAIIM_1606_WebXMLFile_20261209_153930081.xml"
+  },
+  {
+   "id": "F176",
+   "passage_id": "nse-6f57325e#p0",
+   "doc_id": "nse-6f57325e",
+   "quote": "ICICI Bank Limited has informed the Exchange about Disclosure under Regulation 30 read with para A of Schedule III and Regulation 46(2) of Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) Regulations, 2015.",
+   "topic": "regulatory",
+   "polarity": 0,
+   "strength": 0.35,
+   "trust": 0.92,
+   "source": "NSE corporate announcements",
+   "url": "https://nsearchives.nseindia.com/corporate/ICICI2022_09122026150706_BSENSE09122026.pdf"
   },
   {
    "id": "F52",
@@ -2881,6 +4083,30 @@
    "trust": 0.95,
    "source": "Yahoo Finance key statistics",
    "url": "https://finance.yahoo.com/quote/BAJFINANCE.NS/key-statistics"
+  },
+  {
+   "id": "F171",
+   "passage_id": "nse-99da8dc1#p0",
+   "doc_id": "nse-99da8dc1",
+   "quote": "Record Date Updates.",
+   "topic": "other",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.92,
+   "source": "NSE corporate announcements",
+   "url": "https://nsearchives.nseindia.com/content/debt/WDM/BAJFINANCE_09122026183208_NSE_RECORD_DATE_L47.pdf"
+  },
+  {
+   "id": "F172",
+   "passage_id": "nse-99da8dc1#p0",
+   "doc_id": "nse-99da8dc1",
+   "quote": "Subject: Record Date Updates.",
+   "topic": "other",
+   "polarity": 1,
+   "strength": 0.55,
+   "trust": 0.92,
+   "source": "NSE corporate announcements",
+   "url": "https://nsearchives.nseindia.com/content/debt/WDM/BAJFINANCE_09122026183208_NSE_RECORD_DATE_L47.pdf"
   },
   {
    "id": "F52",

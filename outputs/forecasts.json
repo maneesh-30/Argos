@@ -1,12 +1,13 @@
 {
  "meta": {
-  "run_id": "d42f034dfa",
-  "created_at": "2026-12-09T16:55:07+00:00",
+  "run_id": "38511d01ec",
+  "created_at": "2026-12-09T17:48:16+00:00",
   "argos_version": "0.2.0",
   "data_sources": [
    "yfinance snapshot",
    "Google News RSS snapshot",
-   "Yahoo Finance key statistics snapshot"
+   "Yahoo Finance key statistics snapshot",
+   "Official RSS snapshot (RBI, SEBI, NSE)"
   ],
   "llm_provider": "offline",
   "models": {
@@ -18,9 +19,10 @@
    "input_tokens": 0,
    "output_tokens": 0,
    "cost_inr": 0.0,
-   "llm_errors": 0
+   "llm_errors": 0,
+   "trace": []
   },
-  "seconds": 0.09,
+  "seconds": 0.11,
   "disclaimer": "Educational research only, not investment advice. Forecasts are probabilities, not promises; markets can fall and you can lose money. Argos uses paper (simulated) trades only. Talk to a SEBI-registered adviser before investing."
  },
  "forecasts": [
@@ -178,7 +180,7 @@
    "ticker": "BAJFINANCE.NS",
    "name": "Bajaj Finance",
    "horizon_trading_days": 20,
-   "p_beat_nifty50": 0.538,
+   "p_beat_nifty50": 0.551,
    "direction": "outperform",
    "confidence": "slight lean",
    "base_rate": 0.538,
@@ -191,11 +193,13 @@
      ]
     },
     {
-     "label": "Positive company news (2 facts)",
-     "delta": 1.9,
+     "label": "Positive company news (4 facts)",
+     "delta": 3.3,
      "cites": [
       "F19",
-      "F22"
+      "F22",
+      "F171",
+      "F172"
      ]
     },
     {
@@ -214,13 +218,13 @@
     },
     {
      "label": "Humility adjustment (evidence conflicts and high volatility)",
-     "delta": -2.0,
+     "delta": -2.1,
      "cites": [
       "M:vol_ann"
      ]
     }
    ],
-   "thesis": "Argos has a slight lean that Bajaj Finance will beat the Nifty 50 over the next 4 weeks (54% chance; 54% chance of beating it). Main support: profit growth +28% y/y (fundamentals) [F80]. Main counterweight: humility adjustment (evidence conflicts and high volatility) [M:vol_ann]. It started from a historical base rate of 54% [M:base_rate].\n\nEducational research only, not investment advice. Forecasts are probabilities, not promises; markets can fall and you can lose money. Argos uses paper (simulated) trades only. Talk to a SEBI-registered adviser before investing.",
+   "thesis": "Argos has a slight lean that Bajaj Finance will beat the Nifty 50 over the next 4 weeks (55% chance; 55% chance of beating it). Main support: positive company news (4 facts) [F19, F22, F171]. Main counterweight: humility adjustment (evidence conflicts and high volatility) [M:vol_ann]. It started from a historical base rate of 54% [M:base_rate].\n\nEducational research only, not investment advice. Forecasts are probabilities, not promises; markets can fall and you can lose money. Argos uses paper (simulated) trades only. Talk to a SEBI-registered adviser before investing.",
    "premortem": [
     "The humility adjustment (evidence conflicts and high volatility) turns out to matter more than we weighted it.",
     "The 3-month momentum vs nifty turns out to matter more than we weighted it.",

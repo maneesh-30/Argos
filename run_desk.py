@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from argos.data import fundamentals, market, news
+from argos.data import fundamentals, market, news, official
 from argos.data.universe import UNIVERSE
 from argos.pipeline import export, run_desk
 
@@ -24,8 +24,9 @@ def main() -> None:
         import pandas as pd
         close = pd.read_csv(market.SNAPSHOT, index_col=0, parse_dates=True)
         volume = pd.read_csv(market.VOLUME_SNAPSHOT, index_col=0, parse_dates=True)
-        docs = news.load_snapshot() + fundamentals.load_snapshot()
-        srcs = ["yfinance snapshot", "Google News RSS snapshot", "Yahoo Finance key statistics snapshot"]
+        docs = news.load_snapshot() + fundamentals.load_snapshot() + official.load_snapshot()
+        srcs = ["yfinance snapshot", "Google News RSS snapshot", "Yahoo Finance key statistics snapshot",
+                "Official RSS snapshot (RBI, SEBI, NSE)"]
     else:
         close, volume, ps = market.fetch_prices()
         docs, ns = news.fetch_news(list(UNIVERSE))
@@ -34,7 +35,10 @@ def main() -> None:
             news.save_snapshot(docs)
             fundamentals.save_snapshot(fundamentals.fetch_stats(list(UNIVERSE)))
         fund, fs = fundamentals.fetch_fundamentals(list(UNIVERSE))
-        docs, srcs = docs + fund, [ps, ns, fs]
+        off, os_ = official.fetch_official(list(UNIVERSE))
+        if a.save_snapshot:
+            official.save_snapshot(off)
+        docs, srcs = docs + fund + off, [ps, ns, fs, os_]
     run = run_desk(close, volume, docs, a.focus, sources=srcs, live_checks=not a.snapshot)
     out = export(run)
     print(f"Run {run.run_id} in {run.seconds}s · engine {run.provider} · cost ₹{run.usage['cost_inr']}")

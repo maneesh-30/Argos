@@ -1,12 +1,13 @@
 {
  "meta": {
-  "run_id": "d42f034dfa",
-  "created_at": "2026-12-09T16:55:07+00:00",
+  "run_id": "38511d01ec",
+  "created_at": "2026-12-09T17:48:16+00:00",
   "argos_version": "0.2.0",
   "data_sources": [
    "yfinance snapshot",
    "Google News RSS snapshot",
-   "Yahoo Finance key statistics snapshot"
+   "Yahoo Finance key statistics snapshot",
+   "Official RSS snapshot (RBI, SEBI, NSE)"
   ],
   "llm_provider": "offline",
   "models": {
@@ -18,20 +19,21 @@
    "input_tokens": 0,
    "output_tokens": 0,
    "cost_inr": 0.0,
-   "llm_errors": 0
+   "llm_errors": 0,
+   "trace": []
   },
-  "seconds": 0.09,
+  "seconds": 0.11,
   "disclaimer": "Educational research only, not investment advice. Forecasts are probabilities, not promises; markets can fall and you can lose money. Argos uses paper (simulated) trades only. Talk to a SEBI-registered adviser before investing."
  },
  "weights": {
-  "HDFCBANK.NS": 0.09858348927881731,
-  "ICICIBANK.NS": 0.10070825536059134,
-  "SBIN.NS": 0.10070825536059134,
-  "BAJFINANCE.NS": 0.12665882938774164,
-  "RELIANCE.NS": 0.1376706638749604,
-  "DLF.NS": 0.08563944167591409
+  "HDFCBANK.NS": 0.09736923719285492,
+  "ICICIBANK.NS": 0.10153576474419089,
+  "SBIN.NS": 0.10109499806295419,
+  "BAJFINANCE.NS": 0.14240911314395505,
+  "RELIANCE.NS": 0.13486678881523714,
+  "DLF.NS": 0.08389526257569697
  },
- "cash": 0.3500310650613838,
+ "cash": 0.3388288354651108,
  "limits": {
   "max_position": 0.15,
   "max_sector": 0.3,
@@ -40,54 +42,54 @@
   "min_prob": 0.5
  },
  "risk": {
-  "expected_vol_ann": 0.1239151240092785,
-  "var95_1d": 0.01209196624616758,
-  "beta_vs_nifty": 0.7848042193518446,
-  "max_drawdown_1y_backtest": -0.1160857609777649,
-  "largest_position": 0.1376706638749604,
+  "expected_vol_ann": 0.12711501327053268,
+  "var95_1d": 0.012475125634856804,
+  "beta_vs_nifty": 0.8033711215378931,
+  "max_drawdown_1y_backtest": -0.11863315699147248,
+  "largest_position": 0.14240911314395505,
   "largest_sector": 0.3,
-  "invested": 0.6499689349386162
+  "invested": 0.6611711645348892
  },
  "stress_tests": [
   {
    "scenario": "COVID crash (Feb-Mar 2020)",
    "type": "historical replay",
-   "portfolio": -0.2908783245005096,
+   "portfolio": -0.2974776223149477,
    "nifty": -0.37239712112430023,
    "within_limit": false
   },
   {
    "scenario": "RBI surprise 40 bps hike (May 2022)",
    "type": "historical replay",
-   "portfolio": -0.046663529118640475,
+   "portfolio": -0.048092653109484906,
    "nifty": -0.05214177224880745,
    "within_limit": true
   },
   {
    "scenario": "2022 rate-hike cycle (Apr-Jun 2022)",
    "type": "historical replay",
-   "portfolio": -0.07289890996794798,
+   "portfolio": -0.0753568136044252,
    "nifty": -0.1057766657825101,
    "within_limit": true
   },
   {
    "scenario": "Post-election shock (Jun 2024)",
    "type": "historical replay",
-   "portfolio": -0.05597749188541957,
+   "portfolio": -0.05652937042969103,
    "nifty": -0.059293599795501084,
    "within_limit": true
   },
   {
    "scenario": "Hypothetical: RBI hikes 50 bps tomorrow",
    "type": "hypothetical",
-   "portfolio": -0.026892451694211637,
+   "portfolio": -0.02762783751507399,
    "nifty": -0.02,
    "within_limit": true
   },
   {
    "scenario": "Hypothetical: Nifty falls 10% (beta-scaled)",
    "type": "hypothetical",
-   "portfolio": -0.07848042193518448,
+   "portfolio": -0.08033711215378932,
    "nifty": -0.1,
    "within_limit": true
   }
