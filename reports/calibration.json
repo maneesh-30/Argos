@@ -1,0 +1,249 @@
+{
+ "meta": {
+  "generated_at": "2026-12-09T17:40:03+00:00",
+  "price_source": "committed snapshot snapshots/prices.csv (last bar 2026-12-09)",
+  "horizon_trading_days": 20,
+  "rebalance_step": 20,
+  "min_history_rows": 524,
+  "forecast": "argos.scoring.contributions(facts=[]) -> probability(); metrics from argos.data.market.compute_metrics on data up to the rebalance date only",
+  "baselines": {
+   "always_0.5": "constant 50%",
+   "ticker_base_rate": "the engine's own shrunk 2y per-ticker base rate (its prior)",
+   "ticker_raw_hist_rate": "raw expanding share of completed past windows that beat",
+   "ablation_*": "diagnostic: real probability() with a 50% prior and a subset of contributions"
+  },
+  "caveats": [
+   "Price-only: news, fundamentals and rate facts are not available point-in-time historically, so the backtest scores the engine with an empty fact list (base rate + momentum + reversal + humility + cap).",
+   "Survivorship: a fixed 12-stock universe of today's large caps, chosen with hindsight.",
+   "Dependence: the 12 stocks on one date share a market move; the CI resamples whole dates to respect this. Each ticker's 20-day outcome windows do not overlap (step = horizon), but the 2y base-rate input uses overlapping windows.",
+   "Small sample: a few dozen independent dates; differences of ~0.001-0.003 in Brier are within noise."
+  ]
+ },
+ "summary": {
+  "n_forecasts": 720,
+  "n_dates": 60,
+  "n_tickers": 12,
+  "first_date": "2022-01-14",
+  "last_date": "2026-10-27",
+  "observed_beat_rate": 0.4917,
+  "mean_p": 0.4882,
+  "p_min": 0.361,
+  "p_max": 0.626,
+  "sharpness_mean_abs_edge": 0.0349,
+  "scores": {
+   "engine_price_only": {
+    "brier": 0.25384,
+    "bss_vs_0.5": -0.0154,
+    "log_loss": 0.70089,
+    "hit_rate": 0.4712,
+    "n_called": 711,
+    "n_no_call": 9,
+    "bss_vs_ticker_base_rate": -0.0019
+   },
+   "always_0.5": {
+    "brier": 0.25,
+    "bss_vs_0.5": 0.0,
+    "log_loss": 0.69315,
+    "hit_rate": null,
+    "n_called": 0,
+    "n_no_call": 720
+   },
+   "ticker_base_rate": {
+    "brier": 0.25336,
+    "bss_vs_0.5": -0.0134,
+    "log_loss": 0.69992,
+    "hit_rate": 0.4783,
+    "n_called": 715,
+    "n_no_call": 5
+   },
+   "ticker_raw_hist_rate": {
+    "brier": 0.25446,
+    "bss_vs_0.5": -0.0178,
+    "log_loss": 0.70219,
+    "hit_rate": 0.5028,
+    "n_called": 720,
+    "n_no_call": 0
+   },
+   "ablation_flat_prior": {
+    "brier": 0.25057,
+    "bss_vs_0.5": -0.0023,
+    "log_loss": 0.69428,
+    "hit_rate": 0.506,
+    "n_called": 666,
+    "n_no_call": 54
+   },
+   "ablation_reversal_only": {
+    "brier": 0.24986,
+    "bss_vs_0.5": 0.0005,
+    "log_loss": 0.69288,
+    "hit_rate": 0.5266,
+    "n_called": 395,
+    "n_no_call": 325
+   },
+   "ablation_momentum_only": {
+    "brier": 0.25085,
+    "bss_vs_0.5": -0.0034,
+    "log_loss": 0.69485,
+    "hit_rate": 0.4945,
+    "n_called": 637,
+    "n_no_call": 83
+   }
+  },
+  "brier_diff_engine_minus_0.5": {
+   "diff": 0.00384,
+   "ci95": [
+    4e-05,
+    0.00762
+   ],
+   "p_engine_worse": 0.976,
+   "n_boot": 5000,
+   "clusters": 60
+  },
+  "brier_diff_engine_minus_base_rate": {
+   "diff": 0.00048,
+   "ci95": [
+    -0.00064,
+    0.00166
+   ],
+   "p_engine_worse": 0.7918,
+   "n_boot": 5000,
+   "clusters": 60
+  },
+  "reliability": [
+   {
+    "bin": "0.2-0.3",
+    "n": 0,
+    "mean_p": null,
+    "observed_rate": null
+   },
+   {
+    "bin": "0.3-0.4",
+    "n": 15,
+    "mean_p": 0.3869,
+    "observed_rate": 0.6
+   },
+   {
+    "bin": "0.4-0.5",
+    "n": 407,
+    "mean_p": 0.4629,
+    "observed_rate": 0.5135
+   },
+   {
+    "bin": "0.5-0.6",
+    "n": 296,
+    "mean_p": 0.5273,
+    "observed_rate": 0.4561
+   },
+   {
+    "bin": "0.6-0.7",
+    "n": 2,
+    "mean_p": 0.6195,
+    "observed_rate": 0.5
+   },
+   {
+    "bin": "0.7-0.8",
+    "n": 0,
+    "mean_p": null,
+    "observed_rate": null
+   }
+  ],
+  "per_ticker": [
+   {
+    "ticker": "BAJFINANCE.NS",
+    "n": 60,
+    "beat_rate": 0.5,
+    "mean_p": 0.486,
+    "brier_engine": 0.2556,
+    "brier_0.5": 0.25
+   },
+   {
+    "ticker": "DLF.NS",
+    "n": 60,
+    "beat_rate": 0.467,
+    "mean_p": 0.494,
+    "brier_engine": 0.253,
+    "brier_0.5": 0.25
+   },
+   {
+    "ticker": "HDFCBANK.NS",
+    "n": 60,
+    "beat_rate": 0.533,
+    "mean_p": 0.473,
+    "brier_engine": 0.2619,
+    "brier_0.5": 0.25
+   },
+   {
+    "ticker": "HINDUNILVR.NS",
+    "n": 60,
+    "beat_rate": 0.417,
+    "mean_p": 0.441,
+    "brier_engine": 0.2491,
+    "brier_0.5": 0.25
+   },
+   {
+    "ticker": "ICICIBANK.NS",
+    "n": 60,
+    "beat_rate": 0.55,
+    "mean_p": 0.527,
+    "brier_engine": 0.253,
+    "brier_0.5": 0.25
+   },
+   {
+    "ticker": "INFY.NS",
+    "n": 60,
+    "beat_rate": 0.5,
+    "mean_p": 0.498,
+    "brier_engine": 0.2571,
+    "brier_0.5": 0.25
+   },
+   {
+    "ticker": "ITC.NS",
+    "n": 60,
+    "beat_rate": 0.533,
+    "mean_p": 0.489,
+    "brier_engine": 0.2548,
+    "brier_0.5": 0.25
+   },
+   {
+    "ticker": "MARUTI.NS",
+    "n": 60,
+    "beat_rate": 0.533,
+    "mean_p": 0.489,
+    "brier_engine": 0.2579,
+    "brier_0.5": 0.25
+   },
+   {
+    "ticker": "RELIANCE.NS",
+    "n": 60,
+    "beat_rate": 0.367,
+    "mean_p": 0.463,
+    "brier_engine": 0.2447,
+    "brier_0.5": 0.25
+   },
+   {
+    "ticker": "SBIN.NS",
+    "n": 60,
+    "beat_rate": 0.517,
+    "mean_p": 0.516,
+    "brier_engine": 0.2554,
+    "brier_0.5": 0.25
+   },
+   {
+    "ticker": "SUNPHARMA.NS",
+    "n": 60,
+    "beat_rate": 0.55,
+    "mean_p": 0.518,
+    "brier_engine": 0.254,
+    "brier_0.5": 0.25
+   },
+   {
+    "ticker": "TCS.NS",
+    "n": 60,
+    "beat_rate": 0.433,
+    "mean_p": 0.465,
+    "brier_engine": 0.2497,
+    "brier_0.5": 0.25
+   }
+  ]
+ }
+}
