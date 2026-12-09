@@ -1,11 +1,11 @@
 {
  "meta": {
-  "run_id": "6d4b3a33b7",
-  "created_at": "2026-12-09T14:45:23+00:00",
+  "run_id": "600b5108b6",
+  "created_at": "2026-12-09T14:49:59+00:00",
   "argos_version": "0.1.0",
   "data_sources": [
-   "yfinance live (fetched, last bar 2026-12-09)",
-   "Google News RSS (live)"
+   "yfinance snapshot",
+   "Google News RSS snapshot"
   ],
   "llm_provider": "offline",
   "models": {
@@ -19,84 +19,84 @@
    "cost_inr": 0.0,
    "llm_errors": 0
   },
-  "seconds": 0.11,
+  "seconds": 0.08,
   "disclaimer": "Educational research only, not investment advice. Forecasts are probabilities, not promises; markets can fall and you can lose money. Argos uses paper (simulated) trades only. Talk to a SEBI-registered adviser before investing."
  },
  "weights": {
-  "ICICIBANK.NS": 0.15
+  "HDFCBANK.NS": 0.09372782166802816,
+  "ICICIBANK.NS": 0.11155272212700344,
+  "SBIN.NS": 0.09471945620496836,
+  "BAJFINANCE.NS": 0.10915935628641402,
+  "RELIANCE.NS": 0.11033732089450328,
+  "MARUTI.NS": 0.11520739291947094,
+  "DLF.NS": 0.07998820781893881
  },
- "cash": 0.85,
+ "cash": 0.285307722080673,
  "limits": {
   "max_position": 0.15,
   "max_sector": 0.3,
   "min_cash": 0.1,
   "max_drawdown": 0.15,
-  "min_prob": 0.53
+  "min_prob": 0.5
  },
  "risk": {
-  "expected_vol_ann": 0.03364124406179136,
-  "var95_1d": 0.0031196429243997414,
-  "beta_vs_nifty": 0.15600457946050536,
-  "max_drawdown_1y_backtest": -0.025292469015976926,
-  "largest_position": 0.15,
-  "largest_sector": 0.15,
-  "invested": 0.15
+  "expected_vol_ann": 0.13394547523927283,
+  "var95_1d": 0.01304406236376959,
+  "beta_vs_nifty": 0.8522580205687915,
+  "max_drawdown_1y_backtest": -0.13514157637950763,
+  "largest_position": 0.11520739291947094,
+  "largest_sector": 0.29999999999999993,
+  "invested": 0.714692277919327
  },
  "stress_tests": [
   {
    "scenario": "COVID crash (Feb-Mar 2020)",
    "type": "historical replay",
-   "portfolio": -0.07180616779968008,
-   "nifty": -0.37239712063907626,
-   "within_limit": true
+   "portfolio": -0.3117935244702658,
+   "nifty": -0.37239712112430023,
+   "within_limit": false
   },
   {
    "scenario": "RBI surprise 40 bps hike (May 2022)",
    "type": "historical replay",
-   "portfolio": -0.0058923129866882635,
-   "nifty": -0.052141772781628015,
+   "portfolio": -0.04351735940657085,
+   "nifty": -0.05214177224880745,
    "within_limit": true
   },
   {
    "scenario": "2022 rate-hike cycle (Apr-Jun 2022)",
    "type": "historical replay",
-   "portfolio": -0.0113917628783615,
-   "nifty": -0.1057766648021482,
+   "portfolio": -0.06699305864648586,
+   "nifty": -0.1057766657825101,
    "within_limit": true
   },
   {
    "scenario": "Post-election shock (Jun 2024)",
    "type": "historical replay",
-   "portfolio": -0.011450439355482534,
-   "nifty": -0.05929359941641077,
+   "portfolio": -0.05467536178987446,
+   "nifty": -0.059293599795501084,
    "within_limit": true
   },
   {
    "scenario": "Hypothetical: RBI hikes 50 bps tomorrow",
    "type": "hypothetical",
-   "portfolio": -0.0045,
+   "portfolio": -0.029315346741841365,
    "nifty": -0.02,
    "within_limit": true
   },
   {
    "scenario": "Hypothetical: Nifty falls 10% (beta-scaled)",
    "type": "hypothetical",
-   "portfolio": -0.015600457946050542,
+   "portfolio": -0.08522580205687913,
    "nifty": -0.1,
    "within_limit": true
   }
  ],
  "notes": [
-  "HDFC Bank not held: P(beat Nifty) 51% is below the 53% bar.",
-  "State Bank of India not held: P(beat Nifty) 51% is below the 53% bar.",
-  "Bajaj Finance not held: P(beat Nifty) 52% is below the 53% bar.",
-  "Infosys not held: P(beat Nifty) 50% is below the 53% bar.",
-  "Tata Consultancy Services not held: P(beat Nifty) 46% is below the 53% bar.",
-  "Reliance Industries not held: P(beat Nifty) 50% is below the 53% bar.",
-  "Hindustan Unilever not held: P(beat Nifty) 45% is below the 53% bar.",
-  "ITC not held: P(beat Nifty) 45% is below the 53% bar.",
-  "Maruti Suzuki not held: P(beat Nifty) 50% is below the 53% bar.",
-  "Sun Pharmaceutical not held: P(beat Nifty) 47% is below the 53% bar.",
-  "DLF not held: P(beat Nifty) 49% is below the 53% bar."
+  "Infosys not held: P(beat Nifty) 50% is below the 50% bar.",
+  "Tata Consultancy Services not held: P(beat Nifty) 46% is below the 50% bar.",
+  "Hindustan Unilever not held: P(beat Nifty) 45% is below the 50% bar.",
+  "ITC not held: P(beat Nifty) 44% is below the 50% bar.",
+  "Sun Pharmaceutical not held: P(beat Nifty) 46% is below the 50% bar."
  ]
 }
