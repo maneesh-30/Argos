@@ -2,6 +2,7 @@
 
 [![tests-and-shock-lab](https://github.com/maneesh-30/Argos/actions/workflows/ci.yml/badge.svg)](https://github.com/maneesh-30/Argos/actions/workflows/ci.yml)
 [![Shock Lab](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/maneesh-30/Argos/main/shocklab/badge.json)](shocklab/RESULTS.md)
+[![Live demo](https://img.shields.io/badge/live%20demo-argos--ai.streamlit.app-FF4B4B?logo=streamlit&logoColor=white)](https://argos-ai.streamlit.app/)
 ![Tests](https://img.shields.io/badge/tests-129%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-85%25-brightgreen)
 ![Python](https://img.shields.io/badge/python-3.11-blue)
@@ -12,6 +13,11 @@
 > Argos is a multi-agent research desk for Indian stocks. It researches live NSE data and news, makes its agents
 > debate, commits to a **probability**, **cites every claim**, **refuses to be manipulated**, builds a
 > **risk-limited paper portfolio**, and explains all of it to a first-time investor in plain English or Hindi.
+
+### ▶️ Live app: **https://argos-ai.streamlit.app/**
+Pick a stock, open **⚡ Market Shock**, click a preset (real RBI hike, fake fraud claim, poisoned document, spoofed
+"RBI" on Telegram) or type your own item, then **Run / Re-run analysis**. If the app is asleep, click "get this app
+back up" and wait about 30 seconds.
 
 **Educational research only, not investment advice. Paper trades only.**
 
@@ -207,7 +213,7 @@ docs/          ARCHITECTURE.md     SECURITY.md   CHANGELOG.md        LICENSE
 
 | Item | Status |
 |---|---|
-| Live deployment link for judging | 🚧 next |
+| Live deployment link for judging | ✅ https://argos-ai.streamlit.app/ |
 | Held-out attack set written separately from the detectors | 🚧 planned |
 | Calibration backtest of the probability engine on past data (reliability chart) | 🚧 planned |
 | Forecast log that auto-scores each call when its 4 weeks end | 🚧 planned |
