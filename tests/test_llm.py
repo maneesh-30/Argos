@@ -28,6 +28,7 @@ def ok(text, tin=100, tout=50):
 def groq(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "test-key-not-real")
     L._WINDOW.clear()
+    monkeypatch.setattr(L, "JUDGE_RESERVE", 0)
     calls = []
 
     def install(*responses):
@@ -117,3 +118,14 @@ def test_llm_desk_run_keeps_every_guarantee(groq, prices, snapshot_news, monkeyp
     assert all(p["cites"] for a in rep.arguments for p in a.points)
     assert not any("99%" in p["text"] for a in rep.arguments for p in a.points)
     assert run.usage["trace"]
+
+
+def test_judge_keeps_its_reserved_budget(groq, monkeypatch):
+    groq(ok("x", 500, 100))
+    monkeypatch.setattr(L, "TPM_BUDGET", 2000)
+    monkeypatch.setattr(L, "JUDGE_RESERVE", 900)
+    monkeypatch.setattr(L, "MAX_WAIT_S", 0)
+    c = L.LLM("groq")
+    assert c.complete("s", "u", max_tokens=100, agent="Bull") == "x"             # 600 used
+    assert c.complete("s", "u", max_tokens=1200, agent="Bear rebuttal") is None  # 600+600+900 > 2000
+    assert c.complete("s", "u", role="judge", max_tokens=1200, agent="Judge") == "x"

@@ -41,6 +41,7 @@ USD_INR = 85.0
 # switches that agent to rules *before* the provider returns 429. Configurable for paid tiers.
 TPM_BUDGET = int(os.getenv("ARGOS_LLM_TPM_BUDGET", "7600"))
 MAX_WAIT_S = float(os.getenv("ARGOS_LLM_MAX_WAIT", "6"))
+JUDGE_RESERVE = int(os.getenv("ARGOS_LLM_JUDGE_RESERVE", "1800"))
 _WINDOW: deque[tuple[float, int]] = deque()
 _LOCK = threading.Lock()
 
@@ -106,13 +107,14 @@ class LLM:
         env = {"anthropic": "ANTHROPIC_API_KEY", **{k: v[1] for k, v in OPENAI_COMPAT.items()}}.get(self.provider)
         return os.getenv(env, "") if env else ""
 
-    def _reserve(self, need: int) -> bool:
-        """Wait briefly for room in the per-minute budget; False if there is none soon."""
+    def _reserve(self, need: int, keep_free: int = 0) -> bool:
+        """Wait briefly for room in the per-minute budget; False if there is none soon.
+        `keep_free` tokens are held back for a more important later call (the Judge)."""
         deadline = time.time() + MAX_WAIT_S
         while True:
             with _LOCK:
                 now = time.time()
-                if _used_last_minute(now) + need <= TPM_BUDGET:
+                if _used_last_minute(now) + need + keep_free <= TPM_BUDGET:
                     _WINDOW.append((now, need))
                     return True
             if time.time() >= deadline:
@@ -134,7 +136,10 @@ class LLM:
         if not self.online:
             return None
         need = _estimate(system, user, max_tokens)
-        if not self._reserve(need):
+        # The Judge writes the thesis users read first, so other agents leave room for it in the budget:
+        # if the minute runs short, a rebuttal falls back to rules, not the Judge.
+        keep_free = 0 if role == "judge" else JUDGE_RESERVE
+        if not self._reserve(need, keep_free):
             self.usage.trace.append({"agent": agent, "engine": "rules", "model": "-",
                                      "reason": f"token budget ({TPM_BUDGET}/min) reached; rules used instead"})
             return None
