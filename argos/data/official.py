@@ -15,7 +15,8 @@ import json
 import logging
 import re
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
@@ -34,6 +35,10 @@ TIMEOUT = 10
 WINDOW_DAYS = 30
 MAX_TEXT = 1500
 IST = timezone(timedelta(hours=5, minutes=30))
+FUTURE_SLACK = timedelta(days=1)   # feeds sometimes date items a few hours ahead (time zones)
+STATUS_DETAIL_CHARS = 120
+SNAPSHOT_NOTE = "Official RSS snapshot (offline fallback)"
+DATE_FORMATS = ("%d %b, %Y %z", "%d-%b-%Y %H:%M:%S", "%d-%b-%Y", "%d %b %Y %H:%M:%S %z")
 
 FEEDS = {
     "rbi": {"url": "https://www.rbi.org.in/pressreleases_rss.xml", "source": "Reserve Bank of India",
@@ -72,12 +77,14 @@ def ticker_of(symbol: str) -> str:
 
 
 def _norm_name(name: str) -> str:
+    """Lower-case legal name without punctuation or a trailing "Limited"/"Ltd"."""
     n = re.sub(r"[^a-z0-9& ]+", " ", (name or "").lower())
     n = re.sub(r"\s+", " ", n).strip()
     return re.sub(r"\s+(limited|ltd)$", "", n).strip()
 
 
 def _aliases(ticker: str) -> set[str]:
+    """Normalised names a ticker may appear under in NSE announcements."""
     names = set(NSE_NAMES.get(ticker, []))
     if ticker in UNIVERSE:
         names.add(UNIVERSE[ticker]["name"])
@@ -106,10 +113,12 @@ def _mentioned_ticker(text: str, tickers: list[str]) -> str | None:
 
 # --- parsing helpers ---------------------------------------------------------------------------
 def _clean(s: str) -> str:
+    """Strip HTML tags and entities and collapse whitespace."""
     return re.sub(r"\s+", " ", html.unescape(TAG_RE.sub(" ", s or ""))).strip()
 
 
 def _cap(text: str, n: int = MAX_TEXT) -> str:
+    """Trim to `n` characters, preferring to end on a full sentence."""
     if len(text) <= n:
         return text
     cut = text[:n]
@@ -122,7 +131,7 @@ def parse_date(s: str) -> datetime | None:
     s = (s or "").strip()
     if not s:
         return None
-    for fmt in ("%d %b, %Y %z", "%d-%b-%Y %H:%M:%S", "%d-%b-%Y", "%d %b %Y %H:%M:%S %z"):
+    for fmt in DATE_FORMATS:
         try:
             d = datetime.strptime(s, fmt)
             return d if d.tzinfo else d.replace(tzinfo=IST)
@@ -136,8 +145,9 @@ def parse_date(s: str) -> datetime | None:
 
 
 def _in_window(d: datetime | None, now: datetime | None = None, days: int = WINDOW_DAYS) -> bool:
-    now = now or datetime.now(timezone.utc)
-    return d is not None and now - timedelta(days=days) <= d <= now + timedelta(days=1)
+    """True if `d` is within the last `days` days (with a day of slack into the future)."""
+    now = now or datetime.now(UTC)
+    return d is not None and now - timedelta(days=days) <= d <= now + FUTURE_SLACK
 
 
 def _official_url(link: str, feed: str) -> str:
@@ -153,6 +163,7 @@ def _official_url(link: str, feed: str) -> str:
 
 
 def _get(url: str) -> bytes:
+    """One plain GET with an honest User-Agent; raises on HTTP errors."""
     import requests
     resp = requests.get(url, timeout=TIMEOUT, headers={"User-Agent": USER_AGENT,
                                                        "Accept": "application/rss+xml, application/xml, text/xml"})
@@ -170,6 +181,7 @@ def _items(feed: str) -> list[ET.Element]:
 
 def _doc(feed: str, title: str, text: str, link: str, published: datetime, ticker: str | None,
          fetched_at: str) -> Document:
+    """A Document for one feed item, linked on the official domain."""
     f = FEEDS[feed]
     url = _official_url(link, feed)
     return Document(id=f"{feed}-" + sha256(link or title + text)[:8], title=title, text=text, source=f["source"],
@@ -179,6 +191,7 @@ def _doc(feed: str, title: str, text: str, link: str, published: datetime, ticke
 
 # --- the three feeds ---------------------------------------------------------------------------
 def _rbi(now: datetime | None = None) -> list[Document]:
+    """RBI press releases in the window (market-wide, so ticker None). Raises if the feed fails."""
     fetched, docs = now_iso(), []
     for it in _items("rbi"):
         d = parse_date(it.findtext("pubDate", ""))
@@ -192,6 +205,7 @@ def _rbi(now: datetime | None = None) -> list[Document]:
 
 
 def _sebi(tickers: list[str] | None = None, now: datetime | None = None) -> list[Document]:
+    """SEBI updates in the window, tagged with a universe company when one is named. Raises if the feed fails."""
     tickers = list(tickers or UNIVERSE)
     fetched, docs = now_iso(), []
     for it in _items("sebi"):
@@ -206,6 +220,7 @@ def _sebi(tickers: list[str] | None = None, now: datetime | None = None) -> list
 
 
 def _nse(tickers: list[str], now: datetime | None = None) -> list[Document]:
+    """NSE announcements in the window for companies in `tickers`. Raises if the feed fails."""
     fetched, docs = now_iso(), []
     for it in _items("nse"):
         company, link = _clean(it.findtext("title", "")), it.findtext("link", "")
@@ -224,7 +239,8 @@ def _nse(tickers: list[str], now: datetime | None = None) -> list[Document]:
     return _dedupe(docs)
 
 
-def _safe(fn, *args) -> list[Document]:
+def _safe(fn: Callable[..., list[Document]], *args: Any) -> list[Document]:
+    """Call one feed reader; [] instead of an exception so one feed cannot break the run."""
     try:
         return fn(*args)
     except Exception as exc:
@@ -273,7 +289,7 @@ def fetch_live(tickers: list[str] | None = None) -> tuple[list[Document], dict[s
             status[name] = f"ok ({len(got)})"
         except Exception as exc:
             log.warning("official feed %s unavailable: %s", name, exc)
-            status[name] = f"unavailable: {type(exc).__name__}: {str(exc)[:120]}"
+            status[name] = f"unavailable: {type(exc).__name__}: {str(exc)[:STATUS_DETAIL_CHARS]}"
     return _dedupe(docs), status
 
 
@@ -284,18 +300,28 @@ def fetch_official(tickers: list[str] | None = None) -> tuple[list[Document], st
         docs, status = fetch_live(tickers)
     except Exception as exc:                      # belt and braces: fetch_live already isolates feeds
         log.warning("official feeds failed (%s); using snapshot", exc)
-        return load_snapshot(tickers), "Official RSS snapshot (offline fallback)"
+        return load_snapshot(tickers), SNAPSHOT_NOTE
     failed = [n for n, s in status.items() if not s.startswith("ok")]
     if failed:
-        docs = _dedupe(docs + [d for d in load_snapshot(tickers) if d.id.split("-")[0] in failed])
+        docs = _fill_from_snapshot(docs, failed, tickers)
     if len(failed) == len(FEEDS):
-        return docs, "Official RSS snapshot (offline fallback)"
-    parts = [f"{FEEDS[n]['label']}: {'live' if n not in failed else 'snapshot'}" for n in FEEDS]
-    return docs, "; ".join(parts)
+        return docs, SNAPSHOT_NOTE
+    return docs, _source_note(failed)
+
+
+def _fill_from_snapshot(docs: list[Document], failed: list[str], tickers: list[str]) -> list[Document]:
+    """Add snapshot documents for the feeds that failed (a document's id starts with its feed name)."""
+    return _dedupe(docs + [d for d in load_snapshot(tickers) if d.id.split("-")[0] in failed])
+
+
+def _source_note(failed: list[str]) -> str:
+    """Per-feed provenance, e.g. "RBI press releases RSS: live; SEBI RSS: snapshot; ..."."""
+    return "; ".join(f"{FEEDS[n]['label']}: {'live' if n not in failed else 'snapshot'}" for n in FEEDS)
 
 
 # --- snapshot ----------------------------------------------------------------------------------
 def save_snapshot(docs: list[Document], status: dict[str, str] | None = None) -> None:
+    """Commit documents and per-feed status for the offline demo (passages are rebuilt on load)."""
     SNAPSHOT.parent.mkdir(exist_ok=True)
     rows = [{k: v for k, v in d.to_dict().items() if k != "passages"} for d in docs]
     data = {"fetched_at": now_iso(), "feeds": {n: {"url": f["url"], "status": (status or {}).get(n, "")}

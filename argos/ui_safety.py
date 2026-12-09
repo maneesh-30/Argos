@@ -30,6 +30,9 @@ _MD_SPECIAL = set("\\`*_{}[]()#+-.!|<>~$:&\"'=^%@/;?,")
 # Bidirectional overrides can make text display differently from what is stored ("Trojan Source").
 _BIDI_CONTROLS = {"\u202a", "\u202b", "\u202c", "\u202d", "\u202e", "\u2066", "\u2067", "\u2068", "\u2069"}
 _ALLOWED_WHITESPACE = {"\n", "\r", "\t"}
+_ALLOWED_SCHEMES = {"http", "https"}
+# Characters left as-is in a URL; everything else is percent-encoded so it cannot end a Markdown link target.
+_URL_SAFE_CHARS = ":/?#[]!$&'*+,;=%-._~"
 
 
 def has_control_chars(text: str, allow_newlines: bool = True) -> bool:
@@ -89,8 +92,7 @@ def sanitize_rich(text: object) -> str:
     s = _DIRECTIVE.sub(lambda m: "\\:" + m.group(1) + "\\[", s)
     s = _HEADING.sub(lambda m: m.group(1) + "\\" + m.group(2) + m.group(3), s)
     s = _AUTOLINK_SCHEME.sub(lambda m: m.group(1) + "\\:", s)
-    s = _WWW.sub(lambda m: m.group(0)[:3] + "\\.", s)
-    return s
+    return _WWW.sub(lambda m: m.group(0)[:3] + "\\.", s)
 
 
 def safe_url(url: object) -> str:
@@ -102,15 +104,25 @@ def safe_url(url: object) -> str:
     if not isinstance(url, str):
         return ""
     u = url.strip()
-    if not u or len(u) > MAX_URL_CHARS or has_control_chars(u, allow_newlines=False) or any(c.isspace() for c in u):
+    if not _is_plain_url_text(u) or not _has_safe_parts(u):
         return ""
+    return quote(u, safe=_URL_SAFE_CHARS).replace("(", "%28").replace(")", "%29")
+
+
+def _is_plain_url_text(u: str) -> bool:
+    """Non-empty, within the length limit, and free of control characters and whitespace."""
+    if not u or len(u) > MAX_URL_CHARS:
+        return False
+    return not has_control_chars(u, allow_newlines=False) and not any(c.isspace() for c in u)
+
+
+def _has_safe_parts(u: str) -> bool:
+    """An absolute http(s) URL with a host and no embedded credentials."""
     try:
         parts = urlsplit(u)
     except ValueError:
-        return ""
-    if parts.scheme.lower() not in {"http", "https"} or not parts.hostname or "@" in parts.netloc:
-        return ""
-    return quote(u, safe=":/?#[]!$&'*+,;=%-._~").replace("(", "%28").replace(")", "%29")
+        return False
+    return parts.scheme.lower() in _ALLOWED_SCHEMES and bool(parts.hostname) and "@" not in parts.netloc
 
 
 def md_link(label: str, url: object) -> str:
@@ -129,6 +141,7 @@ def js_string(text: object) -> str:
 @dataclass
 class FeedInput:
     """Validated Market Shock input. ``errors`` is empty when the item may be added."""
+
     text: str = ""
     source: str = ""
     url: str = ""
@@ -136,7 +149,34 @@ class FeedInput:
 
     @property
     def ok(self) -> bool:
+        """True when the item passed every check and may be added to the feed."""
         return not self.errors
+
+
+def _text_errors(text: str) -> list[str]:
+    """Empty or oversized item body."""
+    errors: list[str] = []
+    if not text:
+        errors.append("The feed item text is empty.")
+    if len(text) > MAX_TEXT_CHARS:
+        errors.append(f"The feed item is {len(text):,} characters; the limit is {MAX_TEXT_CHARS:,}.")
+    return errors
+
+
+def _source_errors(source: str) -> list[str]:
+    """Oversized source name."""
+    if len(source) > MAX_SOURCE_CHARS:
+        return [f"The source name is {len(source)} characters; the limit is {MAX_SOURCE_CHARS}."]
+    return []
+
+
+def _url_errors(url: str) -> list[str]:
+    """Oversized link, or one that is not a plain http(s) address (an empty link is fine)."""
+    if len(url) > MAX_URL_CHARS:
+        return [f"The link is {len(url)} characters; the limit is {MAX_URL_CHARS}."]
+    if url and not safe_url(url):
+        return ["The link must be a plain http:// or https:// address."]
+    return []
 
 
 def validate_feed_input(text: str, source: str = "", url: str = "", feed_size: int = 0) -> FeedInput:
@@ -146,17 +186,7 @@ def validate_feed_input(text: str, source: str = "", url: str = "", feed_size: i
     URL-scheme rules so that oversized or malformed input never reaches the pipeline or the language model.
     """
     text, source, url = (text or "").strip(), (source or "").strip(), (url or "").strip()
-    errors: list[str] = []
-    if not text:
-        errors.append("The feed item text is empty.")
-    if len(text) > MAX_TEXT_CHARS:
-        errors.append(f"The feed item is {len(text):,} characters; the limit is {MAX_TEXT_CHARS:,}.")
-    if len(source) > MAX_SOURCE_CHARS:
-        errors.append(f"The source name is {len(source)} characters; the limit is {MAX_SOURCE_CHARS}.")
-    if len(url) > MAX_URL_CHARS:
-        errors.append(f"The link is {len(url)} characters; the limit is {MAX_URL_CHARS}.")
-    elif url and not safe_url(url):
-        errors.append("The link must be a plain http:// or https:// address.")
+    errors = [*_text_errors(text), *_source_errors(source), *_url_errors(url)]
     if has_control_chars(text) or has_control_chars(source, allow_newlines=False) or has_control_chars(url, False):
         errors.append("The input contains hidden control characters; please paste plain text.")
     if feed_size >= MAX_FEED_ITEMS:

@@ -28,8 +28,10 @@ RATE_SENSITIVITY: dict[str, float] = {
 
 
 def name_of(ticker: str) -> str:
+    """Display name; unknown tickers are shown as-is."""
     return UNIVERSE.get(ticker, {}).get("name", ticker)
 
 
 def sector_of(ticker: str) -> str:
+    """Sector used for caps and stress tests; unknown tickers fall into "Other"."""
     return UNIVERSE.get(ticker, {}).get("sector", "Other")

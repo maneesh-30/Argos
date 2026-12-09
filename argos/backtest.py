@@ -17,10 +17,11 @@ read from rows i .. i + horizon and is never fed back into a forecast.
 from __future__ import annotations
 
 import math
-from typing import cast
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
+from numpy.typing import ArrayLike
 
 from .data.market import compute_metrics
 from .data.universe import BENCHMARK, UNIVERSE
@@ -33,13 +34,19 @@ MIN_HISTORY = 524       # ~2y base-rate lookback + one horizon, so the first bas
 BINS = [(0.2, 0.3), (0.3, 0.4), (0.4, 0.5), (0.5, 0.6), (0.6, 0.7), (0.7, 0.8)]
 EPS = 1e-6
 ABLATIONS = ("p_flat_prior", "p_reversal_only", "p_momentum_only")
+COIN_FLIP = 0.5         # the no-skill forecast, and the "no call" probability
+BRIER_COIN_FLIP = 0.25  # Brier score of always forecasting 0.5
+MIN_WINDOWS_PER_HORIZON = 3
+CI_PERCENTILES = [2.5, 97.5]   # 95% confidence interval
+N_BOOT = 2000
 
 _EMPTY_STORE = EvidenceStore([])
 
 
 # --------------------------------------------------------------------------- forecasts
 
-def price_only_forecast(ticker: str, close: pd.DataFrame, volume: pd.DataFrame, horizon: int = HORIZON) -> dict:
+def price_only_forecast(ticker: str, close: pd.DataFrame, volume: pd.DataFrame,
+                        horizon: int = HORIZON) -> dict[str, Any]:
     """The engine's probability with no news, from whatever data it is handed (callers slice it).
 
     Wrapper around the real scoring code: compute_metrics -> contributions(facts=[]) -> probability.
@@ -50,16 +57,17 @@ def price_only_forecast(ticker: str, close: pd.DataFrame, volume: pd.DataFrame, 
     # Ablations (diagnostic only, same real probability() code): which ingredient helps or hurts?
     vol = m.values["vol_ann"]
     ablations = {
-        "p_flat_prior": probability(0.5, contribs, vol)[0],                       # momentum + reversal, prior 50%
-        "p_reversal_only": probability(0.5, [c for c in contribs if "M:rel_20d" in c.cites], vol)[0],
-        "p_momentum_only": probability(0.5, [c for c in contribs if "M:rel_60d" in c.cites], vol)[0],
+        "p_flat_prior": probability(COIN_FLIP, contribs, vol)[0],                       # momentum + reversal, prior 50%
+        "p_reversal_only": probability(COIN_FLIP, [c for c in contribs if "M:rel_20d" in c.cites], vol)[0],
+        "p_momentum_only": probability(COIN_FLIP, [c for c in contribs if "M:rel_60d" in c.cites], vol)[0],
     }
     return {"p": p, **ablations, "base_rate": m.values["base_rate"], "rel_20d": m.values["rel_20d"],
             "rel_60d": m.values["rel_60d"], "vol_ann": m.values["vol_ann"], "as_of": m.last_date,
             "steps": [(c.label, c.delta) for c in steps]}
 
 
-def forecast_as_of(ticker: str, close: pd.DataFrame, volume: pd.DataFrame, i: int, horizon: int = HORIZON) -> dict:
+def forecast_as_of(ticker: str, close: pd.DataFrame, volume: pd.DataFrame, i: int,
+                   horizon: int = HORIZON) -> dict[str, Any]:
     """Forecast at row i using rows 0..i only (the point-in-time guarantee lives here)."""
     return price_only_forecast(ticker, close.iloc[: i + 1], volume.iloc[: i + 1], horizon)
 
@@ -81,7 +89,7 @@ def walk_forward(close: pd.DataFrame, volume: pd.DataFrame, tickers: list[str] |
                  horizon: int = HORIZON, step: int = STEP, min_history: int = MIN_HISTORY) -> pd.DataFrame:
     """One row per (rebalance date, ticker) with the point-in-time forecast and realised outcome."""
     tickers = [t for t in (tickers or list(UNIVERSE)) if t in close.columns]
-    rows = []
+    rows: list[dict[str, Any]] = []
     for i in range(min_history, len(close) - horizon, step):
         for t in tickers:
             if pd.isna(close[t].iloc[i]) or close[t].iloc[: i + 1].notna().sum() < min_history:
@@ -100,15 +108,17 @@ def walk_forward(close: pd.DataFrame, volume: pd.DataFrame, tickers: list[str] |
 
 # --------------------------------------------------------------------------- scoring maths
 
-def brier(p, y) -> float:
+def brier(p: ArrayLike, y: ArrayLike) -> float:
+    """Mean squared error of probabilities against 0/1 outcomes (lower is better)."""
     p, y = np.asarray(p, float), np.asarray(y, float)
     return float(np.mean((p - y) ** 2))
 
 
-def log_loss(p, y) -> float:
-    p = np.clip(np.asarray(p, float), EPS, 1 - EPS)
-    y = np.asarray(y, float)
-    return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
+def log_loss(p: ArrayLike, y: ArrayLike) -> float:
+    """Cross-entropy; probabilities are clipped so a confident miss costs a lot but not infinity."""
+    pa = np.clip(np.asarray(p, float), EPS, 1 - EPS)
+    ya = np.asarray(y, float)
+    return float(-np.mean(ya * np.log(pa) + (1 - ya) * np.log(1 - pa)))
 
 
 def skill(score: float, ref: float) -> float:
@@ -116,16 +126,17 @@ def skill(score: float, ref: float) -> float:
     return float("nan") if ref == 0 else 1 - score / ref
 
 
-def hit_rate(p, y) -> dict:
+def hit_rate(p: ArrayLike, y: ArrayLike) -> dict[str, Any]:
     """Share of calls whose direction (p > 0.5 => beat) was right; exact 0.5 calls are excluded."""
     p, y = np.asarray(p, float), np.asarray(y, int)
-    called = p != 0.5
+    called = p != COIN_FLIP
     n = int(called.sum())
-    hits = int(((p[called] > 0.5).astype(int) == y[called]).sum())
+    hits = int(((p[called] > COIN_FLIP).astype(int) == y[called]).sum())
     return {"hit_rate": hits / n if n else float("nan"), "n_called": n, "n_no_call": int((~called).sum())}
 
 
-def reliability(p, y, bins: list[tuple[float, float]] = BINS) -> list[dict]:
+def reliability(p: ArrayLike, y: ArrayLike, bins: list[tuple[float, float]] = BINS) -> list[dict[str, Any]]:
+    """Calibration table: per probability bin, the mean forecast next to the observed beat rate."""
     p, y = np.asarray(p, float), np.asarray(y, float)
     out = []
     for k, (lo, hi) in enumerate(bins):
@@ -139,39 +150,41 @@ def reliability(p, y, bins: list[tuple[float, float]] = BINS) -> list[dict]:
 
 
 def historical_base_rate(close: pd.DataFrame, ticker: str, i: int, horizon: int = HORIZON) -> float:
-    """Raw (unshrunk) expanding share of past windows that beat the Nifty, using only windows
-    that had fully *ended* by row i. Falls back to 0.5 with too little history."""
+    """Raw (unshrunk) expanding share of past windows that beat the Nifty.
+
+    Uses only windows that had fully *ended* by row i. Falls back to 0.5 with too little history.
+    """
     s = close[ticker].iloc[: i + 1]
     b = close[BENCHMARK].iloc[: i + 1].ffill()
     wins = ((s.shift(-horizon) / s - 1) > (b.shift(-horizon) / b - 1))[(s.shift(-horizon).notna())]
-    return float(wins.mean()) if len(wins) >= 3 * horizon else 0.5
+    return float(wins.mean()) if len(wins) >= MIN_WINDOWS_PER_HORIZON * horizon else COIN_FLIP
 
 
-def bootstrap_diff(p, ref, y, groups, n_boot: int = 2000, seed: int = 7) -> dict:
+def bootstrap_diff(p: ArrayLike, ref: ArrayLike, y: ArrayLike, groups: ArrayLike, n_boot: int = N_BOOT,
+                   seed: int = 7) -> dict[str, Any]:
     """Brier(p) - Brier(ref) with a 95% CI from a cluster bootstrap over rebalance dates.
 
     Resampling whole dates (not single rows) respects the fact that 12 stocks on the same
     date share one market move, so their outcomes are not independent. Negative = engine better.
     """
-    p, ref, y = (np.asarray(a, float) for a in (p, ref, y))
-    groups = np.asarray(groups)
-    loss_diff = (p - y) ** 2 - (ref - y) ** 2
-    uniq, inv = np.unique(groups, return_inverse=True)
+    pa, refa, ya = (np.asarray(a, float) for a in (p, ref, y))
+    loss_diff = (pa - ya) ** 2 - (refa - ya) ** 2
+    uniq, inv = np.unique(np.asarray(groups), return_inverse=True)
     g_sum = np.bincount(inv, weights=loss_diff)
     g_n = np.bincount(inv)
     rng = np.random.default_rng(seed)
     draws = rng.integers(0, len(uniq), size=(n_boot, len(uniq)))
     stats = g_sum[draws].sum(1) / g_n[draws].sum(1)
-    lo, hi = np.percentile(stats, [2.5, 97.5])
+    lo, hi = np.percentile(stats, CI_PERCENTILES)
     return {"diff": float(loss_diff.mean()), "ci95": [float(lo), float(hi)],
             "p_engine_worse": float((stats > 0).mean()), "n_boot": n_boot, "clusters": int(len(uniq))}
 
 
-def summarize(df: pd.DataFrame, n_boot: int = 2000) -> dict:
+def summarize(df: pd.DataFrame, n_boot: int = N_BOOT) -> dict[str, Any]:
     """All headline metrics. `df` is the walk_forward output (optionally with a `hist_rate` column)."""
     y = df["beat"].to_numpy(int)
     p = df["p"].to_numpy(float)
-    half = np.full(len(df), 0.5)
+    half = np.full(len(df), COIN_FLIP)
     br = df["base_rate"].to_numpy(float)
     forecasts = {"engine_price_only": p, "always_0.5": half, "ticker_base_rate": br}
     if "hist_rate" in df:
@@ -179,7 +192,7 @@ def summarize(df: pd.DataFrame, n_boot: int = 2000) -> dict:
     for k in ABLATIONS:
         if k in df:
             forecasts["ablation_" + k[2:]] = df[k].to_numpy(float)
-    scores = {}
+    scores: dict[str, dict[str, Any]] = {}
     for name, f in forecasts.items():
         b = brier(f, y)
         hr = hit_rate(f, y)
@@ -188,7 +201,8 @@ def summarize(df: pd.DataFrame, n_boot: int = 2000) -> dict:
                         "n_called": hr["n_called"], "n_no_call": hr["n_no_call"]}
     scores["engine_price_only"]["bss_vs_ticker_base_rate"] = round(skill(brier(p, y), brier(br, y)), 4)
 
-    def rnd(d: dict) -> dict:
+    def rnd(d: dict[str, Any]) -> dict[str, Any]:
+        """Round floats (and lists of floats) for a readable report."""
         return {k: (round(v, 5) if isinstance(v, float) else [round(x, 5) for x in v] if isinstance(v, list) else v)
                 for k, v in d.items()}
 
@@ -199,7 +213,7 @@ def summarize(df: pd.DataFrame, n_boot: int = 2000) -> dict:
         "first_date": df["date"].min(), "last_date": df["date"].max(),
         "observed_beat_rate": round(float(y.mean()), 4),
         "mean_p": round(float(p.mean()), 4), "p_min": float(p.min()), "p_max": float(p.max()),
-        "sharpness_mean_abs_edge": round(float(np.abs(p - 0.5).mean()), 4),
+        "sharpness_mean_abs_edge": round(float(np.abs(p - COIN_FLIP).mean()), 4),
         "scores": scores,
         "brier_diff_engine_minus_0.5": ci_half,
         "brier_diff_engine_minus_base_rate": ci_br,
@@ -207,11 +221,12 @@ def summarize(df: pd.DataFrame, n_boot: int = 2000) -> dict:
         "per_ticker": [{"ticker": t, "n": int(len(g)), "beat_rate": round(float(g["beat"].mean()), 3),
                         "mean_p": round(float(g["p"].mean()), 3),
                         "brier_engine": round(brier(g["p"], g["beat"]), 4),
-                        "brier_0.5": 0.25} for t, g in df.groupby("ticker")],
+                        "brier_0.5": BRIER_COIN_FLIP} for t, g in df.groupby("ticker")],
     }
 
 
 def add_hist_rate(df: pd.DataFrame, close: pd.DataFrame, horizon: int = HORIZON) -> pd.DataFrame:
+    """Add each row's point-in-time raw historical beat rate, a simple baseline the engine must beat."""
     pos = {d: k for k, d in enumerate(cast(pd.DatetimeIndex, close.index).strftime("%Y-%m-%d"))}
     df = df.copy()
     df["hist_rate"] = [round(historical_base_rate(close, t, pos[d], horizon), 4)
@@ -219,7 +234,7 @@ def add_hist_rate(df: pd.DataFrame, close: pd.DataFrame, horizon: int = HORIZON)
     return df
 
 
-def clean(obj):
+def clean(obj: Any) -> Any:
     """JSON-safe (NaN -> None)."""
     if isinstance(obj, dict):
         return {k: clean(v) for k, v in obj.items()}

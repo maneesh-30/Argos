@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from ..models import Document, now_iso, sha256
 from .universe import UNIVERSE, name_of
@@ -19,35 +21,61 @@ SNAPSHOT = ROOT / "snapshots" / "fundamentals.json"
 SOURCE = "Yahoo Finance key statistics"
 FIELDS = ["trailingPE", "priceToBook", "returnOnEquity", "profitMargins", "revenueGrowth", "earningsGrowth",
           "dividendYield"]
+FLAT_GROWTH = 0.0005      # below 0.05% either way, growth is reported as flat rather than "grew 0.0%"
+FETCH_WORKERS = 6
+
+Stats = dict[str, Any]
 
 
 def _pct(x: float) -> str:
+    """Unsigned percent with one decimal; the verb carries the sign."""
     return f"{abs(x) * 100:.1f}%"
 
 
-def describe(ticker: str, s: dict) -> str:
+def _growth_sentence(what: str) -> Callable[[str, float], str]:
+    """Sentence builder for a year-on-year growth figure ("profit", "revenue")."""
+    def sentence(n: str, g: float) -> str:
+        if abs(g) < FLAT_GROWTH:
+            return f"{n}'s quarterly {what} was flat year on year."
+        return f"{n}'s quarterly {what} {'grew' if g > 0 else 'fell'} {_pct(g)} year on year."
+    return sentence
+
+
+def _margin(n: str, v: float) -> str:
+    return f"{n}'s net profit margin is {_pct(v)}."
+
+
+def _roe(n: str, v: float) -> str:
+    return f"{n}'s return on equity is {_pct(v)}."
+
+
+def _pe(n: str, v: float) -> str:
+    return f"{n} trades at {v:.1f} times its trailing earnings."
+
+
+def _pb(n: str, v: float) -> str:
+    return f"{n} trades at {v:.1f} times its book value."
+
+
+# Statistic -> sentence, in the order the sentences appear. dividendYield is fetched but not described.
+SENTENCES: list[tuple[str, Callable[[str, float], str]]] = [
+    ("earningsGrowth", _growth_sentence("profit")),
+    ("revenueGrowth", _growth_sentence("revenue")),
+    ("profitMargins", _margin),
+    ("returnOnEquity", _roe),
+    ("trailingPE", _pe),
+    ("priceToBook", _pb),
+]
+
+
+def describe(ticker: str, s: Stats) -> str:
     """Turn raw statistics into short factual sentences (no opinions)."""
-    n, out = name_of(ticker), []
-    if s.get("earningsGrowth") is not None:
-        g = s["earningsGrowth"]
-        out.append(f"{n}'s quarterly profit was flat year on year." if abs(g) < 0.0005 else
-                   f"{n}'s quarterly profit {'grew' if g > 0 else 'fell'} {_pct(g)} year on year.")
-    if s.get("revenueGrowth") is not None:
-        g = s["revenueGrowth"]
-        out.append(f"{n}'s quarterly revenue was flat year on year." if abs(g) < 0.0005 else
-                   f"{n}'s quarterly revenue {'grew' if g > 0 else 'fell'} {_pct(g)} year on year.")
-    if s.get("profitMargins") is not None:
-        out.append(f"{n}'s net profit margin is {_pct(s['profitMargins'])}.")
-    if s.get("returnOnEquity") is not None:
-        out.append(f"{n}'s return on equity is {_pct(s['returnOnEquity'])}.")
-    if s.get("trailingPE") is not None:
-        out.append(f"{n} trades at {s['trailingPE']:.1f} times its trailing earnings.")
-    if s.get("priceToBook") is not None:
-        out.append(f"{n} trades at {s['priceToBook']:.1f} times its book value.")
-    return " ".join(out)
+    n = name_of(ticker)
+    return " ".join(sentence(n, s[key]) for key, sentence in SENTENCES if s.get(key) is not None)
 
 
-def to_documents(stats: dict[str, dict], fetched_at: str | None = None) -> list[Document]:
+def to_documents(stats: dict[str, Stats], fetched_at: str | None = None) -> list[Document]:
+    """One citable market-data document per stock with any describable statistic."""
     docs = []
     for t, s in stats.items():
         text = describe(t, s)
@@ -60,27 +88,31 @@ def to_documents(stats: dict[str, dict], fetched_at: str | None = None) -> list[
     return docs
 
 
-def fetch_stats(tickers: list[str]) -> dict[str, dict]:
+def fetch_stats(tickers: list[str]) -> dict[str, Stats]:
+    """Numeric key statistics per ticker, fetched in parallel; tickers that fail or return nothing are dropped."""
     from concurrent.futures import ThreadPoolExecutor
 
     import yfinance as yf
 
-    def one(t: str) -> tuple[str, dict]:
+    def one(t: str) -> tuple[str, Stats]:
+        """Statistics for one ticker, or {} on any failure."""
         try:
             info = yf.Ticker(t).info or {}
             return t, {k: info.get(k) for k in FIELDS if isinstance(info.get(k), (int, float))}
         except Exception as exc:
             log.warning("fundamentals failed for %s: %s", t, exc)
             return t, {}
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as pool:
         return {t: s for t, s in pool.map(one, tickers) if s}
 
 
-def save_snapshot(stats: dict[str, dict]) -> None:
+def save_snapshot(stats: dict[str, Stats]) -> None:
+    """Commit the raw statistics so the offline demo has fundamentals."""
     SNAPSHOT.write_text(json.dumps({"fetched_at": now_iso(), "stats": stats}, indent=1), encoding="utf-8")
 
 
 def load_snapshot() -> list[Document]:
+    """Documents from the committed snapshot ([] if there is none)."""
     if not SNAPSHOT.exists():
         return []
     data = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
