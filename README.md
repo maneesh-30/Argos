@@ -2,6 +2,7 @@
 
 [![tests-and-shock-lab](https://github.com/maneesh-30/Argos/actions/workflows/ci.yml/badge.svg)](https://github.com/maneesh-30/Argos/actions/workflows/ci.yml)
 [![Shock Lab](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/maneesh-30/Argos/main/shocklab/badge.json)](shocklab/RESULTS.md)
+[![Cloud Run](https://img.shields.io/badge/Cloud%20Run-live-4285F4?logo=googlecloud&logoColor=white)](https://argos-901741905186.asia-south1.run.app)
 [![Live demo](https://img.shields.io/badge/live%20demo-argos--ai.streamlit.app-DC3545?logo=streamlit&logoColor=white)](https://argos-ai.streamlit.app/)
 ![Tests](https://img.shields.io/badge/tests-241%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-91%25-brightgreen)
@@ -16,11 +17,13 @@
 > **refuses to be manipulated**, builds a **risk-limited paper portfolio**, and explains it all to a first-time
 > investor in plain English or Hindi, with voice.
 
-### ▶️ Live app: **https://argos-ai.streamlit.app/**
+### ▶️ Live app on Google Cloud Run (Gemini engine): **https://argos-901741905186.asia-south1.run.app**
+Mirror on Streamlit Community Cloud (Groq engine, faster): **https://argos-ai.streamlit.app/**
+
 Pick a stock, open **⚡ Market Shock**, click a preset (real RBI hike, fake fraud claim, poisoned document, spoofed
 "RBI" on Telegram) or type your own item, then **Run / Re-run analysis**. If the app is asleep, click "get this app
-back up" and wait about 30 seconds. A Google Cloud Run deployment (Gemini engine) is set up in
-[`cloudbuild.yaml`](cloudbuild.yaml); see [docs/GOOGLE_CLOUD.md](docs/GOOGLE_CLOUD.md).
+back up" and wait about 30 seconds. The Cloud Run service scales to zero, so the first visit can take a few
+seconds to start; a full Gemini run of all 7 agents takes about 30 s. Deployment: [docs/GOOGLE_CLOUD.md](docs/GOOGLE_CLOUD.md).
 
 **Educational research only, not investment advice. Paper trades only.**
 
@@ -155,15 +158,16 @@ not an independent benchmark.
 | Service | Used for | Where |
 |---|---|---|
 | **Gemini API** | Reader, debaters and Judge when `GEMINI_API_KEY` is set: `gemini-3.1-flash-lite` reads and debates, `gemini-3.5-flash` writes the thesis; JSON mode; key sent in a header, never in a URL | `argos/llm.py`, `tests/test_gemini.py` |
-| **Cloud Run** | Container hosting (non-root, port 8080, health check), region asia-south1 | `Dockerfile` |
+| **Cloud Run** | **Live:** https://argos-901741905186.asia-south1.run.app (asia-south1, scales 0 to 2, non-root container, health check) | `Dockerfile` |
 | **Cloud Build + Artifact Registry** | Build, push and deploy pipeline | `cloudbuild.yaml` |
 | **Secret Manager** | The Gemini key is injected at deploy time, never stored in the image or repo | `cloudbuild.yaml` |
 | **Google News RSS** | Company and macro news feeds | `argos/data/news.py` |
 
 **Verified live Gemini run** (9 Dec 2026, HDFC Bank, snapshot data): **7 of 7 agents on Gemini, 0 fallbacks**,
 about 7,160 tokens; the fact-checker removed 1 of 13 LLM claims (92% citation accuracy shown); the probability stayed
-at the engine's 51%. Wall time was 70 s because two calls hit Google's "high demand" latency, so the public
-Streamlit app uses Groq (below) for speed, and the Cloud Run build uses Gemini.
+at the engine's 51%. **On the live Cloud Run service** (live data, 144 documents incl. RBI, SEBI and NSE): 7 Gemini
+calls in 29.5 s, 13/13 claims verified (100% citation accuracy). A local run took 70 s when Google reported high
+demand, so the Streamlit mirror uses Groq for speed.
 
 ## Models and the free-tier budget
 
@@ -256,10 +260,10 @@ SECURITY.md  CHANGELOG.md  LICENSE
 
 | Item | Status |
 |---|---|
-| Live deployment | ✅ https://argos-ai.streamlit.app/ |
+| Live deployment | ✅ Cloud Run: https://argos-901741905186.asia-south1.run.app · Streamlit: https://argos-ai.streamlit.app/ |
 | Official sources (RBI, SEBI, NSE) | ✅ |
 | Calibration backtest | ✅ honest result: no price-only edge |
-| Gemini engine and Cloud Run deployment files | ✅ |
+| Gemini engine on Google Cloud Run, key in Secret Manager | ✅ |
 | Held-out attack set written separately from the detectors | 🚧 planned |
 | Forecast log that auto-scores each call after 4 weeks | 🚧 planned |
 | Screen-reader and automated axe audit | 🚧 planned (see ACCESSIBILITY.md) |
