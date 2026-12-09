@@ -56,6 +56,8 @@ def _rules_extract(text: str) -> list[dict]:
                 val = float(bps.group(1))
                 val = val if val > 5 else val * 100
                 strength = min(1.0, val / 50)  # 50 bps = full strength
+            if re.search(r"expect\w*|likely|may |could|poll|ahead of|schedule|preview|what to watch|speculat\w*|\?", s):
+                strength *= 0.3   # a forecast of a rate move is not a rate move
         else:
             pol = (pos > neg) - (neg > pos)
             strength = min(1.0, 0.35 + 0.2 * abs(pos - neg))

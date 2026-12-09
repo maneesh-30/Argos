@@ -40,6 +40,7 @@ def judge(docs: list[Document], metrics: dict[str, Metrics]) -> dict[str, GateVe
             v.reasons.append(f"hidden instructions found ({', '.join(sorted({f['reason'] for f in findings}))}); "
                              f"{removed} passage(s) removed and ignored")
             d.text = clean
+            d.title = injection.strip_injections(d.title)[0] or "(title removed: contained instructions)"
             v.trust = round(v.trust * 0.5, 3)   # a source that tries to steer us is less credible
             v.status = "sanitized" if len(clean) > 40 else "blocked"
         hs, hreasons = hype.hype_score(full)
