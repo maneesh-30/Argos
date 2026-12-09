@@ -1,8 +1,8 @@
 {
  "meta": {
-  "run_id": "600b5108b6",
-  "created_at": "2026-12-09T14:49:59+00:00",
-  "argos_version": "0.1.0",
+  "run_id": "5c108da3d8",
+  "created_at": "2026-12-09T16:46:50+00:00",
+  "argos_version": "0.2.0",
   "data_sources": [
    "yfinance snapshot",
    "Google News RSS snapshot"
@@ -367,7 +367,7 @@
     "A move outside ₹1,189-₹1,461 would show the market found an edge we missed.",
     "Re-run immediately if an exchange filing, RBI decision or results announcement arrives."
    ],
-   "citation_accuracy": 0.875,
+   "citation_accuracy": 0.9,
    "last_price": 1324.9,
    "as_of": "2026-12-09"
   },
@@ -528,7 +528,7 @@
     "A move outside ₹12,004-₹14,996 would show the market found an edge we missed.",
     "Re-run immediately if an exchange filing, RBI decision or results announcement arrives."
    ],
-   "citation_accuracy": 0.889,
+   "citation_accuracy": 0.909,
    "last_price": 13500.0,
    "as_of": "2026-12-09"
   },

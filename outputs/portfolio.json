@@ -1,8 +1,8 @@
 {
  "meta": {
-  "run_id": "600b5108b6",
-  "created_at": "2026-12-09T14:49:59+00:00",
-  "argos_version": "0.1.0",
+  "run_id": "5c108da3d8",
+  "created_at": "2026-12-09T16:46:50+00:00",
+  "argos_version": "0.2.0",
   "data_sources": [
    "yfinance snapshot",
    "Google News RSS snapshot"
