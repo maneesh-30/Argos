@@ -71,7 +71,8 @@ with st.sidebar:
     llm = LLM()
     st.markdown(f"**Reasoning engine:** `{llm.provider}`  \nReader: `{llm.models['reader']}` · Judge: `{llm.models['judge']}`")
     if st.button("🔄 Refresh live data"):
-        load_prices.clear(); load_news.clear()
+        load_prices.clear()
+        load_news.clear()
     st.divider()
     st.caption(DISCLAIMER)
 
@@ -85,7 +86,7 @@ st.caption(f"Data: {price_src} · {news_src} · {len(news_docs)} news items · v
 with st.expander("⚡ Market Shock: add an item to the feed and re-run", expanded=True):
     st.write("Type any news, rumour or document. Argos checks it at the Security Gate before it can affect anything.")
     c1, c2, c3 = st.columns(3)
-    for col, (label, preset) in zip((c1, c2, c3), PRESETS.items()):
+    for col, (label, preset) in zip((c1, c2, c3), PRESETS.items(), strict=True):
         if col.button(label, use_container_width=True):
             ss.feed.append(asdict(make_feed_item(preset["text"].format(name=name_of(focus)), preset["source"],
                                                  preset["source_type"], None if preset["market_wide"] else focus)))
@@ -197,7 +198,7 @@ with tabs[1]:
         if not group:
             continue
         st.markdown(f"#### {label_}")
-        for col, a in zip(st.columns(len(group)), group):
+        for col, a in zip(st.columns(len(group)), group, strict=True):
             with col:
                 st.subheader(f"{icons.get(a.agent.split()[0], '↩️')} {a.agent}")
                 if not a.points:
@@ -231,7 +232,7 @@ with tabs[2]:
     inj = [(run.store.doc(i).title, v.injection_spans) for i, v in run.verdicts.items() if v.injection_spans]
     if inj:
         st.subheader("Injected instructions detected (and ignored)")
-        for title, spans in inj:
+        for _title, spans in inj:
             st.code("\n".join(spans), language=None)
 
 # ---------------------------------------------------------------- portfolio

@@ -10,9 +10,9 @@ import json
 
 from ..data.market import Metrics, fmt_metric
 from ..data.universe import name_of, sector_of
+from ..evidence import EvidenceStore
 from ..llm import LLM
 from ..models import Argument, Fact, GateVerdict
-from ..evidence import EvidenceStore
 
 ROLES = {
     "Bull": "You argue the case that the stock will BEAT the Nifty 50 over the next 4 weeks.",

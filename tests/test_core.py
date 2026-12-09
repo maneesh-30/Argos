@@ -5,7 +5,7 @@ from argos import DISCLAIMER
 from argos.citations import verify_point
 from argos.data import market
 from argos.data.market import compute_metrics
-from argos.guard import injection, hype
+from argos.guard import hype, injection
 from argos.guard.gate import judge
 from argos.guardrails import enforce, lint
 from argos.models import Contribution, Document, Fact

@@ -35,7 +35,7 @@ def main() -> None:
     run = run_desk(close, volume, docs, a.focus, sources=srcs, live_checks=not a.snapshot)
     out = export(run)
     print(f"Run {run.run_id} in {run.seconds}s · engine {run.provider} · cost ₹{run.usage['cost_inr']}")
-    for t, r in sorted(run.reports.items(), key=lambda kv: -kv[1].forecast.probability):
+    for _t, r in sorted(run.reports.items(), key=lambda kv: -kv[1].forecast.probability):
         f = r.forecast
         print(f"  {f.name:28s} P(beat Nifty, 4w) = {f.probability:.0%}  {f.direction:12s} citations {r.citations.accuracy:.0%}")
     print("Portfolio:", {k: f"{v:.1%}" for k, v in run.portfolio.weights.items()}, f"cash {run.portfolio.cash:.1%}")

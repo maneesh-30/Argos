@@ -10,8 +10,8 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import quote_plus
 
-from ..models import Document, sha256
 from ..guard.trust import classify_outlet
+from ..models import Document, sha256
 from .universe import UNIVERSE
 
 log = logging.getLogger(__name__)

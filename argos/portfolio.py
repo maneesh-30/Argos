@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from .data.universe import BENCHMARK, sector_of, name_of
+from .data.universe import BENCHMARK, name_of, sector_of
 from .models import Forecast
 
 LIMITS = {"max_position": 0.15, "max_sector": 0.30, "min_cash": 0.10, "max_drawdown": 0.15, "min_prob": 0.50}
