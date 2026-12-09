@@ -3,20 +3,23 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 
 def now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    """Current UTC time, second precision, for provenance stamps."""
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def sha256(text: str) -> str:
+    """Hex SHA-256 of text: content fingerprints and stable ids."""
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 @dataclass
 class Passage:
+    """A citable chunk of a document (a few sentences)."""
     id: str            # e.g. "news-3f2a9c#p2"
     doc_id: str
     text: str
@@ -39,10 +42,12 @@ class Document:
     passages: list[Passage] = field(default_factory=list)
 
     def __post_init__(self) -> None:
+        """Fingerprint the content so the evidence pack can prove what was read."""
         if not self.sha256:
             self.sha256 = sha256(self.title + "\n" + self.text)
 
     def to_dict(self) -> dict[str, Any]:
+        """Plain-dict form for JSON export."""
         return asdict(self)
 
 
@@ -75,6 +80,7 @@ class Fact:
 
 @dataclass
 class Argument:
+    """One debater's case: its stance and cited points."""
     agent: str
     stance: str
     points: list[dict[str, Any]]   # {"text": str, "cites": [fact or metric ids]}
@@ -82,6 +88,7 @@ class Argument:
 
 @dataclass
 class Contribution:
+    """One bounded, cited step in the probability waterfall."""
     label: str
     delta: float            # change in probability (percentage points)
     cites: list[str] = field(default_factory=list)
@@ -89,6 +96,7 @@ class Contribution:
 
 @dataclass
 class Forecast:
+    """The desk's final call on one stock, with its reasoning."""
     ticker: str
     name: str
     horizon_days: int

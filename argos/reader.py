@@ -9,6 +9,7 @@ so a poisoned document cannot steer the agents downstream. (This is the
 from __future__ import annotations
 
 import re
+from typing import Any
 
 from .evidence import EvidenceStore, split_sentences
 from .guard.gate import usable
@@ -36,34 +37,71 @@ RATE_UP = r"(hike\w*|rais\w*|increas\w*|tighten\w*)"
 RATE_DOWN = r"(cut\w*|reduc\w*|lower\w*|eas\w*)"
 
 
-def _rules_extract(text: str) -> list[dict]:
+# Rate-move detection: a rate word near a direction word, in either order.
+_RATE_NOUN = r"(repo|policy|interest) rate"
+_RATE_GAP = r"[^.]{0,40}"
+RATE_HIKE_RX = _RATE_NOUN + _RATE_GAP + RATE_UP + "|" + RATE_UP + _RATE_GAP + _RATE_NOUN + "|rate hike"
+RATE_CUT_RX = _RATE_NOUN + _RATE_GAP + RATE_DOWN + "|" + RATE_DOWN + _RATE_GAP + _RATE_NOUN + "|rate cut"
+RATE_SIZE_RXS = (r"(\d{2,3})\s*(bps|basis points)", r"(\d\.\d{1,2})\s*(%|per ?cent)")
+SPECULATIVE_RX = r"expect\w*|likely|may |could|poll|ahead of|schedule|preview|what to watch|speculat\w*|\?"
+
+DEFAULT_RATE_STRENGTH = 0.5
+FULL_STRENGTH_BPS = 50.0          # a 50 bps move = full strength
+PERCENT_VALUE_CUTOFF = 5          # sizes at or below this are percentages (0.25%), above are bps
+BPS_PER_PERCENT = 100
+FORECAST_DISCOUNT = 0.3           # a forecast of a rate move is not a rate move
+BASE_NEWS_STRENGTH = 0.35
+STRENGTH_PER_NET_WORD = 0.2
+STRENGTH_DECIMALS = 2
+
+
+def _topic_of(s: str) -> str:
+    """First topic whose keywords appear in the (lower-cased) sentence, else 'other'."""
+    return next((t for t, rx in TOPIC_WORDS.items() if re.search(rx, s)), "other")
+
+
+def _rate_polarity(s: str) -> int:
+    """Direction of the rate move: +1 hike, -1 cut, 0 unclear. Sector impact is mapped later."""
+    if re.search(RATE_HIKE_RX, s):
+        return 1
+    if re.search(RATE_CUT_RX, s):
+        return -1
+    return 0
+
+
+def _rate_strength(s: str) -> float:
+    """Size of the rate move relative to 50 bps, discounted when it is only expected."""
+    strength = DEFAULT_RATE_STRENGTH
+    size = re.search(RATE_SIZE_RXS[0], s) or re.search(RATE_SIZE_RXS[1], s)
+    if size:
+        val = float(size.group(1))
+        bps = val if val > PERCENT_VALUE_CUTOFF else val * BPS_PER_PERCENT
+        strength = min(1.0, bps / FULL_STRENGTH_BPS)
+    if re.search(SPECULATIVE_RX, s):
+        strength *= FORECAST_DISCOUNT
+    return strength
+
+
+def _news_signal(s: str) -> tuple[int, float]:
+    """Polarity and strength from the balance of positive and negative words."""
+    pos, neg = len(re.findall(POS, s)), len(re.findall(NEG, s))
+    pol = (pos > neg) - (neg > pos)
+    return pol, min(1.0, BASE_NEWS_STRENGTH + STRENGTH_PER_NET_WORD * abs(pos - neg))
+
+
+def _rules_extract(text: str) -> list[dict[str, Any]]:
+    """Offline reader: one candidate fact per sentence that has a topic or a clear polarity."""
     out = []
     for sent in split_sentences(text):
         s = sent.lower()
-        topic = next((t for t, rx in TOPIC_WORDS.items() if re.search(rx, s)), "other")
-        pos, neg = len(re.findall(POS, s)), len(re.findall(NEG, s))
+        topic = _topic_of(s)
         if topic == "rates":
-            # For rates, polarity = direction of the rate move (+1 hike, -1 cut); sector maps impact later.
-            if re.search(r"(repo|policy|interest) rate[^.]{0,40}" + RATE_UP + "|" + RATE_UP + r"[^.]{0,40}(repo|policy|interest) rate|rate hike", s):
-                pol = 1
-            elif re.search(r"(repo|policy|interest) rate[^.]{0,40}" + RATE_DOWN + "|" + RATE_DOWN + r"[^.]{0,40}(repo|policy|interest) rate|rate cut", s):
-                pol = -1
-            else:
-                pol = 0
-            strength = 0.5
-            bps = re.search(r"(\d{2,3})\s*(bps|basis points)", s) or re.search(r"(\d\.\d{1,2})\s*(%|per ?cent)", s)
-            if bps:
-                val = float(bps.group(1))
-                val = val if val > 5 else val * 100
-                strength = min(1.0, val / 50)  # 50 bps = full strength
-            if re.search(r"expect\w*|likely|may |could|poll|ahead of|schedule|preview|what to watch|speculat\w*|\?", s):
-                strength *= 0.3   # a forecast of a rate move is not a rate move
+            pol, strength = _rate_polarity(s), _rate_strength(s)
         else:
-            pol = (pos > neg) - (neg > pos)
-            strength = min(1.0, 0.35 + 0.2 * abs(pos - neg))
+            pol, strength = _news_signal(s)
         if topic == "other" and pol == 0:
             continue
-        out.append({"quote": sent, "topic": topic, "polarity": pol, "strength": round(strength, 2)})
+        out.append({"quote": sent, "topic": topic, "polarity": pol, "strength": round(strength, STRENGTH_DECIMALS)})
     return out
 
 
@@ -78,53 +116,84 @@ SYSTEM = (
 
 
 def _norm(s: str) -> str:
+    """Whitespace- and case-insensitive form used for the verbatim-quote check."""
     return re.sub(r"\s+", " ", s).strip().lower()
 
 
 MAX_LLM_PASSAGES = 12   # keeps one reader call around 2-3K tokens (Groq free tier: ~8K tokens/min)
+READER_MAX_TOKENS = 1400
+DEFAULT_STRENGTH = 0.5
+
+Row = tuple[str, dict[str, Any]]   # (passage id, raw extracted fact)
+
+
+def _is_llm_relevant(p: Passage, store: EvidenceStore, focus: str | None) -> bool:
+    """Worth an LLM read: the focused stock's own passages, or macro passages about rates."""
+    t = store.docs[p.doc_id].ticker
+    return t == focus or (t is None and bool(re.search(TOPIC_WORDS["rates"], p.text.lower())))
+
+
+def _choose_for_llm(store: EvidenceStore, passages: list[Passage], focus: str | None) -> list[Passage]:
+    """The relevant passages, user-added first and then newest first, capped to one call's budget."""
+    def priority(p: Passage) -> tuple[bool, str]:
+        """Sort key: user-added beats feed, then newer beats older."""
+        doc = store.docs[p.doc_id]
+        return doc.user_added, doc.published or ""
+    relevant = (p for p in passages if _is_llm_relevant(p, store, focus))
+    return sorted(relevant, key=priority, reverse=True)[:MAX_LLM_PASSAGES]
+
+
+def _llm_rows(store: EvidenceStore, passages: list[Passage], llm: LLM, focus: str | None) -> tuple[set[str], list[Row]]:
+    """Send the most relevant passages to the LLM reader.
+
+    Returns the ids of the passages the LLM handled and the rows it produced; an unusable
+    reply hands every passage back to the rules."""
+    if not (llm.online and passages):
+        return set(), []
+    chosen = _choose_for_llm(store, passages, focus)
+    if not chosen:
+        return set(), []
+    payload = "\n".join(f"<passage id=\"{p.id}\">{p.text}</passage>" for p in chosen)
+    llm_rows = llm.complete_json(SYSTEM, payload, role="reader", max_tokens=READER_MAX_TOKENS, agent="Reader")
+    if not isinstance(llm_rows, list):
+        return set(), []
+    ids = {p.id for p in chosen}
+    return ids, [(r["passage_id"], r) for r in llm_rows if isinstance(r, dict) and r.get("passage_id") in ids]
+
+
+def _clamp(x: float, lo: float, hi: float) -> float:
+    """Bound x to [lo, hi]."""
+    return max(lo, min(hi, x))
+
+
+def _validated(r: dict[str, Any], p: Passage) -> tuple[str, str, int, float] | None:
+    """Enforce the quarantine contract: verbatim quote, enum topic, bounded numbers. None = reject."""
+    quote = str(r.get("quote", "")).strip()
+    if not quote or _norm(quote) not in _norm(p.text):
+        return None
+    topic = str(r["topic"]) if r.get("topic") in TOPICS else "other"
+    try:
+        pol = int(r.get("polarity", 0))
+        strength = float(r.get("strength", DEFAULT_STRENGTH))
+    except (TypeError, ValueError):
+        return None
+    return quote, topic, max(-1, min(1, pol)), _clamp(strength, 0.0, 1.0)
 
 
 def read(store: EvidenceStore, verdicts: dict[str, GateVerdict], llm: LLM, focus: str | None = None) -> list[Fact]:
     """Extract facts. With an LLM, only the focused stock's passages (and macro news) go to the model,
     newest first; everything else is read by the deterministic rules, so every stock still gets facts."""
-    facts: list[Fact] = []
     usable_passages = [p for p in store.passages.values() if usable(verdicts[p.doc_id])]
+    llm_ids, rows = _llm_rows(store, usable_passages, llm, focus)
+    rows += [(p.id, r) for p in usable_passages if p.id not in llm_ids for r in _rules_extract(p.text)]
 
-    llm_ids: set[str] = set()
-    rows: list[tuple[str, dict]] = []
-    if llm.online and usable_passages:
-        def relevant(p: Passage) -> bool:
-            t = store.docs[p.doc_id].ticker
-            return t == focus or (t is None and bool(re.search(TOPIC_WORDS["rates"], p.text.lower())))
-        chosen = sorted((p for p in usable_passages if relevant(p)),
-                        key=lambda p: (store.docs[p.doc_id].user_added, store.docs[p.doc_id].published or ""),
-                        reverse=True)[:MAX_LLM_PASSAGES]
-        if chosen:
-            payload = "\n".join(f"<passage id=\"{p.id}\">{p.text}</passage>" for p in chosen)
-            llm_rows = llm.complete_json(SYSTEM, payload, role="reader", max_tokens=1400, agent="Reader")
-            if isinstance(llm_rows, list):
-                llm_ids = {p.id for p in chosen}
-                rows += [(r["passage_id"], r) for r in llm_rows
-                         if isinstance(r, dict) and r.get("passage_id") in llm_ids]
-
-    for p in usable_passages:
-        if p.id not in llm_ids:
-            rows += [(p.id, r) for r in _rules_extract(p.text)]
-
+    facts: list[Fact] = []
     for pid, r in rows:
         p = store.passages[pid]
-        quote = str(r.get("quote", "")).strip()
-        # Enforce the quarantine contract: verbatim quote, enum fields, bounded numbers.
-        if not quote or _norm(quote) not in _norm(p.text):
+        checked = _validated(r, p)
+        if checked is None:
             continue
-        topic = str(r["topic"]) if r.get("topic") in TOPICS else "other"
-        try:
-            pol = int(r.get("polarity", 0))
-            strength = float(r.get("strength", 0.5))
-        except (TypeError, ValueError):
-            continue
-        pol = max(-1, min(1, pol))
-        strength = max(0.0, min(1.0, strength))
+        quote, topic, pol, strength = checked
         doc = store.docs[p.doc_id]
         facts.append(Fact(
             id=f"F{len(facts) + 1}", passage_id=pid, doc_id=doc.id, quote=quote, topic=topic,

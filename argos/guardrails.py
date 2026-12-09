@@ -14,9 +14,11 @@ BANNED = [
     (r"\bwill (definitely|surely|certainly) (rise|fall|go up|go down)\b", "no certainty claims"),
 ]
 COMPILED = [(re.compile(p, re.IGNORECASE), why) for p, why in BANNED]
+REMOVED = "[removed: not allowed in educational research]"
 
 
 def lint(text: str) -> list[str]:
+    """Reasons for every banned phrase found in text (empty = clean)."""
     return [why for rx, why in COMPILED if rx.search(text)]
 
 
@@ -24,7 +26,7 @@ def enforce(text: str) -> tuple[str, list[str]]:
     """Neutralise banned phrases and make sure the disclaimer is present."""
     issues = lint(text)
     for rx, _ in COMPILED:
-        text = rx.sub("[removed: not allowed in educational research]", text)
+        text = rx.sub(REMOVED, text)
     if DISCLAIMER not in text:
         text = text.rstrip() + "\n\n" + DISCLAIMER
     return text, issues
