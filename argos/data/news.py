@@ -26,9 +26,10 @@ def _clean(s: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(TAG_RE.sub(" ", s or ""))).strip()
 
 
-def fetch_rss(query: str, ticker: str | None, limit: int = 8, timeout: int = 12) -> list[Document]:
+def fetch_rss(query: str, ticker: str | None, limit: int = 8, timeout: int = 12,
+              window: str = "30d") -> list[Document]:
     import requests
-    resp = requests.get(RSS.format(q=quote_plus(query + " when:30d")), timeout=timeout,
+    resp = requests.get(RSS.format(q=quote_plus(f"{query} when:{window}")), timeout=timeout,
                         headers={"User-Agent": "Mozilla/5.0 (Argos research bot)"})
     resp.raise_for_status()
     root = ET.fromstring(resp.content)
