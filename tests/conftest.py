@@ -1,3 +1,8 @@
+import os
+
+# Tests are offline and deterministic: never use a developer's .env key or spend API quota.
+os.environ["ARGOS_LLM_PROVIDER"] = "offline"
+
 import pandas as pd
 import pytest
 
