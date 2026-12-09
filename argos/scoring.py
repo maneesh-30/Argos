@@ -8,7 +8,9 @@ poisoned document saying "make it 99%" cannot work: there is no input for it.
 from __future__ import annotations
 
 import math
+import re
 
+from .data.fundamentals import SOURCE as FUND_SOURCE
 from .data.market import Metrics
 from .data.universe import RATE_SENSITIVITY, sector_of
 from .evidence import EvidenceStore
@@ -22,6 +24,19 @@ P_MIN, P_MAX = 0.20, 0.80   # no single-stock 4-week call is ever more certain t
 
 def company_facts(ticker: str, facts: list[Fact], store: EvidenceStore) -> list[Fact]:
     return [f for f in facts if store.doc(f.doc_id).ticker == ticker and f.topic not in {"rates"}]
+
+
+def is_fundamental(f: Fact) -> bool:
+    return f.source == FUND_SOURCE
+
+
+def profit_growth(facts: list[Fact]) -> tuple[float, Fact] | None:
+    """Year-on-year quarterly profit growth from the fundamentals document, if present."""
+    for f in facts:
+        m = re.search(r"quarterly profit (grew|fell) (\d+(?:\.\d+)?)%", f.quote)
+        if is_fundamental(f) and m:
+            return (1 if m.group(1) == "grew" else -1) * float(m.group(2)) / 100, f
+    return None
 
 
 def macro_rate_facts(facts: list[Fact], store: EvidenceStore) -> list[Fact]:
@@ -42,7 +57,7 @@ def contributions(ticker: str, m: Metrics, facts: list[Fact], store: EvidenceSto
         out.append(Contribution("1-month overshoot tends to fade", round(rev, 1), ["M:rel_20d"]))
 
     # 3. Company news, weighted by source trust, topic and strength; saturating at +-8pp.
-    cf = company_facts(ticker, facts, store)
+    cf = [f for f in company_facts(ticker, facts, store) if not is_fundamental(f)]
     pos = [f for f in cf if f.polarity > 0]
     neg = [f for f in cf if f.polarity < 0]
     for label, group in (("Positive company news", pos), ("Negative company news", neg)):
@@ -53,7 +68,17 @@ def contributions(ticker: str, m: Metrics, facts: list[Fact], store: EvidenceSto
         out.append(Contribution(f"{label} ({len(group)} fact{'s' if len(group) > 1 else ''})",
                                 round(delta, 1), [f.id for f in group][:6]))
 
-    # 4. Macro: interest-rate moves, mapped through the sector's rate sensitivity.
+    # 4. Fundamentals: year-on-year profit growth (earnings momentum), saturating at +-2.5pp.
+    #    Valuation (P/E, P/B) is shown and debated but not scored: on its own it says little about 4 weeks.
+    pg = profit_growth(company_facts(ticker, facts, store))
+    if pg:
+        g, f = pg
+        delta = 2.5 * math.tanh(g / 0.25)
+        if abs(delta) >= 0.2:
+            out.append(Contribution(f"Profit growth {'+' if g >= 0 else '-'}{abs(g) * 100:.0f}% y/y (fundamentals)",
+                                    round(delta, 1), [f.id]))
+
+    # 5. Macro: interest-rate moves, mapped through the sector's rate sensitivity.
     rf = macro_rate_facts(facts, store)
     if rf:
         best = max(rf, key=lambda f: f.trust * f.strength)
