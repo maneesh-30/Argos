@@ -59,12 +59,18 @@ def fetch_rss(query: str, ticker: str | None, limit: int = 8, timeout: int = 12)
 
 def fetch_news(tickers: list[str], limit: int = 6) -> tuple[list[Document], str]:
     """News for the given tickers plus macro headlines. Falls back to the snapshot."""
+    from concurrent.futures import ThreadPoolExecutor
+    jobs = [(UNIVERSE[t]["query"] + " share", t, limit) for t in tickers] + [(q, None, 4) for q in MACRO_QUERIES]
+
+    def _safe(job):
+        try:
+            return fetch_rss(*job)
+        except Exception as exc:
+            log.warning("news query failed %s: %s", job[0], exc)
+            return []
     try:
-        docs: list[Document] = []
-        for t in tickers:
-            docs += fetch_rss(UNIVERSE[t]["query"] + " share", t, limit)
-        for q in MACRO_QUERIES:
-            docs += fetch_rss(q, None, 4)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            docs = [d for batch in pool.map(_safe, jobs) for d in batch]
         if not docs:
             raise RuntimeError("no news returned")
         return _dedupe(docs), "Google News RSS (live)"
