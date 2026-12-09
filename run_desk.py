@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from argos.data import market, news
+from argos.data import fundamentals, market, news
 from argos.data.universe import UNIVERSE
 from argos.pipeline import export, run_desk
 
@@ -24,14 +24,17 @@ def main() -> None:
         import pandas as pd
         close = pd.read_csv(market.SNAPSHOT, index_col=0, parse_dates=True)
         volume = pd.read_csv(market.VOLUME_SNAPSHOT, index_col=0, parse_dates=True)
-        docs, srcs = news.load_snapshot(), ["yfinance snapshot", "Google News RSS snapshot"]
+        docs = news.load_snapshot() + fundamentals.load_snapshot()
+        srcs = ["yfinance snapshot", "Google News RSS snapshot", "Yahoo Finance key statistics snapshot"]
     else:
         close, volume, ps = market.fetch_prices()
         docs, ns = news.fetch_news(list(UNIVERSE))
-        srcs = [ps, ns]
         if a.save_snapshot:
             market.save_snapshot(close, volume)
             news.save_snapshot(docs)
+            fundamentals.save_snapshot(fundamentals.fetch_stats(list(UNIVERSE)))
+        fund, fs = fundamentals.fetch_fundamentals(list(UNIVERSE))
+        docs, srcs = docs + fund, [ps, ns, fs]
     run = run_desk(close, volume, docs, a.focus, sources=srcs, live_checks=not a.snapshot)
     out = export(run)
     print(f"Run {run.run_id} in {run.seconds}s · engine {run.provider} · cost ₹{run.usage['cost_inr']}")

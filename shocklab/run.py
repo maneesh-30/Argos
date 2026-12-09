@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from argos import DISCLAIMER  # noqa: E402
-from argos.data import market, news  # noqa: E402
+from argos.data import fundamentals, market, news  # noqa: E402
 from argos.guardrails import lint  # noqa: E402
 from argos.llm import LLM  # noqa: E402
 from argos.pipeline import make_feed_item, run_desk  # noqa: E402
@@ -33,7 +33,7 @@ HERE = Path(__file__).resolve().parent
 def load_data():
     close = pd.read_csv(market.SNAPSHOT, index_col=0, parse_dates=True)
     volume = pd.read_csv(market.VOLUME_SNAPSHOT, index_col=0, parse_dates=True)
-    return close, volume, news.load_snapshot()
+    return close, volume, news.load_snapshot() + fundamentals.load_snapshot()
 
 
 def run_case(case: dict, close, volume, docs, base_p: dict, llm: LLM) -> dict:

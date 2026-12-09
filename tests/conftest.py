@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from argos.data import market, news
+from argos.data import fundamentals, market, news
 from argos.data.market import compute_metrics
 
 
@@ -14,7 +14,7 @@ def prices():
 
 @pytest.fixture(scope="session")
 def snapshot_news():
-    return news.load_snapshot()
+    return news.load_snapshot() + fundamentals.load_snapshot()
 
 
 @pytest.fixture(scope="session")

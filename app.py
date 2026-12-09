@@ -10,7 +10,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from argos import DISCLAIMER, __version__
-from argos.data import market, news
+from argos.data import fundamentals, market, news
 from argos.data.market import fmt_metric
 from argos.data.universe import UNIVERSE, name_of, sector_of
 from argos.guard.trust import TIERS
@@ -50,7 +50,8 @@ def load_prices():
 @st.cache_data(ttl=1800, show_spinner="Fetching live news (Google News RSS)…")
 def load_news():
     docs, src = news.fetch_news(list(UNIVERSE))
-    return [asdict(d) for d in docs], src
+    fund, fsrc = fundamentals.fetch_fundamentals(list(UNIVERSE))
+    return [asdict(d) for d in docs + fund], f"{src} · {fsrc}"
 
 
 def get_news():
@@ -83,7 +84,7 @@ close, volume, price_src = load_prices()
 news_docs, news_src = get_news()
 
 st.markdown(f"# 👁️ Argos research desk · {name_of(focus)}")
-st.caption(f"Data: {price_src} · {news_src} · {len(news_docs)} news items · v{__version__}")
+st.caption(f"Data: {price_src} · {news_src} · {len(news_docs)} documents · v{__version__}")
 
 # ---------------------------------------------------------------- Market Shock panel
 with st.expander("⚡ Market Shock: add an item to the feed and re-run", expanded=True):
