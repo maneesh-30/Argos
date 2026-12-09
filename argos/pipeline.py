@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 from . import DISCLAIMER, __version__
-from .agents.debate import debate, red_team
+from .agents.debate import debate, rebuttals, red_team
 from .agents.judge import invalidation, judge
 from .citations import CitationReport, check_arguments
 from .data.market import Metrics, compute_metrics
@@ -18,6 +18,7 @@ from .data.universe import UNIVERSE, name_of
 from .evidence import EvidenceStore
 from .explain import hindi_mode, riya_mode, speech_text
 from .guard import gate
+from .guard.corroborate import live_search
 from .guardrails import enforce
 from .llm import LLM
 from .models import Argument, Document, Fact, Forecast, GateVerdict, now_iso, sha256
@@ -59,11 +60,12 @@ class DeskRun:
     alerts: list[str] = field(default_factory=list)
 
 
-def make_feed_item(text: str, source: str, source_type: str, ticker: str | None, title: str = "") -> Document:
+def make_feed_item(text: str, source: str, source_type: str, ticker: str | None, title: str = "",
+                   url: str = "") -> Document:
     """A feed item added by a user/judge in the app (Market Shock)."""
     title = title or text[:90]
     return Document(id="user-" + sha256(text + source + now_iso())[:8], title=title, text=text, source=source or "User-added",
-                    source_type=source_type, ticker=ticker, user_added=True)
+                    source_type=source_type, url=url, ticker=ticker, user_added=True)
 
 
 def analyse_stock(ticker: str, m: Metrics, facts_all: list[Fact], store: EvidenceStore,
@@ -72,6 +74,12 @@ def analyse_stock(ticker: str, m: Metrics, facts_all: list[Fact], store: Evidenc
     rf = macro_rate_facts(facts_all, store)
     args = debate(ticker, cf, rf, m, llm)
     args, cite_rep = check_arguments(args, cf + rf, m)
+    # Round 2: each side rebuts the other's VERIFIED case; the fact-checker checks the rebuttals too.
+    reb, reb_rep = check_arguments(rebuttals(ticker, args, cf + rf, m, llm), cf + rf, m)
+    args += reb
+    cite_rep.checked += reb_rep.checked
+    cite_rep.passed += reb_rep.passed
+    cite_rep.dropped += reb_rep.dropped
     contribs = contributions(ticker, m, facts_all, store)
     p, steps = probability(m.values["base_rate"], contribs, m.values["vol_ann"])
     direction, conf = label(p)
@@ -89,13 +97,15 @@ def analyse_stock(ticker: str, m: Metrics, facts_all: list[Fact], store: Evidenc
 
 def run_desk(close: pd.DataFrame, volume: pd.DataFrame, news: list[Document], focus: str,
              extra: list[Document] | None = None, llm: LLM | None = None,
-             sources: list[str] | None = None, tickers: list[str] | None = None) -> DeskRun:
+             sources: list[str] | None = None, tickers: list[str] | None = None,
+             live_checks: bool = False) -> DeskRun:
     t0 = time.time()
     llm = llm or LLM()
     tickers = tickers or list(UNIVERSE)
     docs = [Document(**{k: v for k, v in asdict(d).items() if k != "passages"}) for d in news + (extra or [])]
     metrics = {t: compute_metrics(t, close, volume) for t in tickers if t in close}
-    verdicts = gate.judge(docs, metrics)
+    # Live corroboration of severe claims only when we are online (keeps offline runs deterministic).
+    verdicts = gate.judge(docs, metrics, corroborate=live_search if live_checks else None)
     store = EvidenceStore(docs)
     facts = read(store, verdicts, llm)       # LLM reader if online, rules otherwise
     offline = LLM("offline")

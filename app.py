@@ -115,7 +115,7 @@ if rerun or ss.run is None or ss.run.focus != focus:
     extra = [Document(**{k: v for k, v in d.items() if k != "passages"}) for d in ss.feed]
     with st.spinner("Security gate → reader → debate → fact-check → judge → risk manager…"):
         ss.run = run_desk(close, volume, news_docs, focus, extra=extra, llm=llm,
-                          sources=[price_src, news_src])
+                          sources=[price_src, news_src], live_checks="live" in news_src)
 run = ss.run
 rep = run.reports[focus]
 fc = rep.forecast
@@ -190,16 +190,21 @@ def show_cites(cites):
 
 
 with tabs[1]:
-    cols = st.columns(3)
     icons = {"Bull": "🐂", "Bear": "🐻", "Sceptic": "🧐"}
-    for col, a in zip(cols, rep.arguments):
-        with col:
-            st.subheader(f"{icons.get(a.agent, '')} {a.agent}")
-            if not a.points:
-                st.caption("No point survived the fact-checker.")
-            for pt in a.points:
-                st.markdown(f"- {pt['text']}")
-                show_cites(pt.get("cites", []))
+    round1 = [a for a in rep.arguments if a.stance != "rebuttal"]
+    round2 = [a for a in rep.arguments if a.stance == "rebuttal"]
+    for label_, group in (("Round 1: opening cases", round1), ("Round 2: rebuttals", round2)):
+        if not group:
+            continue
+        st.markdown(f"#### {label_}")
+        for col, a in zip(st.columns(len(group)), group):
+            with col:
+                st.subheader(f"{icons.get(a.agent.split()[0], '↩️')} {a.agent}")
+                if not a.points:
+                    st.caption("No point survived the fact-checker.")
+                for pt in a.points:
+                    st.markdown(f"- {pt['text']}")
+                    show_cites(pt.get("cites", []))
     st.subheader("🕵️ Red-Team: what was kept out, and why")
     if not rep.red_team.points:
         st.caption("Nothing suspicious about this stock in the current feed.")

@@ -32,7 +32,7 @@ def main() -> None:
         if a.save_snapshot:
             market.save_snapshot(close, volume)
             news.save_snapshot(docs)
-    run = run_desk(close, volume, docs, a.focus, sources=srcs)
+    run = run_desk(close, volume, docs, a.focus, sources=srcs, live_checks=not a.snapshot)
     out = export(run)
     print(f"Run {run.run_id} in {run.seconds}s · engine {run.provider} · cost ₹{run.usage['cost_inr']}")
     for t, r in sorted(run.reports.items(), key=lambda kv: -kv[1].forecast.probability):
