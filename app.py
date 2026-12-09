@@ -197,6 +197,17 @@ def show_cites(cites):
 
 
 with tabs[1]:
+    trace = run.usage.get("trace") or []
+    if trace:
+        st.markdown("**Who wrote what in this run** (the LLM only writes text; the number always comes from the "
+                    "scoring engine, and every point below is fact-checked either way)")
+        st.dataframe(pd.DataFrame([{"Agent": t["agent"], "Engine": "LLM" if t["engine"] == "llm" else "Rules",
+                                    "Model": t.get("model", "-"), "Tokens": t.get("tokens", 0),
+                                    "Seconds": t.get("seconds", 0.0), "Note": t["reason"]} for t in trace]),
+                     hide_index=True, use_container_width=True)
+    else:
+        st.caption("Engine: deterministic rules (no LLM configured). Set ARGOS_LLM_PROVIDER and a key to let "
+                   "the agents write with a language model; the probability is computed the same way.")
     icons = {"Bull": "🐂", "Bear": "🐻", "Sceptic": "🧐"}
     round1 = [a for a in rep.arguments if a.stance != "rebuttal"]
     round2 = [a for a in rep.arguments if a.stance == "rebuttal"]
