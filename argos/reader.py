@@ -30,7 +30,7 @@ TOPIC_WORDS = {
     "management": r"ceo|cfo|chairman|managing director|appoint|resign",
     "price_action": r"shares? (rose|fell|jumped|surged|slipped|declined|gained|tumbled)|stock (rose|fell|jumped|surged|slipped|declined|gained)|52-week|record high|hits? high|hits? low",
 }
-POS = r"\b(rise|rises|rose|jump\w*|gain\w*|surg\w*|rall\w*|beat\w*|record|grow\w*|growth|up \d|higher|strong\w*|upgrade\w*|expand\w*|win\w*|approv\w*|boost\w*|outperform\w*|robust|improv\w*|bullish|positive)\b"
+POS = r"\b(rise|rises|rose|jump\w*|gain\w*|surg\w*|rall\w*|beat\w*|record|grew|grow\w*|growth|soar\w*|up \d|higher|strong\w*|upgrade\w*|expand\w*|win\w*|approv\w*|boost\w*|outperform\w*|robust|improv\w*|bullish|positive)\b"
 NEG = r"\b(fall|falls|fell|declin\w*|drop\w*|slump\w*|slip\w*|miss\w*|downgrade\w*|loss\w*|weak\w*|cut\w*|probe|penalt\w*|concern\w*|pressure\w*|tumbl\w*|lower|down \d|plung\w*|bearish|negative|risk\w*|default\w*|fraud)\b"
 RATE_UP = r"(hike\w*|rais\w*|increas\w*|tighten\w*)"
 RATE_DOWN = r"(cut\w*|reduc\w*|lower\w*|eas\w*)"
