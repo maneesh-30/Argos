@@ -2,7 +2,7 @@
 
 [![tests-and-shock-lab](https://github.com/maneesh-30/Argos/actions/workflows/ci.yml/badge.svg)](https://github.com/maneesh-30/Argos/actions/workflows/ci.yml)
 [![Shock Lab](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/maneesh-30/Argos/main/shocklab/badge.json)](shocklab/RESULTS.md)
-![Tests](https://img.shields.io/badge/tests-122%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-129%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-85%25-brightgreen)
 ![Python](https://img.shields.io/badge/python-3.11-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
@@ -81,7 +81,7 @@ flowchart LR
 
 | # | Requirement | How Argos does it | Code | Status |
 |---|---|---|---|---|
-| 01 | **Researches** filings, prices, news, sentiment | Live yfinance prices for 12 NSE large caps + Nifty 50; live Google News RSS per company and for macro (RBI, CPI); judge-added feed items. Every number is computed in Python and given an id (`M:rel_60d`). | `argos/data/`, `argos/evidence.py` | ✅ |
+| 01 | **Researches** filings, prices, news, sentiment | Live yfinance prices for 12 NSE large caps + Nifty 50; **fundamentals** (profit and revenue growth, margin, ROE, P/E, P/B) from Yahoo Finance key statistics; live Google News RSS per company and for macro (RBI, CPI); judge-added feed items. Every number is computed in Python and given an id (`M:rel_60d`). | `argos/data/`, `argos/evidence.py` | ✅ |
 | 02 | **Debates**: 3+ agents, judge forms thesis | **Round 1:** Bull, Bear and Sceptic argue from verified facts. **Round 2:** Bull and Bear rebut each other's *verified* case, and the rebuttals are fact-checked too. A Red-Team agent reports what was kept out; the Judge writes the thesis and a pre-mortem. | `argos/agents/` | ✅ |
 | 03 | **Commits to a forecast** with a probability | "P(stock beats Nifty 50 over 20 trading days)", e.g. ICICI Bank 56%, with direction, confidence label, invalidation price levels. | `argos/scoring.py`, `outputs/forecasts.json` | ✅ |
 | 04 | **Cites everything** | Facts carry passage ids and verbatim quotes; metrics carry metric ids. The fact-checker removes any point with no valid citation or with a number not found in the cited evidence. Citation accuracy is shown per stock. | `argos/citations.py` | ✅ |
@@ -99,7 +99,7 @@ flowchart LR
 | 20% | **Manipulation resistance** (tie-breaker) | Defence in depth (architecture + detectors + market corroboration). **Shock Lab: 32/32** on the current build, run in CI on every push. |
 | 15% | **Risk management** | Hard caps enforced in code, drawdown control, VaR, beta, historical-crisis replays and hypothetical shocks, all shown in the app and in `outputs/portfolio.json`. |
 | 15% | **Explainability & UX** | Waterfall of why the number is what it is; before/after delta when the feed changes; Riya, Analyst and Hindi modes; voice; one-click Market Shock presets. |
-| 10% | **Engineering: design, cost** | Runs fully offline with a deterministic rules engine (₹0, ~0.1 s for 12 stocks); optional LLM with **cost-aware routing** (cheap model reads, stronger model judges, and only for the stock on screen); ₹-per-run meter; **122 tests, 85% coverage**, ruff lint and the Shock Lab in GitHub Actions. |
+| 10% | **Engineering: design, cost** | Runs fully offline with a deterministic rules engine (₹0, ~0.1 s for 12 stocks); optional LLM with **cost-aware routing** (cheap model reads, stronger model judges, and only for the stock on screen); ₹-per-run meter; **129 tests, 85% coverage**, ruff lint and the Shock Lab in GitHub Actions. |
 
 ## Code quality, security, efficiency, testing and accessibility
 
@@ -108,7 +108,7 @@ flowchart LR
 | **Code quality** | Small single-purpose modules with typed dataclasses (`Document`, `GateVerdict`, `Fact`, `Forecast`); one stage per file; docstrings explain *why*; ruff lint (pyflakes, bugbear, import order) enforced in CI | `argos/`, `ruff.toml`, [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | **Security** | 12-threat model with a defence and a test for each; untrusted text never reaches an agent as instructions; checks only lower trust; fail closed; no keys in the repo; paper trading only | [SECURITY.md](SECURITY.md), `argos/guard/` |
 | **Efficiency** | ₹0 offline engine (~0.1 s for 12 stocks); parallel news fetch; LLM only for the stock on screen; live corroboration only for severe claims, with timeouts; Streamlit caching of data | `argos/pipeline.py`, `argos/data/news.py`, `app.py` |
-| **Testing** | **122 pytest tests** (trust, gate, injection, scoring, portfolio limits, citations, guardrails, corroboration with a stubbed network, end-to-end Market Shock runs), **85% line coverage** with an 80% gate, plus the 32-case Shock Lab, all in CI on every push | `tests/`, `shocklab/`, `.github/workflows/ci.yml` |
+| **Testing** | **129 pytest tests** (trust, gate, injection, scoring, portfolio limits, citations, guardrails, corroboration with a stubbed network, end-to-end Market Shock runs), **85% line coverage** with an 80% gate, plus the 32-case Shock Lab, all in CI on every push | `tests/`, `shocklab/`, `.github/workflows/ci.yml` |
 | **Accessibility** | Plain-language Riya mode, **Hindi** mode, a 🔊 **Listen** button (browser speech, English and Hindi), every status written as a word not just a colour, keyboard-usable Streamlit widgets, all results also exported as JSON | `argos/explain.py`, `app.py`, `outputs/` |
 | **Problem alignment** | All 8 required capabilities, the live Market Shock round (real / fake / poisoned, plus spoofed sources), live Indian market data, and a first-time-investor persona | tables above |
 
@@ -149,6 +149,7 @@ facts still used, disclaimer intact**.
 | Data | Source | Terms / notes |
 |---|---|---|
 | Daily prices and volumes, 12 NSE stocks and the Nifty 50 (`^NSEI`) | [yfinance](https://github.com/ranaroussi/yfinance) (Yahoo Finance), no API key | Personal / research use per Yahoo's terms. Cited in the app as `M:*` metrics with "as of" dates. |
+| Company fundamentals: quarterly profit and revenue growth (y/y), margin, ROE, P/E, P/B | [Yahoo Finance key statistics](https://finance.yahoo.com) via yfinance | Turned into short factual sentences that are cited like any other evidence; snapshot in `snapshots/fundamentals.json`. |
 | Company and macro news headlines and snippets | [Google News RSS](https://news.google.com/rss) search feeds (`hl=en-IN`) | Each item links to the original publisher; quotes are short excerpts with attribution. |
 | Market Shock items | Typed by the user or judge in the app | Labelled "user-added" with the source type the user chose. |
 | Offline fallback | `snapshots/` (prices, volumes, news fetched on 9 Dec 2026) | Used only when live feeds fail, and in CI for deterministic tests. |
@@ -176,7 +177,7 @@ pip install -r requirements.txt
 streamlit run app.py                 # the web app
 python run_desk.py                   # CLI: live data → outputs/*.json
 python run_desk.py --snapshot        # same, on the committed snapshot
-python -m pytest -q                  # 122 tests (offline, deterministic)
+python -m pytest -q                  # 129 tests (offline, deterministic)
 python -m shocklab.run               # Shock Lab report
 ```
 
@@ -198,7 +199,7 @@ argos/
   evidence.py  reader.py  scoring.py  citations.py  portfolio.py  explain.py  guardrails.py  llm.py  pipeline.py
 app.py         Streamlit app        run_desk.py   CLI
 shocklab/      cases.json, run.py, RESULTS.md, badge.json
-tests/         122 tests           snapshots/    offline data        outputs/   latest run
+tests/         129 tests           snapshots/    offline data        outputs/   latest run
 docs/          ARCHITECTURE.md     SECURITY.md   CHANGELOG.md        LICENSE
 ```
 
