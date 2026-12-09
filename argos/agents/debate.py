@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 
+from ..data.fundamentals import SOURCE as FUND_SOURCE
 from ..data.market import Metrics, fmt_metric
 from ..data.universe import name_of, sector_of
 from ..evidence import EvidenceStore
@@ -51,11 +52,18 @@ def _quote_point(f: Fact) -> dict:
     return {"text": f'{f.source}: "{f.quote}"', "cites": [f.id]}
 
 
+def _fundamental(facts: list[Fact], phrase: str) -> Fact | None:
+    return next((f for f in facts if f.source == FUND_SOURCE and phrase in f.quote), None)
+
+
 def _rules_points(role: str, facts: list[Fact], m: Metrics, rate_facts: list[Fact], ticker: str) -> list[dict]:
     v = m.values
     pts: list[dict] = []
-    ranked = sorted(facts, key=lambda f: f.strength * f.trust, reverse=True)
+    growth = [f for f in (_fundamental(facts, "quarterly profit"), _fundamental(facts, "quarterly revenue")) if f]
+    news = [f for f in facts if f.source != FUND_SOURCE]
+    ranked = sorted(news, key=lambda f: f.strength * f.trust, reverse=True)
     if role == "Bull":
+        pts += [{"text": f"Fundamentals: {f.quote}", "cites": [f.id]} for f in growth if f.polarity > 0][:1]
         pts += [_quote_point(f) for f in ranked if f.polarity > 0][:3]
         if v["rel_60d"] > 0:
             pts.append({"text": f"Beat the Nifty 50 by {fmt_metric('rel_60d', v['rel_60d'])} over 3 months; momentum tends to persist.",
@@ -66,6 +74,7 @@ def _rules_points(role: str, facts: list[Fact], m: Metrics, rate_facts: list[Fac
                 pts.append({"text": f"The rate move favours the {sector_of(ticker)} sector relative to the market: \"{f.quote}\"", "cites": [f.id]})
                 break
     elif role == "Bear":
+        pts += [{"text": f"Fundamentals: {f.quote}", "cites": [f.id]} for f in growth if f.polarity < 0][:1]
         pts += [_quote_point(f) for f in ranked if f.polarity < 0][:3]
         if v["rel_60d"] < 0:
             pts.append({"text": f"Lagged the Nifty 50 by {fmt_metric('rel_60d', v['rel_60d'])} over 3 months.",
@@ -82,6 +91,10 @@ def _rules_points(role: str, facts: list[Fact], m: Metrics, rate_facts: list[Fac
                     "cites": ["M:vol_ann"]})
         pts.append({"text": f"The worst fall from peak in the last year was {fmt_metric('max_dd_1y', v['max_dd_1y'])}.",
                     "cites": ["M:max_dd_1y"]})
+        pe = _fundamental(facts, "trailing earnings")
+        if pe:
+            pts.append({"text": f"Valuation check: {pe.quote} Price already reflects some of the good news.",
+                        "cites": [pe.id]})
         pts.append({"text": f"Historically it beat the Nifty in only {fmt_metric('base_rate', v['base_rate'])} of similar windows (after shrinkage), so the starting point is close to a coin flip.",
                     "cites": ["M:base_rate"]})
         if len(facts) < 3 and facts:
