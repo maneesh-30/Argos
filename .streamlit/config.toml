@@ -4,5 +4,12 @@ headless = true
 [browser]
 gatherUsageStats = false
 
+# Dark theme with every colour pinned, so the contrast ratios in docs/ACCESSIBILITY.md stay true.
+# primaryColor is a slightly deeper red than Streamlit's default #FF4B4B: white button text on #FF4B4B
+# is only 3.3:1, on #DC3545 it is 4.53:1 (WCAG AA), and #DC3545 is still 4.17:1 against the background.
 [theme]
 base = "dark"
+primaryColor = "#DC3545"
+backgroundColor = "#0E1117"
+secondaryBackgroundColor = "#262730"
+textColor = "#FAFAFA"
