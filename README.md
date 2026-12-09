@@ -161,8 +161,8 @@ No brokerage, no real orders, no other market data.
 | Role | Default | Configurable |
 |---|---|---|
 | All agents (default, used for every output in this repo) | **Deterministic rules engine** (no LLM) | `ARGOS_LLM_PROVIDER=offline` |
-| Quarantined reader and debaters (optional) | `claude-haiku-5-5` / `gpt-4o-mini` / `llama-3.1-8b-instant` / `gemini-2.0-flash` / local `llama3.1` | `ARGOS_READER_MODEL` |
-| Judge's thesis and pre-mortem (optional) | `claude-sonnet-5-5` / `gpt-4o` / `llama-3.3-70b-versatile` / `gemini-2.0-flash` / local `llama3.1` | `ARGOS_JUDGE_MODEL` |
+| Quarantined reader and debaters (optional) | `claude-haiku-5-5` / `gpt-4o-mini` / `openai/gpt-oss-20b` (Groq) / `gemini-2.0-flash` / local `llama3.1` | `ARGOS_READER_MODEL` |
+| Judge's thesis and pre-mortem (optional) | `claude-sonnet-5-5` / `gpt-4o` / `openai/gpt-oss-120b` (Groq) / `gemini-2.0-flash` / local `llama3.1` | `ARGOS_JUDGE_MODEL` |
 
 Even with an LLM enabled, the probability is computed by the scoring engine and any other percentage in the Judge's
 text is removed. If an LLM call fails or runs out of credits, Argos falls back to the rules engine, so the demo never

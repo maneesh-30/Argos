@@ -19,7 +19,8 @@ DEFAULTS = {
     #            reader (cheap, high volume)      judge (stronger, one call per stock)
     "anthropic": ("claude-haiku-5-5",            "claude-sonnet-5-5"),
     "openai":    ("gpt-4o-mini",                 "gpt-4o"),
-    "groq":      ("llama-3.1-8b-instant",        "llama-3.3-70b-versatile"),
+    # Groq free tier (Dec 2026): Llama 3.x models are no longer on it; gpt-oss is (30 RPM, 8K TPM, 200K TPD).
+    "groq":      ("openai/gpt-oss-20b",          "openai/gpt-oss-120b"),
     "gemini":    ("gemini-2.0-flash",            "gemini-2.0-flash"),
     "ollama":    ("llama3.1",                    "llama3.1"),
 }
@@ -106,9 +107,12 @@ class LLM:
                 headers = {"content-type": "application/json"}
                 if self._key():
                     headers["authorization"] = f"Bearer {self._key()}"
-                r = requests.post(f"{base}/chat/completions", timeout=timeout, headers=headers, json={
-                    "model": model, "max_tokens": max_tokens, "temperature": 0,
-                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]})
+                body = {"model": model, "max_tokens": max_tokens, "temperature": 0,
+                        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+                if "gpt-oss" in model:
+                    # Reasoning tokens count toward the per-minute token limit; keep them low.
+                    body["reasoning_effort"] = "low"
+                r = requests.post(f"{base}/chat/completions", timeout=timeout, headers=headers, json=body)
                 r.raise_for_status()
                 data = r.json()
                 text = data["choices"][0]["message"]["content"] or ""
