@@ -164,3 +164,13 @@ def test_large_text_toggle_renders_without_errors(app):
     app.sidebar.toggle[0].set_value(True).run()
     assert not app.exception, [e.value for e in app.exception]
     assert any("font-size" in m.value for m in app.markdown)
+
+
+def test_open_tab_survives_a_button_click_inside_it(app):
+    from argos.ui.tabs import TABS_KEY
+
+    app.session_state[TABS_KEY] = "💬 Ask Argos"
+    app.run()
+    _button(app, "What").click().run()
+    assert not app.exception, [e.value for e in app.exception]
+    assert app.session_state[TABS_KEY] == "💬 Ask Argos"

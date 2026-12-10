@@ -9,6 +9,7 @@ from argos.llm import LLM
 from argos.pipeline import DeskRun
 from argos.ui.tabs import ask, debate, evidence, forward, gate, how, ledger, portfolio, verdict
 
+TABS_KEY = "result_tabs"  # a key makes the open tab survive the rerun a button inside it triggers
 TAB_LABELS = [
     "🧑‍⚖️ Verdict",
     "💬 Ask Argos",
@@ -26,7 +27,7 @@ def render_tabs(
     run: DeskRun, focus: str, mode: str, close: pd.DataFrame, prev: dict[str, float], llm: LLM
 ) -> None:
     """Lay out every tab in order."""
-    tabs = st.tabs(TAB_LABELS)
+    tabs = st.tabs(TAB_LABELS, key=TABS_KEY)
     report = run.reports[focus]
     with tabs[0]:
         verdict.render(report, focus, mode)
