@@ -2,38 +2,90 @@
 
 from __future__ import annotations
 
+import html
+from collections.abc import Callable
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 import streamlit.components.v1 as components
 
 from argos.data.universe import name_of
+from argos.explain import icon_array, icon_array_text, spoken, tamil_mode, telugu_mode, what_would_change
+from argos.glossary import find_terms
 from argos.models import Forecast
 from argos.pipeline import StockReport
 from argos.ui.format import CB_DOWN, CB_TOTAL, CB_UP, arrow, up_down
-from argos.ui.sidebar import MODE_HINDI, MODE_RIYA
+from argos.ui.sidebar import MODE_HINDI, MODE_RIYA, MODE_TAMIL, MODE_TELUGU
 from argos.ui_safety import escape_md, js_string, sanitize_rich
 
 LANG_HINDI, LANG_ENGLISH = "hi-IN", "en-IN"
+LANG_TAMIL, LANG_TELUGU = "ta-IN", "te-IN"
+VOICE_LANG = {MODE_HINDI: LANG_HINDI, MODE_TAMIL: LANG_TAMIL, MODE_TELUGU: LANG_TELUGU}
+REGIONAL_EXPLAINERS: dict[str, Callable[[Forecast, int], str]] = {
+    MODE_TAMIL: tamil_mode,
+    MODE_TELUGU: telugu_mode,
+}
 LISTEN_HEIGHT = 45
 CHART_HEIGHT = 420
 Y_PADDING_PP = 12  # head-room above/below the base and final bars so their labels stay visible
 CONNECTOR_COLOR = "#888"
 NO_CITE = "rule"  # a contribution with no citation comes from a scoring rule
+# Only digits and fixed dot characters reach this template; the label is HTML-escaped as well.
+DOTS_HTML = (
+    '<div role="img" aria-label="{label}" style="font-size:1.9rem;letter-spacing:0.25em;line-height:1.2">'
+    "{dots}</div>"
+)
+
+
+def kept_out_count(report: StockReport) -> int:
+    """Items kept out of the forecast: the Red-Team's points, the same count the pipeline gives Hindi."""
+    return len(report.red_team.points)
+
+
+def _local_text(report: StockReport, mode: str) -> str | None:
+    """The beginner explanation in the chosen language, or None for Analyst mode."""
+    if mode == MODE_RIYA:
+        return report.riya
+    if mode == MODE_HINDI:
+        return report.hindi
+    explainer = REGIONAL_EXPLAINERS.get(mode)
+    return explainer(report.forecast, kept_out_count(report)) if explainer else None
+
+
+def _render_words(text: str) -> None:
+    """Glossary entries for the jargon that appears in the explanation."""
+    terms = find_terms(text)
+    if not terms:
+        return
+    with st.expander(f"📖 Words used here ({len(terms)})"):
+        for t in terms:
+            st.markdown(f"- **{escape_md(t.name)}**: {escape_md(t.definition)}")
 
 
 def _render_explanation(report: StockReport, mode: str) -> None:
     """The text for the chosen audience; LLM-written text is always sanitised."""
-    if mode == MODE_RIYA:
-        st.markdown(sanitize_rich(report.riya))
-    elif mode == MODE_HINDI:
-        st.markdown(sanitize_rich(report.hindi))
-    else:
-        st.markdown(sanitize_rich(report.forecast.thesis))
-        st.caption(
-            f"Thesis written by: {escape_md(report.thesis_author)}. The probability itself is computed by the "
-            f"scoring engine, never typed by a language model."
-        )
+    text = _local_text(report, mode)
+    if text is not None:
+        st.markdown(sanitize_rich(text))
+        _render_words(report.riya)  # the beginner modes share one set of terms
+        return
+    st.markdown(sanitize_rich(report.forecast.thesis))
+    st.caption(
+        f"Thesis written by: {escape_md(report.thesis_author)}. The probability itself is computed by the "
+        f"scoring engine, never typed by a language model."
+    )
+    _render_words(report.forecast.thesis)
+
+
+def _render_icon_array(fc: Forecast) -> None:
+    """'About N in 10' as ten filled or hollow dots, with the same fact in words (not shape or colour alone)."""
+    label = icon_array_text(fc.probability)
+    st.markdown(
+        DOTS_HTML.format(label=html.escape(label, quote=True), dots=icon_array(fc.probability)),
+        unsafe_allow_html=True,
+    )
+    st.caption(label)
 
 
 def _listen_html(speak: str, lang: str) -> str:
@@ -49,15 +101,22 @@ def _listen_html(speak: str, lang: str) -> str:
             </script>"""
 
 
+def _speech(report: StockReport, mode: str) -> tuple[str, str]:
+    """What to read aloud and in which browser voice: the local-language text, or the English summary."""
+    lang = VOICE_LANG.get(mode)
+    text = _local_text(report, mode)
+    if lang is None or text is None:
+        return report.speech, LANG_ENGLISH
+    return spoken(text), lang
+
+
 def _render_listen(report: StockReport, mode: str) -> None:
     """Read-aloud button for low-literacy and visually impaired users, in the chosen language."""
-    hindi = mode == MODE_HINDI
-    speak = report.hindi.replace("**", "") if hindi else report.speech
-    html = _listen_html(speak, LANG_HINDI if hindi else LANG_ENGLISH)
+    html_src = _listen_html(*_speech(report, mode))
     if hasattr(st, "iframe"):  # Streamlit >= 1.52: same sandboxed iframe, plus an accessible name
-        st.iframe(html, height=LISTEN_HEIGHT, alt="Read-aloud button for the summary")
+        st.iframe(html_src, height=LISTEN_HEIGHT, alt="Read-aloud button for the summary")
     else:
-        components.html(html, height=LISTEN_HEIGHT)
+        components.html(html_src, height=LISTEN_HEIGHT)
 
 
 def _render_bullets(title: str, items: list[str]) -> None:
@@ -158,7 +217,9 @@ def render(report: StockReport, focus: str, mode: str) -> None:
     left, right = st.columns([3, 2])
     with left:
         _render_explanation(report, mode)
+        _render_icon_array(report.forecast)
         _render_listen(report, mode)
+        _render_bullets("What would change this view", what_would_change(report.forecast))
         _render_bullets("Pre-mortem: how this call could be wrong", report.forecast.premortem)
         _render_bullets("Invalidation triggers", report.forecast.invalidation)
     with right:

@@ -1,8 +1,15 @@
-"""How-it-works tab: static explanation of the pipeline and its safety design."""
+"""How-it-works tab: static explanation of the pipeline and its safety design, plus a jargon buster."""
 
 from __future__ import annotations
 
 import streamlit as st
+
+from argos.glossary import TERMS, Term, search
+from argos.ui_safety import escape_md
+
+GLOSSARY_SEARCH_LABEL = "Search a term"
+GLOSSARY_SEARCH_HELP = "Type a word such as 'beta' or 'repo rate'; leave it empty to see every term."
+GLOSSARY_SEARCH_MAX_CHARS = 60
 
 HOW_IT_WORKS_MD = """
 **Pipeline:** Mailroom (passage ids) → Security Gate (trust tiers, injection scan, hype & campaign
@@ -21,7 +28,26 @@ and re-runs are rate-limited to protect the shared AI quota.
 """
 
 
+def _term_md(term: Term) -> str:
+    """One glossary entry: the term in bold, its English definition, then the Hindi on a new line."""
+    return f"**{escape_md(term.name)}**: {escape_md(term.definition)}  \n*हिंदी:* {escape_md(term.hindi)}"
+
+
+def _render_jargon_buster() -> None:
+    """Searchable glossary of every term Argos uses, in plain English and Hindi."""
+    with st.expander(f"📖 Jargon buster ({len(TERMS)} terms)"):
+        query = st.text_input(
+            GLOSSARY_SEARCH_LABEL, max_chars=GLOSSARY_SEARCH_MAX_CHARS, help=GLOSSARY_SEARCH_HELP
+        )
+        matches = search(query)
+        if not matches:
+            st.caption(f"No term matches “{escape_md(query)}”. Try a shorter word.")
+        for term in matches:
+            st.markdown(_term_md(term))
+
+
 def render() -> None:
     """Draw the how-it-works tab."""
     st.header("How it works")
     st.markdown(HOW_IT_WORKS_MD)
+    _render_jargon_buster()

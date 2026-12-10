@@ -7,6 +7,7 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
+from argos.explain import BEAR, BULL, DISSENT_MAX, MAX_CITES_COUNTED, dissent_score
 from argos.models import Argument, Fact
 from argos.pipeline import DeskRun, StockReport
 from argos.ui_safety import escape_md, md_link, safe_url, sanitize_rich
@@ -72,6 +73,18 @@ def _render_argument(arg: Argument, facts: dict[str, Fact], report: StockReport)
         _show_cites(pt.get("cites", []), facts, report)
 
 
+def _render_dissent(report: StockReport) -> None:
+    """How far apart the Bull and Bear are, as a bar plus words and numbers (not a bar alone)."""
+    d = dissent_score(report.arguments)
+    st.markdown(f"**Bull vs Bear dissent: {d.score}/{DISSENT_MAX} ({d.label})**")
+    st.progress(d.score / DISSENT_MAX, text=f"Dissent {d.score} of {DISSENT_MAX}: {d.label}")
+    st.caption(
+        f"Weighted verified points: {BULL} {d.bull:.0f}, {BEAR} {d.bear:.0f} (each point counts once per "
+        f"citation, up to {MAX_CITES_COUNTED}). 0 means all the checked evidence backs one side; 100 means both sides have "
+        "equally strong cases, so treat the call with extra caution."
+    )
+
+
 def _rounds(report: StockReport) -> list[tuple[str, list[Argument]]]:
     """Split the arguments into opening cases and rebuttals, in debate order."""
     return [
@@ -116,6 +129,7 @@ def render(run: DeskRun, report: StockReport) -> None:
     """Draw the debate tab."""
     st.header("Debate")
     _render_trace(run.usage.get("trace") or [])
+    _render_dissent(report)
     _render_rounds(report)
     _render_red_team(report)
     _render_dropped(report)
