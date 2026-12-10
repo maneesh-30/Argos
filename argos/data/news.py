@@ -6,11 +6,13 @@ import html
 import json
 import logging
 import re
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # types only; parsing goes through defusedxml
 from contextlib import suppress
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import quote_plus
+
+from defusedxml import ElementTree as SafeET
 
 from ..guard.trust import classify_outlet
 from ..models import Document, sha256
@@ -80,7 +82,7 @@ def fetch_rss(
         headers={"User-Agent": USER_AGENT},
     )
     resp.raise_for_status()
-    root = ET.fromstring(resp.content)
+    root = SafeET.fromstring(resp.content)
     docs: list[Document] = []
     for item in root.iter("item"):
         docs.append(_item_document(item, ticker))

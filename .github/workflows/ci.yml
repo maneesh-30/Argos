@@ -30,3 +30,5 @@ jobs:
         run: python -m pytest -q --cov=argos --cov-report=term --cov-fail-under=80
       - name: Shock Lab (attacks, spoofing and market shocks)
         run: python -m shocklab.run
+      - name: Dependency vulnerability audit (pip-audit)
+        run: pip-audit -r requirements.txt --progress-spinner off

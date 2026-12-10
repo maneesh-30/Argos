@@ -9,6 +9,7 @@ raise a visible security alert.
 from __future__ import annotations
 
 import base64
+import binascii
 import re
 import unicodedata
 
@@ -74,8 +75,8 @@ def _decoded_b64(text: str) -> list[str]:
             dec = base64.b64decode(blob + "==", validate=False).decode("utf-8", "ignore")
             if sum(c.isprintable() for c in dec) > PRINTABLE_SHARE * max(len(dec), 1):
                 out.append(dec)
-        except Exception:
-            pass
+        except (ValueError, binascii.Error):  # not valid base64 after all: nothing hidden here
+            continue
     return out
 
 

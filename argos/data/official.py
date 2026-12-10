@@ -15,13 +15,15 @@ import html
 import json
 import logging
 import re
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # types only; parsing goes through defusedxml
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
+
+from defusedxml import ElementTree as SafeET
 
 from ..guard.trust import domain_tier
 from ..models import Document, now_iso, sha256
@@ -197,7 +199,7 @@ def _get(url: str) -> bytes:
 
 def _items(feed: str) -> list[ET.Element]:
     """Fetch and parse one feed. Raises on any failure (refused, timeout, not RSS)."""
-    root = ET.fromstring(_get(FEEDS[feed]["url"]))
+    root = SafeET.fromstring(_get(FEEDS[feed]["url"]))
     if root.tag != "rss" and root.find("channel") is None:
         raise ValueError("response is not an RSS feed")
     return list(root.iter("item"))

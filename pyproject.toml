@@ -17,6 +17,8 @@ dependencies = [
     "requests>=2.31",
     "streamlit>=1.40",
     "plotly>=5.20",
+    "pypdf>=4",
+    "defusedxml>=0.7",
 ]
 
 [project.optional-dependencies]

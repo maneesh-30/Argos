@@ -6,3 +6,4 @@ pandas-stubs>=2.2
 types-requests>=2.31
 radon>=6.0
 xenon>=0.9
+pip-audit>=2.7
