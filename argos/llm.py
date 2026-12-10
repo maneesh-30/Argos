@@ -19,6 +19,7 @@ import time
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import UTC, date, datetime
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -79,6 +80,13 @@ CHARS_PER_TOKEN = 4  # rough prompt size estimate
 _WINDOW: deque[tuple[float, int]] = deque()
 _LOCK = threading.Lock()
 
+# --- Daily call cap ----------------------------------------------------------------------------
+# The public demo shares one free Gemini key. A process-wide cap on model calls per UTC day keeps a busy
+# day (or a bot) from exhausting the free quota; past the cap every agent falls back to the rules engine.
+DEFAULT_DAILY_LLM_CALLS = 400
+DAILY_LLM_CALLS = int(os.getenv("ARGOS_DAILY_LLM_CALLS", str(DEFAULT_DAILY_LLM_CALLS)))
+_DAILY: dict[date, int] = {}  # calls made per UTC day (only today's entry is kept)
+
 Completion = tuple[str, int, int]  # (text, input tokens, output tokens)
 
 
@@ -87,6 +95,30 @@ def _used_last_minute(now: float) -> int:
     while _WINDOW and now - _WINDOW[0][0] > WINDOW_SECONDS:
         _WINDOW.popleft()
     return sum(t for _, t in _WINDOW)
+
+
+def _utc_today() -> date:
+    """Today's date in UTC: the daily cap resets at UTC midnight (tests monkeypatch this)."""
+    return datetime.now(UTC).date()
+
+
+def _take_daily_call() -> bool:
+    """Count one model call against today's cap; False (and nothing counted) once the cap is reached."""
+    today = _utc_today()
+    with _LOCK:
+        if today not in _DAILY:
+            _DAILY.clear()
+            _DAILY[today] = 0
+        if _DAILY[today] >= DAILY_LLM_CALLS:
+            return False
+        _DAILY[today] += 1
+        return True
+
+
+def daily_calls_used() -> int:
+    """Model calls counted so far today (UTC), for display and tests."""
+    with _LOCK:
+        return _DAILY.get(_utc_today(), 0)
 
 
 def _estimate(system: str, user: str, max_tokens: int) -> int:
@@ -155,8 +187,8 @@ def _retry_info_delay(r: requests.Response) -> float:
         for d in (r.json().get("error", {}) or {}).get("details", []) or []:
             if str(d.get("@type", "")).endswith("RetryInfo"):
                 return float(str(d.get("retryDelay", "0")).rstrip("s") or 0)
-    except Exception:
-        pass
+    except (ValueError, TypeError, AttributeError) as exc:  # unreadable error body: use the default wait
+        log.debug("RetryInfo not readable: %s", exc)
     return 0.0
 
 
@@ -312,6 +344,10 @@ class LLM:
                     _WINDOW[i] = (ts, actual)
                     break
 
+    def _refuse(self, agent: str, reason: str) -> None:
+        """Trace a call that was never sent (budget or daily cap), so the agent's row explains the fallback."""
+        self.usage.trace.append({"agent": agent, "engine": "rules", "model": "-", "reason": reason})
+
     def complete(
         self,
         system: str,
@@ -334,14 +370,13 @@ class LLM:
         # if the minute runs short, a rebuttal falls back to rules, not the Judge.
         keep_free = 0 if role == "judge" else JUDGE_RESERVE
         if not self._reserve(need, keep_free):
-            self.usage.trace.append(
-                {
-                    "agent": agent,
-                    "engine": "rules",
-                    "model": "-",
-                    "reason": f"token budget ({self.budget}/min) reached; rules used instead",
-                }
-            )
+            self._refuse(agent, f"token budget ({self.budget}/min) reached; rules used instead")
+            return None
+        if not _take_daily_call():
+            self._settle(need, 0)
+            why = f"daily AI-call cap ({DAILY_LLM_CALLS}/day) reached"
+            self.usage.errors.append(f"{self.provider}: {why}")
+            self._refuse(agent, f"{why}; rules used instead")
             return None
         text = self._call(system, user, role, max_tokens, timeout, agent, need, json_mode)
         if text is None:

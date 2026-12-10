@@ -10,8 +10,38 @@ from argos.ui.data import DeskData, to_document
 from argos.ui.sidebar import SidebarChoice
 
 RUN_HELP = "Runs the full desk again with the current feed. Limited to once every few seconds."
-RUN_SPINNER = "Security gate → reader → debate → fact-check → judge → risk manager…"
+RUN_STATUS = "Running the desk…"
+STEPS = ("Reading sources", "Security gate", "Debate", "Fact-check", "Judge", "Portfolio")
+KEPT_OUT = {"blocked", "unverified", "contradicted"}  # gate statuses that keep a document out of the analysis
 LIVE_MARKER = "live"  # appears in the news source line only when live feeds were reached
+
+
+def _step_details(run: DeskRun) -> list[str]:
+    """One short, factual line per pipeline step, read from the finished run."""
+    kept_out = sum(v.status in KEPT_OUT for v in run.verdicts.values())
+    reports = run.reports.values()
+    checked = sum(r.citations.checked for r in reports)
+    dropped = sum(len(r.citations.dropped) for r in reports)
+    holdings = sum(w > 0 for w in run.portfolio.weights.values())
+    return [
+        f"{len(run.verdicts)} documents read",
+        f"{kept_out} kept out",
+        f"{sum(len(r.arguments) for r in reports)} arguments across {len(run.reports)} stocks",
+        f"{checked} citations checked, {dropped} dropped",
+        f"{len(run.reports)} forecasts written",
+        f"{holdings} paper holdings proposed",
+    ]
+
+
+def _show_steps(run: DeskRun) -> None:
+    """Tick off every step once the run has finished (the pipeline reports no per-stage progress)."""
+    for step, detail in zip(STEPS, _step_details(run), strict=True):
+        st.write(f"✅ {step}: {detail}")
+
+
+def _done_label(run: DeskRun) -> str:
+    """Final status line: wall time and how many model calls the run spent."""
+    return f"Done in {run.seconds:.1f} s · {run.usage.get('llm_calls', 0)} AI calls"
 
 
 def _manual_rerun_allowed(clicked: bool) -> bool:
@@ -31,7 +61,8 @@ def _execute(choice: SidebarChoice, data: DeskData) -> DeskRun:
     if previous is not None:
         state.remember_probabilities(previous)
     extra = [to_document(d) for d in state.feed()]
-    with st.spinner(RUN_SPINNER):
+    with st.status(RUN_STATUS, expanded=True) as status:
+        st.write(" → ".join(STEPS))
         run = run_desk(
             data.close,
             data.volume,
@@ -42,6 +73,8 @@ def _execute(choice: SidebarChoice, data: DeskData) -> DeskRun:
             sources=[data.price_src, data.news_src],
             live_checks=LIVE_MARKER in data.news_src,
         )
+        _show_steps(run)
+        status.update(label=_done_label(run), state="complete", expanded=False)
     state.set_run(run)
     return run
 

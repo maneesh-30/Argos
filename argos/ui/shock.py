@@ -2,17 +2,28 @@
 
 from __future__ import annotations
 
-from typing import TypedDict
+from typing import TYPE_CHECKING, TypedDict
 
 import streamlit as st
 
 from argos.data.universe import name_of
+from argos.data.upload import ALLOWED_EXTENSIONS, MAX_UPLOAD_MB, extract_text, fit_to_limit, sanitize_filename
 from argos.guard.trust import TIERS
 from argos.pipeline import make_feed_item
 from argos.ui import state
 from argos.ui_safety import MAX_SOURCE_CHARS, MAX_TEXT_CHARS, MAX_URL_CHARS, escape_md, validate_feed_input
 
+if TYPE_CHECKING:
+    from streamlit.delta_generator import DeltaGenerator
+
 FORM_KEY = "add_item"
+UPLOAD_FORM_KEY = "add_upload"
+UPLOAD_LABEL = f"Or upload a filing / report (PDF, TXT, MD, max {MAX_UPLOAD_MB} MB)"
+UPLOAD_HELP = (
+    "Annual reports, exchange filings, broker notes. Argos extracts the text (and the PDF's hidden metadata) "
+    "and sends it through the Security Gate like any typed item. The file itself is not stored."
+)
+UPLOAD_SOURCE_TYPE = "company_official"
 SCOPE_STOCK, SCOPE_MARKET = "This stock", "Whole market (macro)"
 DEFAULT_SOURCE_TYPE = "major_media"
 FEED_PREVIEW_CHARS = 160
@@ -110,13 +121,7 @@ def _render_form(focus: str) -> None:
             placeholder="Economic Times / @someone / RBI",
             help=f"Who published it (up to {MAX_SOURCE_CHARS} characters).",
         )
-        stype = b.selectbox(
-            "Source type",
-            list(TIERS),
-            index=list(TIERS).index(DEFAULT_SOURCE_TYPE),
-            format_func=lambda k: TIERS[k]["label"],
-            help="The trust tier you claim. The gate lowers it if the name or link disagree.",
-        )
+        stype = _source_type_select(b, "item_source_type", DEFAULT_SOURCE_TYPE)
         scope = c.selectbox(
             "About",
             [SCOPE_STOCK, SCOPE_MARKET],
@@ -129,7 +134,55 @@ def _render_form(focus: str) -> None:
             help=f"http:// or https:// only, up to {MAX_URL_CHARS} characters.",
         )
         if st.form_submit_button("➕ Add to feed"):
-            _submit(text, source, url, str(stype), focus if scope == SCOPE_STOCK else None)
+            _submit(text, source, url, stype, focus if scope == SCOPE_STOCK else None)
+
+
+def _source_type_select(container: DeltaGenerator, key: str, default: str) -> str:
+    """The trust-tier picker shared by the typed-item and upload forms."""
+    return str(
+        container.selectbox(
+            "Source type",
+            list(TIERS),
+            index=list(TIERS).index(default),
+            format_func=lambda k: TIERS[k]["label"],
+            help="The trust tier you claim. The gate lowers it if the name or link disagree.",
+            key=key,
+        )
+    )
+
+
+def _submit_upload(name: str, data: bytes, source_type: str, ticker: str | None) -> None:
+    """Extract the file's text, fit it to the feed limit and add it through the same checks as a typed item."""
+    result = extract_text(name, data)
+    if not result.ok:
+        st.error("Not added: " + result.error)
+        return
+    text, cut = fit_to_limit(result.text, MAX_TEXT_CHARS)
+    if cut or result.truncated:
+        st.info(f"Only the first {len(text):,} characters of the document were kept (the feed limit).")
+    _submit(text, sanitize_filename(name), "", source_type, ticker)
+
+
+def _render_upload(focus: str) -> None:
+    """Upload form: a filing or report becomes one feed item, named after the file."""
+    with st.form(UPLOAD_FORM_KEY, clear_on_submit=True):
+        upload = st.file_uploader(
+            UPLOAD_LABEL, type=[e.lstrip(".") for e in ALLOWED_EXTENSIONS], help=UPLOAD_HELP
+        )
+        a, b = st.columns(2)
+        stype = _source_type_select(a, "upload_source_type", UPLOAD_SOURCE_TYPE)
+        scope = b.selectbox(
+            "About",
+            [SCOPE_STOCK, SCOPE_MARKET],
+            key="upload_scope",
+            help="Whether the document is about the selected stock or the whole market.",
+        )
+        if not st.form_submit_button("📄 Add document to feed"):
+            return
+        if upload is None:
+            st.warning("Choose a file first.")
+            return
+        _submit_upload(upload.name, upload.getvalue(), stype, focus if scope == SCOPE_STOCK else None)
 
 
 def _render_feed_list() -> None:
@@ -155,4 +208,5 @@ def render_shock_panel(focus: str) -> None:
         )
         _render_presets(focus)
         _render_form(focus)
+        _render_upload(focus)
         _render_feed_list()
