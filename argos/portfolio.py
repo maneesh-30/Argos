@@ -6,11 +6,14 @@ Limits (all enforced in code, all shown to the user):
   * at least 10% cash
   * if the 1-year historical max drawdown of the proposed mix exceeds 15%, exposure is scaled down
   * only stocks with P(beat Nifty) >= 50% are held, tilted toward higher edge per unit of risk; no edge -> stay in cash
+
+Those are the "balanced" investor profile. "cautious" and "growth" tighten or loosen the same five limits;
+the agents and their forecasts never change, only how much of each forecast the portfolio acts on.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -20,6 +23,9 @@ from .data.universe import BENCHMARK, name_of, sector_of
 from .models import Forecast
 
 LIMITS = {"max_position": 0.15, "max_sector": 0.30, "min_cash": 0.10, "max_drawdown": 0.15, "min_prob": 0.50}
+DEFAULT_CAPITAL = 1_000_000.0  # paper capital in rupees when the user has not chosen one
+CASH_KEY = "Cash"
+NIFTY_LABEL, PORTFOLIO_LABEL = "Nifty 50", "Portfolio"
 
 TRADING_DAYS = 252  # one year of daily bars for risk and drawdown replays
 EDGE_BASELINE = 0.45  # probability treated as "no edge" when sizing (slightly below the 50% bar)
@@ -52,6 +58,75 @@ HYPOTHETICAL_HIKE = {
 }
 
 
+@dataclass(frozen=True)
+class RiskProfile:
+    """An investor's risk appetite, expressed as the five hard limits the Risk Manager enforces."""
+
+    name: str
+    label: str
+    description: str
+    max_position: float  # largest weight in any one stock
+    max_sector: float  # largest weight in any one sector
+    min_cash: float  # smallest share of capital kept in cash
+    max_drawdown: float  # worst 1-year replay drawdown tolerated before exposure is scaled down
+    min_prob: float  # entry bar: minimum P(beat Nifty) for a stock to be held
+
+    def limits(self) -> dict[str, float]:
+        """The limits as a dict, in the same keys and order as ``LIMITS``."""
+        return {
+            "max_position": self.max_position,
+            "max_sector": self.max_sector,
+            "min_cash": self.min_cash,
+            "max_drawdown": self.max_drawdown,
+            "min_prob": self.min_prob,
+        }
+
+
+DEFAULT_PROFILE = "balanced"
+PROFILES: dict[str, RiskProfile] = {
+    "cautious": RiskProfile(
+        name="cautious",
+        label="Cautious",
+        description="Smaller positions, a quarter in cash, a tighter drawdown limit and a higher entry bar.",
+        max_position=0.10,
+        max_sector=0.20,
+        min_cash=0.25,
+        max_drawdown=0.10,
+        min_prob=0.55,
+    ),
+    DEFAULT_PROFILE: RiskProfile(
+        name=DEFAULT_PROFILE,
+        label="Balanced",
+        description="The desk's standard limits: 15% per stock, 30% per sector, 10% cash, 15% drawdown.",
+        max_position=LIMITS["max_position"],
+        max_sector=LIMITS["max_sector"],
+        min_cash=LIMITS["min_cash"],
+        max_drawdown=LIMITS["max_drawdown"],
+        min_prob=LIMITS["min_prob"],
+    ),
+    "growth": RiskProfile(
+        name="growth",
+        label="Growth",
+        description="Larger positions, little cash and a wider drawdown limit; same 50% entry bar.",
+        max_position=0.20,
+        max_sector=0.40,
+        min_cash=0.05,
+        max_drawdown=0.25,
+        min_prob=0.50,
+    ),
+}
+BALANCED = PROFILES[DEFAULT_PROFILE]
+
+
+def get_profile(profile: RiskProfile | str) -> RiskProfile:
+    """Resolve a profile given by name or object; an unknown name is a caller bug, so it fails loudly."""
+    if isinstance(profile, RiskProfile):
+        return profile
+    if profile not in PROFILES:
+        raise KeyError(f"unknown risk profile {profile!r}; choose one of {sorted(PROFILES)}")
+    return PROFILES[profile]
+
+
 @dataclass
 class Portfolio:
     """Proposed paper weights plus the notes, risk metrics and stress results that justify them."""
@@ -61,7 +136,18 @@ class Portfolio:
     notes: list[str] = field(default_factory=list)
     risk: dict[str, float] = field(default_factory=dict)
     stress: list[dict[str, Any]] = field(default_factory=list)
-    capital: float = 1_000_000.0
+    capital: float = DEFAULT_CAPITAL
+    profile: str = DEFAULT_PROFILE
+
+    def with_capital(self, capital: float) -> Portfolio:
+        """The same weights shown for a different amount of paper capital (display only, nothing re-runs)."""
+        return replace(self, capital=float(capital))
+
+    def rupees(self) -> dict[str, float]:
+        """Rupee amount per holding at the current capital, with cash under the key ``"Cash"``."""
+        out = {t: w * self.capital for t, w in self.weights.items()}
+        out[CASH_KEY] = self.cash * self.capital
+        return out
 
     def table(self, close: pd.DataFrame) -> pd.DataFrame:
         """Holdings as a display table in rupees and whole shares at the last close, cash last."""
@@ -102,22 +188,22 @@ def _sector_totals(w: dict[str, float]) -> dict[str, float]:
     return sectors
 
 
-def _clip_positions(w: dict[str, float]) -> bool:
+def _clip_positions(w: dict[str, float], profile: RiskProfile = BALANCED) -> bool:
     """Clip every position to the single-stock cap in place; True if anything changed."""
     changed = False
     for t in w:
-        if w[t] > LIMITS["max_position"] + _CAP_TOLERANCE:
-            w[t] = LIMITS["max_position"]
+        if w[t] > profile.max_position + _CAP_TOLERANCE:
+            w[t] = profile.max_position
             changed = True
     return changed
 
 
-def _scale_sectors(w: dict[str, float]) -> bool:
+def _scale_sectors(w: dict[str, float], profile: RiskProfile = BALANCED) -> bool:
     """Scale every over-weight sector down to the sector cap in place; True if anything changed."""
     changed = False
     for s, tot in _sector_totals(w).items():
-        if tot > LIMITS["max_sector"] + _CAP_TOLERANCE:
-            f = LIMITS["max_sector"] / tot
+        if tot > profile.max_sector + _CAP_TOLERANCE:
+            f = profile.max_sector / tot
             for t in w:
                 if sector_of(t) == s:
                     w[t] *= f
@@ -125,7 +211,7 @@ def _scale_sectors(w: dict[str, float]) -> bool:
     return changed
 
 
-def _cap(weights: dict[str, float], budget: float) -> dict[str, float]:
+def _cap(weights: dict[str, float], budget: float, profile: RiskProfile = BALANCED) -> dict[str, float]:
     """Scale to budget, then iteratively enforce position and sector caps."""
     w = {t: v for t, v in weights.items() if v > 0}
     if not w:
@@ -133,28 +219,64 @@ def _cap(weights: dict[str, float], budget: float) -> dict[str, float]:
     total = sum(w.values())
     w = {t: v / total * budget for t, v in w.items()}
     for _ in range(_MAX_CAP_PASSES):
-        positions_changed = _clip_positions(w)
-        sectors_changed = _scale_sectors(w)
+        positions_changed = _clip_positions(w, profile)
+        sectors_changed = _scale_sectors(w, profile)
         if not (positions_changed or sectors_changed):
             break
     return w
 
 
-def build(forecasts: dict[str, Forecast], close: pd.DataFrame, vols: dict[str, float]) -> Portfolio:
-    """Size stocks that clear the probability bar by edge per unit of risk, then apply every hard limit."""
-    notes: list[str] = []
+def _raw_weights(
+    forecasts: dict[str, Forecast], vols: dict[str, float], profile: RiskProfile
+) -> tuple[dict[str, float], list[str]]:
+    """Edge per unit of risk for every stock over the entry bar, plus a note for each one left out."""
     raw: dict[str, float] = {}
+    notes: list[str] = []
     for t, f in forecasts.items():
-        if f.probability >= LIMITS["min_prob"]:
-            raw[t] = (f.probability - EDGE_BASELINE) / max(
-                vols.get(t, DEFAULT_VOL), MIN_VOL
-            )  # edge per unit of risk
+        if f.probability >= profile.min_prob:
+            raw[t] = (f.probability - EDGE_BASELINE) / max(vols.get(t, DEFAULT_VOL), MIN_VOL)
         else:
             notes.append(
-                f"{name_of(t)} not held: P(beat Nifty) {f.probability:.0%} is below the {LIMITS['min_prob']:.0%} bar."
+                f"{name_of(t)} not held: P(beat Nifty) {f.probability:.0%} is below the {profile.min_prob:.0%} bar."
             )
-    budget = 1 - LIMITS["min_cash"]
-    w = _cap(raw, budget)
+    return raw, notes
+
+
+def _replay_drawdown(w: dict[str, float], close: pd.DataFrame) -> float:
+    """Worst peak-to-trough fall of the mix replayed over the last year (a negative number)."""
+    rets = close[list(w)].pct_change().iloc[-TRADING_DAYS:].fillna(0)
+    path = (1 + rets @ pd.Series(w)).cumprod()
+    return float((path / path.cummax() - 1).min())
+
+
+def _limit_drawdown(
+    w: dict[str, float], close: pd.DataFrame, profile: RiskProfile
+) -> tuple[dict[str, float], str]:
+    """Scale exposure down when the 1-year replay breaches the drawdown limit; the note says why ("" if not)."""
+    mdd = _replay_drawdown(w, close)
+    if abs(mdd) <= profile.max_drawdown:
+        return w, ""
+    scale = profile.max_drawdown / abs(mdd)
+    note = (
+        f"Exposure scaled to {scale:.0%}: the mix fell {mdd:.1%} at its worst last year, beyond the "
+        f"{profile.max_drawdown:.0%} drawdown limit."
+    )
+    return {t: v * scale for t, v in w.items()}, note
+
+
+def build(
+    forecasts: dict[str, Forecast],
+    close: pd.DataFrame,
+    vols: dict[str, float],
+    profile: RiskProfile | str = DEFAULT_PROFILE,
+) -> Portfolio:
+    """Size stocks that clear the profile's entry bar by edge per unit of risk, then apply every hard limit.
+
+    The default ("balanced") profile is exactly ``LIMITS``, so callers that pass no profile are unchanged.
+    """
+    prof = get_profile(profile)
+    raw, notes = _raw_weights(forecasts, vols, prof)
+    w = _cap(raw, 1 - prof.min_cash, prof)
     if not w:
         return Portfolio(
             {},
@@ -162,23 +284,34 @@ def build(forecasts: dict[str, Forecast], close: pd.DataFrame, vols: dict[str, f
             notes + ["No stock clears the bar; the desk stays in cash. Doing nothing is a valid call."],
             {},
             [],
+            profile=prof.name,
         )
-    # Drawdown control: replay the proposed mix over the last year.
-    rets = close[list(w)].pct_change().iloc[-TRADING_DAYS:].fillna(0)
-    path = (1 + rets @ pd.Series(w)).cumprod()
-    mdd = float((path / path.cummax() - 1).min())
-    if abs(mdd) > LIMITS["max_drawdown"]:
-        scale = LIMITS["max_drawdown"] / abs(mdd)
-        w = {t: v * scale for t, v in w.items()}
-        notes.append(
-            f"Exposure scaled to {scale:.0%}: the mix fell {mdd:.1%} at its worst last year, beyond the "
-            f"{LIMITS['max_drawdown']:.0%} drawdown limit."
-        )
-    cash = 1 - sum(w.values())
-    pf = Portfolio(w, cash, notes)
+    w, dd_note = _limit_drawdown(w, close, prof)
+    if dd_note:
+        notes.append(dd_note)
+    pf = Portfolio(w, 1 - sum(w.values()), notes, profile=prof.name)
     pf.risk = risk_metrics(w, close)
-    pf.stress = stress_tests(w, close)
+    pf.stress = stress_tests(w, close, prof)
     return pf
+
+
+def equity_curve(
+    weights: dict[str, float], close: pd.DataFrame, capital: float = DEFAULT_CAPITAL
+) -> pd.DataFrame:
+    """Paper replay: daily value of today's weights (cash earns nothing) vs the same capital in the Nifty.
+
+    Uses the same one-year window and return arithmetic as ``risk_metrics``, so the curve's worst fall
+    is the "1y backtest max drawdown" shown next to it. It is hindsight: these weights were chosen today.
+    """
+    held = list(weights)
+    rets = close[held + [BENCHMARK]].pct_change().iloc[-TRADING_DAYS:].fillna(0)
+    port = rets[held] @ pd.Series(weights, dtype=float) if held else pd.Series(0.0, index=rets.index)
+    return pd.DataFrame(
+        {
+            PORTFOLIO_LABEL: capital * (1 + port).cumprod(),
+            NIFTY_LABEL: capital * (1 + rets[BENCHMARK]).cumprod(),
+        }
+    )
 
 
 def risk_metrics(w: dict[str, float], close: pd.DataFrame) -> dict[str, float]:
@@ -200,8 +333,11 @@ def risk_metrics(w: dict[str, float], close: pd.DataFrame) -> dict[str, float]:
     }
 
 
-def stress_tests(w: dict[str, float], close: pd.DataFrame) -> list[dict[str, Any]]:
-    """Historical replays plus two hypothetical shocks, each flagged against the drawdown limit."""
+def stress_tests(
+    w: dict[str, float], close: pd.DataFrame, profile: RiskProfile = BALANCED
+) -> list[dict[str, Any]]:
+    """Historical replays plus two hypothetical shocks, each flagged against the profile's drawdown limit."""
+    limit = profile.max_drawdown
     out: list[dict[str, Any]] = []
     for name, start, end in HISTORICAL_SCENARIOS:
         window = close.loc[start:end]
@@ -216,7 +352,7 @@ def stress_tests(w: dict[str, float], close: pd.DataFrame) -> list[dict[str, Any
                 "type": "historical replay",
                 "portfolio": port,
                 "nifty": float(r[BENCHMARK]),
-                "within_limit": port > -LIMITS["max_drawdown"],
+                "within_limit": port > -limit,
             }
         )
     hyp = float(sum(v * HYPOTHETICAL_HIKE.get(sector_of(t), HIKE_MARKET_MOVE) for t, v in w.items()))
@@ -226,7 +362,7 @@ def stress_tests(w: dict[str, float], close: pd.DataFrame) -> list[dict[str, Any
             "type": "hypothetical",
             "portfolio": hyp,
             "nifty": HIKE_MARKET_MOVE,
-            "within_limit": hyp > -LIMITS["max_drawdown"],
+            "within_limit": hyp > -limit,
         }
     )
     rets = close[list(w) + [BENCHMARK]].pct_change().iloc[-TRADING_DAYS:].fillna(0)
@@ -238,7 +374,7 @@ def stress_tests(w: dict[str, float], close: pd.DataFrame) -> list[dict[str, Any
             "type": "hypothetical",
             "portfolio": crash,
             "nifty": CRASH_MOVE,
-            "within_limit": crash > -LIMITS["max_drawdown"],
+            "within_limit": crash > -limit,
         }
     )
     return out
