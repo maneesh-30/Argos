@@ -12,6 +12,7 @@ import streamlit as st
 from argos import DISCLAIMER
 from argos.ui import state
 from argos.ui.data import load_desk_data
+from argos.ui.display import apply_large_text
 from argos.ui.headline import render_alerts, render_headline, render_summary, render_title
 from argos.ui.runner import run_if_needed
 from argos.ui.shock import render_shock_panel
@@ -27,6 +28,7 @@ def main() -> None:
     st.set_page_config(page_title=PAGE_TITLE, page_icon=PAGE_ICON, layout="wide")
     state.init_state()
     choice = render_sidebar()
+    apply_large_text(choice.large_text)
     data = load_desk_data()
     summary_box = render_title(choice.focus, data)
     render_shock_panel(choice.focus)
@@ -35,7 +37,7 @@ def main() -> None:
     render_summary(summary_box, run, choice.focus)
     render_alerts(run)
     render_headline(run, choice.focus, prev.get(choice.focus))
-    render_tabs(run, choice.focus, choice.mode, data.close, prev)
+    render_tabs(run, choice.focus, choice.mode, data.close, prev, choice.llm)
     st.divider()
     st.caption(DISCLAIMER)
 

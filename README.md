@@ -4,8 +4,8 @@
 [![Shock Lab](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/maneesh-30/Argos/main/shocklab/badge.json)](shocklab/RESULTS.md)
 [![Cloud Run](https://img.shields.io/badge/Cloud%20Run-live-4285F4?logo=googlecloud&logoColor=white)](https://argos-901741905186.asia-south1.run.app)
 [![Live demo](https://img.shields.io/badge/live%20demo-argos--ai.streamlit.app-DC3545?logo=streamlit&logoColor=white)](https://argos-ai.streamlit.app/)
-![Tests](https://img.shields.io/badge/tests-241%20passing-brightgreen)
-![Coverage](https://img.shields.io/badge/coverage-91%25-brightgreen)
+![Tests](https://img.shields.io/badge/tests-414%20passing-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-92%25-brightgreen)
 ![mypy](https://img.shields.io/badge/mypy-clean-blue)
 ![Gemini](https://img.shields.io/badge/Google-Gemini%20%7C%20Cloud%20Run-4285F4?logo=google&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
@@ -78,12 +78,27 @@ Every claim below links to code, tests or a measured result.
 | Criterion | What Argos does | Proof |
 |---|---|---|
 | **Problem alignment** | All 8 required capabilities (table below), the live Market Shock round, live Indian market data and official sources, a first-time-investor persona | [requirements table](#the-8-requirements-how-argos-meets-each-one), `app.py` |
-| **Code quality** | Small single-purpose modules (UI split into `argos/ui/`), typed dataclasses, docstrings on every public API, named constants instead of magic numbers; **every function at radon grade A or B (average A, 3.2)**; ruff (incl. docstring, complexity and magic-number rules), **mypy clean (44 files)** and a **xenon complexity gate**, all enforced in CI and pre-commit | `ruff.toml`, `mypy.ini`, `pyproject.toml`, `.pre-commit-config.yaml`, [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| **Security** | Quarantined reader, injection scanner, domain-spoofing check, fail-closed gate, **escaped rendering of all untrusted text**, URL allow-list, input limits, re-run cooldown, keys only in env / Secret Manager | [SECURITY.md](SECURITY.md), `argos/guard/`, `argos/ui_safety.py` |
+| **Code quality** | Small single-purpose modules (UI split into `argos/ui/`), typed dataclasses, docstrings on every public API, named constants instead of magic numbers; **every function at radon grade A or B (average A, 3.0)**; ruff (incl. docstring, complexity, magic-number and bandit security rules), **mypy clean (54 files)** and a **xenon complexity gate**, all enforced in CI and pre-commit | `ruff.toml`, `mypy.ini`, `pyproject.toml`, `.pre-commit-config.yaml`, [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| **Security** | Quarantined reader, RSS parsed with `defusedxml`, uploaded PDFs scanned including hidden metadata, daily AI-call cap, `pip-audit` and Dependabot, injection scanner, domain-spoofing check, fail-closed gate, **escaped rendering of all untrusted text**, URL allow-list, input limits, re-run cooldown, keys only in env / Secret Manager | [SECURITY.md](SECURITY.md), `argos/guard/`, `argos/ui_safety.py` |
 | **Efficiency** | Whole 12-stock desk offline in **~0.1–0.15 s**; campaign detection made **13× faster** after profiling; LLM only for the stock on screen; per-minute token budget; cached data | [EFFICIENCY.md](docs/EFFICIENCY.md), `scripts/bench.py` |
-| **Testing** | **241 pytest tests, 91% coverage** (80% gate), Streamlit end-to-end UI tests, fake-HTTP LLM tests, a no-look-ahead backtest test, plus the **32-case Shock Lab**, all in CI | `tests/`, `shocklab/`, `.github/workflows/ci.yml` |
+| **Testing** | **414 pytest tests, 92% coverage** (80% gate), Streamlit end-to-end UI tests, fake-HTTP LLM tests, a no-look-ahead backtest test, plus the **32-case Shock Lab**, all in CI | `tests/`, `shocklab/`, `.github/workflows/ci.yml` |
 | **Accessibility** | WCAG 2.1 AA checklist with measured contrast; every chart has a text table; colour-blind-safe palette; never colour alone (▲/▼, words); labelled inputs; Hindi mode and voice; beginner "Riya mode" | [ACCESSIBILITY.md](docs/ACCESSIBILITY.md), `tests/test_app.py` |
 | **Google services** | **Gemini API** for the agents (JSON mode, verified live), **Cloud Run + Cloud Build + Artifact Registry + Secret Manager** for deployment, **Google News RSS** for news | [GOOGLE_CLOUD.md](docs/GOOGLE_CLOUD.md), `argos/llm.py`, `Dockerfile` |
+
+## What a first-time investor can do in Argos
+
+| Tab | What it does |
+|---|---|
+| 🧑‍⚖️ **Verdict** | One honest probability in plain words, an "about N in 10" dot picture, **what would change this view**, and a 🔊 Listen button. English, Analyst, **हिंदी, தமிழ், తెలుగు** |
+| 💬 **Ask Argos** | Ask any question about the stock. Every sentence of the answer is built from verified evidence and fact-checked; buy/sell advice and injection attempts are refused |
+| 📲 **Check a forward** | Paste a WhatsApp forward and get ✅ looks genuine / ⚠️ unverified / ❌ likely fake, with the reasons and a polite reply to send back to the group, in 4 languages |
+| 🗣️ **Debate** | Bull, Bear and Sceptic in two fact-checked rounds, the Red-Team report and a **dissent score** |
+| 🛡️ **Security gate** | Every item, its trust tier, hype score and why it was kept out |
+| 📊 **Portfolio & risk** | Paper portfolio for your **risk appetite** (cautious, balanced, growth) and capital in ₹, a 1-year equity curve vs the Nifty, VaR, beta and stress tests |
+| 📒 **Track record** | Every forecast saved with its resolution date and scored when it resolves, plus the honest historical replay; download a one-page report (Markdown or JSON) |
+| 📚 **Evidence** / ℹ️ **How it works** | The facts and metrics with ids, and a 25-term **jargon buster** in English and Hindi |
+
+Plus: upload a filing (PDF, TXT, MD) into the Market Shock feed, live progress steps while the agents work, and a large-text mode.
 
 ## The problem in one story
 
@@ -265,7 +280,7 @@ pip install -r requirements.txt -r requirements-dev.txt
 streamlit run app.py                 # the web app (ARGOS_DATA=snapshot for fully offline)
 python run_desk.py                   # CLI: live data → outputs/*.json
 python run_desk.py --snapshot        # same, on the committed snapshot
-python -m pytest -q                  # 241 tests, offline and deterministic
+python -m pytest -q                  # 414 tests, offline and deterministic
 python -m shocklab.run               # Shock Lab report
 python scripts/backtest.py           # calibration backtest → reports/
 python scripts/bench.py              # timing per stage
@@ -295,7 +310,7 @@ argos/
   llm.py (Gemini, Groq, budget)  ui_safety.py  backtest.py  pipeline.py
   ui/          Streamlit page: sidebar, shock form, runner, headline, tabs/
 app.py  run_desk.py  Dockerfile  cloudbuild.yaml
-shocklab/  tests/ (241)  scripts/ (backtest, bench)  snapshots/  outputs/  reports/
+shocklab/  tests/ (414)  scripts/ (backtest, bench)  snapshots/  outputs/  reports/
 docs/      ARCHITECTURE  ACCESSIBILITY  CALIBRATION  EFFICIENCY  GOOGLE_CLOUD  SOURCES
 SECURITY.md  CHANGELOG.md  LICENSE
 ```

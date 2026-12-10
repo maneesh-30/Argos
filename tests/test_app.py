@@ -146,3 +146,21 @@ def test_non_http_link_is_rejected(app):
     app.button(key="FormSubmitter:add_item-➕ Add to feed").click().run()
     assert app.session_state["feed"] == []
     assert any("http" in e.value for e in app.error)
+
+
+def test_every_tab_is_present_in_order(app):
+    from argos.ui.tabs import TAB_LABELS
+
+    assert [t.label for t in app.tabs] == TAB_LABELS
+
+
+@pytest.mark.parametrize("mode", ["தமிழ்", "తెలుగు", "हिंदी", "Analyst mode"])
+def test_every_explain_mode_renders_without_errors(app, mode):
+    app.sidebar.radio[0].set_value(mode).run()
+    assert not app.exception, [e.value for e in app.exception]
+
+
+def test_large_text_toggle_renders_without_errors(app):
+    app.sidebar.toggle[0].set_value(True).run()
+    assert not app.exception, [e.value for e in app.exception]
+    assert any("font-size" in m.value for m in app.markdown)
