@@ -12,7 +12,7 @@ authors = [{ name = "Naga Maneesh Mogalla" }]
 requires-python = ">=3.11"
 dependencies = [
     "yfinance>=0.2.50",
-    "pandas>=2.0",
+    "pandas>=3.1.2",
     "numpy>=1.26",
     "requests>=2.31",
     "streamlit>=1.40",
